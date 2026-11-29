@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { makeVillainBoss } from './brawler.js';
 import { bossKit, dist2 } from './kit.js';
+import { LAYER_FX } from '../../render/layers.js';
 
 const Y = 0;
 const ARENA = { x: 345, z: -330, r: 70 };
@@ -55,7 +56,7 @@ export const fireflyDef = makeVillainBoss({
   setup(ctx, b) {
     b.data.kit = bossKit(ctx, b);
     b.data.ring = null;
-    b.data.lane = [];
+    b.data.lane = buildLane(b.deps.scene);
     b.data.drones = [];
     // A trail of flame behind him: one reused line (no lights).
     const g = new THREE.BufferGeometry();
@@ -173,10 +174,12 @@ function think(dt, b) {
     b.data.swoop = { t: 0, tell: 1.5 * b.tier.tell, from: { x: a.pos.x, y: a.pos.y, z: a.pos.z }, to, dir: { x: dx / d, z: dz / d }, low: false, hit: false, fuelled: b.data.fuelled, again: b.phase === 2 && b.rng.next() < 0.5, lowT: swoopLow(d), warned: false };
     b.data.fuelled = false;
     b.data.ring = K.markers.place('gate', { x: to.x, y: Y - 1.2, z: to.z }, { color: b.data.swoop.fuelled ? 0x7fd8ff : 0xf08a24, scale: 1.4 });
-    // [m67] His line, drawn on the ground from the ring back toward him (the ring alone marks a
-    // point, and a point is not something a driver can line a car up on).
-    releaseLane(b);
-    for (const back of [9, 18, 27]) if (back < d - 4) b.data.lane.push(K.markers.place('plate', { x: to.x - (dx / d) * back, y: Y, z: to.z - (dz / d) * back }, { color: b.data.swoop.fuelled ? 0x7fd8ff : 0xf08a24, scale: 0.9 - back * 0.012 }));
+    // [m67] His line, drawn on the ground (the ring alone marks a point, and a point is not
+    // something a driver can line a car up on). [fin-c] It used to be three small orange discs from
+    // the ring back toward him only: the ring sits where the car is, so they lay behind the car,
+    // under the follow camera, and looked like his firebombs. Now it is a row of chevrons along his
+    // path, through the ring and on past it, pointing the way he flies, in a colour of its own.
+    showLane(b, to, { x: dx / d, z: dz / d }, d, b.data.swoop.fuelled);
     a.e.glyph = 'red';
     D.events.emit('word', { text: 'WHIIINE', pos: a.pos.clone().setY(a.pos.y + 1.5), big: false });
     b.say(b.actor.pick(LINES.swoop), 1.4);
@@ -295,9 +298,64 @@ function swoopTick(dt, b, s, bm) {
   void K;
 }
 
+// [fin-c] The swoop line: LANE.n flat chevrons (one shared geometry, no lights), built once and
+// shown along his path, from up to LANE.back m before the ring to LANE.past m beyond it.
+export const LANE = { n: 14, step: 4.5, past: 22, back: 40, color: 0xffd23a, fuelled: 0x7fd8ff };
+const chevronGeo = new Map();
+function chevron(k) {
+  if (chevronGeo.has(k)) return chevronGeo.get(k);
+  // An arrowhead 3.4 m wide, drawn pointing along +y, then laid flat pointing along +z. k > 1 is
+  // the ink border drawn under it (comic style: it reads on wet asphalt and on snow alike).
+  const sh = new THREE.Shape();
+  const w = 1.7 * k, f = 1.3 * k, b = -0.8 * k, t = 0.45 * k;
+  sh.moveTo(0, f); sh.lineTo(w, b); sh.lineTo(w * 0.55, b); sh.lineTo(0, t * 0.6); sh.lineTo(-w * 0.55, b); sh.lineTo(-w, b); sh.closePath();
+  const g = new THREE.ShapeGeometry(sh).rotateX(Math.PI / 2);
+  chevronGeo.set(k, g);
+  return g;
+}
+function buildLane(scene) {
+  if (!scene) return [];
+  const out = [];
+  const flat = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
+  for (let i = 0; i < LANE.n; i++) {
+    const m = new THREE.Mesh(chevron(1), flat(LANE.color, 0.95));
+    const ink = new THREE.Mesh(chevron(1.22), flat(0x0b0b12, 0.85));
+    ink.position.y = -0.02;
+    ink.renderOrder = 2;
+    m.add(ink);
+    for (const o of [m, ink]) o.layers.set(LAYER_FX);
+    m.visible = false;
+    m.renderOrder = 3;
+    scene.add(m);
+    out.push(m);
+  }
+  return out;
+}
+// Where the chevrons go for a swoop toward `to` along `dir` (unit x/z) from `d` m away: past the
+// ring first, then back toward him, never closer to him than 4 m.
+export function lanePoints(to, dir, d) {
+  const pts = [];
+  for (let i = 0; i < LANE.n; i++) {
+    const off = LANE.past - i * LANE.step;
+    if (-off > Math.min(LANE.back, d - 4)) break;
+    pts.push({ x: to.x + dir.x * off, z: to.z + dir.z * off });
+  }
+  return pts;
+}
+function showLane(b, to, dir, d, fuelled) {
+  const yaw = Math.atan2(dir.x, dir.z);
+  const pts = lanePoints(to, dir, d);
+  b.data.lane.forEach((m, i) => {
+    const p = pts[i];
+    m.visible = !!p;
+    if (!p) return;
+    m.position.set(p.x, Y + 0.09, p.z);
+    m.rotation.set(0, yaw, 0);
+    m.material.color.set(fuelled ? LANE.fuelled : LANE.color);
+  });
+}
 function releaseLane(b) {
-  for (const m of b.data.lane ?? []) b.data.kit.markers.release(m);
-  b.data.lane = [];
+  for (const m of b.data.lane ?? []) m.visible = false;
 }
 
 function endSwoop(b, s) {
