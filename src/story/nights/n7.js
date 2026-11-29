@@ -18,6 +18,14 @@
 //             (a scripted pursuit), then a fuel car loose on the El: run the viaduct, cut the signals.
 //   m7Lounge  Old Money: tail the paymaster's car from the west bridge, and an old acquaintance
 //             on the Iceberg Lounge roof who has been selling aviation fuel (a boss rematch).
+//
+// [fin7] Three more for the hour (tests/unit/missionsFin.test.js, scripts/night-length.mjs):
+//   m7Monday  Monday's Fire: the first, careless fire on Kane Street (a case, triangulated by radio),
+//             the Burners' relay under the river walk arch (a predator room) and tapping it.
+//   m7Engine  Engine Nine: a firehouse taken (a predator room in the alley), its crew against a
+//             burning can, the stolen engine in the Loop (a chase) and its crew on the upper deck.
+//   m7Depot   Fuel Stop: his fuel drones on the drive (battle mode), his ground crew at the statue
+//             lawn (a predator room), the pumps into the drains and the cuffed drivers. After the boss.
 import { g, v, B, face, recap } from './common.js';
 import { W, route } from '../rooms.js';
 import '../missions/n6/steps.js'; // [m67] step types: freeing, hack, escape, caseboard
@@ -83,6 +91,29 @@ const SITES = {
   n7LoungeFront: { x: 60, y: 0, z: -590 },
   n7LoungeRoof: { x: 50, y: 22, z: -611, yaw: Math.PI },
   n7LoungeCar: { x: 60, y: 0, z: -590, yaw: Math.PI / 2 },
+  // [fin7] Monday's Fire (Kane Street under the El, then the river walk arch)
+  n7KaneSt: { x: -92, y: 0, z: -462 },
+  n7Relay: { x: -90, y: -4.5, z: -271 },
+  n7RelayEntry: { x: -48, y: -4.5, z: -271 },
+  n7RelayA: { x: -70, y: -4.5, z: -271 },
+  n7RelayB: { x: -110, y: -4.5, z: -271 },
+  // [fin7] Engine Nine (the firehouse alley on the west side of the Loop, then the Loop streets)
+  n7Firehouse: { x: -240, y: 0.15, z: -450 },
+  n7FirehouseRoof: { x: -252, y: 26, z: -466 },
+  n7CrewA: { x: -240, y: 0.15, z: -466 },
+  n7CrewB: { x: -240, y: 0.15, z: -434 },
+  n7CrewC: { x: -232, y: 40, z: -448 },
+  n7EngineCar: { x: -210, y: 0, z: -400, yaw: 0 },
+  n7EngineStop: { x: 30, y: 0, z: -291 },
+  // [fin7] Fuel Stop (the Lakeshore statue lawn, south of the drive's viaduct)
+  n7DepotEdge: { x: 298, y: 0.15, z: -142 },
+  n7Depot: { x: 300, y: 0.15, z: -120 },
+  n7PumpA: { x: 290, y: 0.15, z: -112 },
+  n7PumpB: { x: 304, y: 0.15, z: -106 },
+  n7PumpC: { x: 310, y: 0.15, z: -130 },
+  n7DepotHand1: { x: 288, y: 0.15, z: -128 },
+  n7DepotHand2: { x: 312, y: 0.15, z: -114 },
+  n7DepotHand3: { x: 300, y: 0.15, z: -104 },
 };
 
 const ROOMS = {
@@ -115,6 +146,60 @@ const ROOMS = {
       { type: 'rifle', route: route('pingpong', W(-182, -5.5, -290, 2.5, 0), W(-170, -5.5, -290, 2.5, 0)) },
     ],
   },
+  // [fin7] The river walk arch under the Lower Gotham deck (Night Three's room geometry, checked
+  // there): the Burners' radio relay on the walk, six of them, lit by more lamps than the dock.
+  relayRoom: {
+    id: 'relayRoom', site: 'n7Relay', entry: 'n7RelayEntry', radius: 44, gang: 'firefly',
+    bounds: { minX: -134, maxX: -42, minY: -7, maxY: 0, minZ: -276, maxZ: -266 },
+    lights: [{ x: -70, y: -1.5, z: -269, r: 5, post: true, base: -4.5 }, { x: -108, y: -1.5, z: -269, r: 5, post: true, base: -4.5 }, { x: -90, y: -1.5, z: -273, r: 4, post: true, base: -4.5 }],
+    fill: [{ x: -76, y: 2, z: -271, ground: -4.5, color: 0xffc890, pool: 6 }, { x: -108, y: 2, z: -271, ground: -4.5, color: 0xffc890, pool: 6 }],
+    cover: [{ x: -60, y: -4.5, z: -272, w: 1.4, d: 1.4, h: 1.4 }, { x: -82, y: -4.5, z: -269.5, w: 1.4, d: 1.4, h: 1.4 }, { x: -98, y: -4.5, z: -272, w: 1.4, d: 1.4, h: 1.4 }, { x: -116, y: -4.5, z: -270, w: 1.4, d: 1.4, h: 1.4 }],
+    huddle: { x: -90, y: -4.5, z: -271 },
+    squad: [
+      { type: 'sniper', route: route('pingpong', W(-64, -4.5, -271, 3, -Math.PI / 2), W(-118, -4.5, -271, 3, Math.PI / 2)) },
+      { type: 'pistol', route: route('pingpong', W(-76, -4.5, -272, 3, -Math.PI / 2), W(-104, -4.5, -272, 3, Math.PI / 2)) },
+      { type: 'heavy', route: route('pingpong', W(-94, -4.5, -270, 4, -Math.PI / 2), W(-126, -4.5, -270, 4, Math.PI / 2)) },
+      { type: 'grunt', route: route('pingpong', W(-128, -4.5, -271, 5, Math.PI / 2), W(-122, -4.5, -270, 5, Math.PI / 2)) },
+      { type: 'medic', route: route('pingpong', W(-56, -4.5, -270, 3, -Math.PI / 2), W(-72, -4.5, -270, 3, -Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(-86, -4.5, -273, 2.5, Math.PI / 2), W(-100, -4.5, -273, 2.5, -Math.PI / 2)) },
+    ],
+  },
+  // [fin7] The Engine Nine firehouse alley (Night Three's alley geometry): riflemen on both roofs,
+  // the rest on the alley floor between the engine bay doors. Three lamps and a fill: no dark middle.
+  firehouseRoom: {
+    id: 'firehouseRoom', site: 'n7Firehouse', entry: 'n7FirehouseRoof', radius: 26, gang: 'firefly',
+    bounds: { minX: -262, maxX: -222, minY: -1, maxY: 45, minZ: -470, maxZ: -428 },
+    lights: [{ x: -240, y: 4, z: -462, r: 5, post: true, base: 0.15 }, { x: -240, y: 4, z: -436, r: 5, post: true, base: 0.15 }, { x: -240, y: 4, z: -449, r: 4, post: true, base: 0.15 }],
+    fill: [{ x: -240, y: 9, z: -450, ground: 0.15, color: 0xffc890, pool: 5 }],
+    cover: [{ x: -239, y: 0.15, z: -452, w: 1.4, d: 1.6, h: 1.4 }, { x: -241, y: 0.15, z: -444, w: 1.4, d: 1.6, h: 1.4 }, { x: -240, y: 0.15, z: -458, w: 1.2, d: 1.2, h: 1.2 }],
+    huddle: { x: -240, y: 0.15, z: -448 },
+    squad: [
+      { type: 'sniper', route: route('pingpong', W(-256, 26, -460, 2, Math.PI / 2), W(-248, 26, -436, 2, Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(-232, 40, -436, 2, -Math.PI / 2), W(-228, 40, -460, 2, -Math.PI / 2)) },
+      { type: 'grunt', route: route('pingpong', W(-240, 0.15, -466, 3, Math.PI), W(-240, 0.15, -434, 3, 0)) },
+      { type: 'pistol', route: route('pingpong', W(-240, 0.15, -440, 4, 0), W(-240, 0.15, -456, 4, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(-240, 0.15, -462, 3, Math.PI), W(-240, 0.15, -452, 3, 0)) },
+      { type: 'heavy', route: route('pingpong', W(-240, 0.15, -432, 3, 0), W(-240, 0.15, -438, 3, 0)) },
+    ],
+  },
+  // [fin7] The statue lawn on the Lakeshore: Firefly's last ground crew and the reserve bowsers.
+  // Open, flat (scripts/site-probe.mjs); the statue plinths stand west of x 286, outside the routes.
+  depotRoom: {
+    id: 'depotRoom', site: 'n7Depot', entry: 'n7DepotEdge', radius: 22, gang: 'firefly',
+    lights: [{ x: 290, y: 3.4, z: -110, r: 4.5, post: true, base: 0.15 }, { x: 312, y: 3.4, z: -128, r: 4.5, post: true, base: 0.15 }, { x: 300, y: 3.4, z: -120, r: 4, post: true, base: 0.15 }],
+    fill: [{ x: 300, y: 9, z: -120, ground: 0.15, color: 0xffc890 }],
+    cover: [{ x: 294, y: 0.15, z: -116, w: 3, d: 1.4, h: 1.6 }, { x: 306, y: 0.15, z: -122, w: 1.4, d: 3, h: 1.6 }, { x: 296, y: 0.15, z: -130, w: 2, d: 2, h: 1.5 }, { x: 308, y: 0.15, z: -108, w: 2.4, d: 1.2, h: 1.5 }, { x: 290, y: 0.15, z: -124, w: 1.6, d: 1.6, h: 1.4 }],
+    huddle: { x: 300, y: 0.15, z: -120 },
+    squad: [
+      { type: 'sniper', route: route('pingpong', W(314, 0.15, -134, 3.5, -Math.PI / 2), W(314, 0.15, -104, 3.5, -Math.PI / 2)) },
+      { type: 'heavy', route: route('pingpong', W(292, 0.15, -134, 3, 0), W(308, 0.15, -134, 3, 0)) },
+      { type: 'pistol', route: route('pingpong', W(288, 0.15, -104, 2, Math.PI / 2), W(288, 0.15, -120, 2, Math.PI / 2)) },
+      { type: 'ninja', route: route('loop', W(294, 0.15, -112), W(306, 0.15, -112, 1.5, 0), W(306, 0.15, -126), W(294, 0.15, -126, 1.5, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(300, 0.15, -104, 3, Math.PI), W(300, 0.15, -116, 3, 0)) },
+      { type: 'grunt', route: route('pingpong', W(310, 0.15, -118, 2, -Math.PI / 2), W(310, 0.15, -110, 2, -Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(296, 0.15, -138, 2.5, 0), W(304, 0.15, -138, 2.5, 0)) },
+    ],
+  },
 };
 
 const FIGHTS = {
@@ -129,6 +214,13 @@ const FIGHTS = {
   westDeck: { stealth: 'westRoom' },
   // The one straight fight among the added missions: the Burners who came to finish City Hall.
   hallSteps: { site: 'n7HallStreet', radius: 15, gang: 'firefly', act: 4, district: 'loop', waves: [{ budget: 8, ring: 7, lead: 'sniper' }, { budget: 10, ring: 7, lead: 'ninja' }, { budget: 7, ring: 7, add: [{ type: 'brute', dx: 0, dz: -7 }] }] },
+  // [fin7]
+  relay: { stealth: 'relayRoom' },
+  firehouse: { stealth: 'firehouseRoom' },
+  depot: { stealth: 'depotRoom' },
+  // The engine thieves, climbing down off the stopped engine on the upper deck: the one straight
+  // fight among this round's additions. Two of Firefly's armoured tank men lead it.
+  engineCrew: { site: 'n7EngineStop', radius: 14, gang: 'firefly', act: 4, district: 'lowerGotham', waves: [{ budget: 8, ring: 7, lead: 'ninja', add: [{ type: 'heavy', dx: 0, dz: 6 }] }, { budget: 10, ring: 7, lead: 'sniper', add: [{ type: 'heavy', dx: 0, dz: -6 }] }] },
 };
 
 const SCENES = {
@@ -307,6 +399,70 @@ export default {
         { id: 'n7Twist', type: 'cutscene', scene: 'n7Twist' },
       ],
     },
+    // [fin7] Monday's Fire: the first fire of the week, the one he was careless with, and the radio
+    // his crews talk on.
+    {
+      id: 'm7Monday', title: 'Monday\'s Fire', checkpoint: 'n7DockEntry', rewards: ['xp:250'],
+      steps: quiet([
+        {
+          id: 'n7ToKane', text: 'Kane Street Storage, under the El: Monday\'s fire, the first of the week. The first job is always the sloppy one.', site: 'n7KaneSt', radius: 12,
+          nudge: g('oracle', 'North into the Loop, Kane Street, under the El tracks. The burnt out one with the fire brigade tape.'),
+          lines: [
+            g('oracle', 'Three fires and he has learned something from each. Monday\'s was the first. GCPD wrote it up as an electrical fault, so nobody has looked at it properly.'),
+            g('batman', 'Then I will.'),
+          ],
+          banter: [
+            g('alfred', 'Miss Kerr has filed a piece titled "Where Was Wayne?", sir. The answer, I am told, is page six. Below the fold.'),
+            v('dispatch', 'Units in the Loop: the El is running slow due to snow on the line. And, we are told, a man in a cape on the line.'),
+          ],
+        },
+        {
+          id: 'n7KaneCase', type: 'case', text: 'Work the burnt out storage front on Kane Street.', checkpoint: 'n7KaneSt',
+          lines: [g('oracle', 'Detective vision. The brigade hosed most of it into the drain, but not everything burns and not everything washes.')],
+          case: {
+            title: 'Monday\'s Fire', scene: 'n7KaneSt',
+            blurb: 'Written up as a wiring fault. The wiring was the only thing in the building that did not burn.',
+            evidence: [
+              { id: 'pour', at: { site: 'n7KaneSt', dx: 1, dz: -8 }, glyph: 'drop', label: 'A pour pattern on the floor', text: 'Fuel poured in a line from the back office to the street door, so the fire would run toward the exit and close it.', lines: [g('oracle', 'He poured it from the back to the door. The fire ran out to meet the street. Nobody gets in to fight it.')] },
+              { id: 'cans', at: { site: 'n7KaneSt', dx: 2, dz: 4 }, glyph: 'object', label: 'Four jerrycans, melted', text: 'Four cans, the same make as on the dock tonight. He left them behind. He has not left one since.', lines: [g('oracle', 'Four cans, left behind. Monday he was careless. Wednesday and tonight, not a single can. Somebody told him off.')] },
+              { id: 'radio', at: { site: 'n7KaneSt', dx: 0, dz: 10 }, glyph: 'wave', label: 'A dropped radio, still on', text: 'A cheap handset, half melted, still hissing on one channel. Every so often a voice says a street name and a time.', lines: [g('oracle', 'The handset is still on their channel. Listen: street names and times. That is a dispatcher. Somebody is running his crews like a taxi firm.')] },
+              { id: 'boot', at: { site: 'n7KaneSt', dx: -2, dz: -2 }, glyph: 'print', label: 'A boot print in the ash', text: 'A heavy work boot with a steel toecap, heading for the drain grate and the river, not the street.', lines: [g('batman', 'He left by the drains. Down to the river.')] },
+            ],
+            reconstruct: {
+              prompt: 'How did Monday\'s fire go, in order?',
+              lines: [g('oracle', 'Four pieces. Put them in order and we will know how they work, not just where.')],
+              cards: [
+                { id: 'leave', text: 'The crew left by the drains toward the river, in a hurry.' },
+                { id: 'pour', text: 'Fuel was poured from the back office out to the street door.' },
+                { id: 'call', text: 'A dispatcher on the radio gave the crew the street and the time.' },
+                { id: 'drop', text: 'Four cans and a radio were left behind in the fire.' },
+              ],
+              order: ['call', 'pour', 'drop', 'leave'],
+            },
+            trail: { kind: 'radio', text: 'Triangulate the dispatcher\'s signal: stand where it is strongest', receivers: ['loopStreet', 'upperDeck'], target: 'n7RelayEntry' },
+            trailLines: [g('oracle', 'A dispatcher. Then there is a transmitter, and the handset can find it. Walk it south toward the river and I will triangulate.')],
+            solvedLines: [g('oracle', 'Strongest under the deck, on the river walk. A relay mast under the arch, and six of his crew sitting round it with the heater on.')],
+          },
+        },
+        {
+          id: 'n7RelayRoom', type: 'fight', fight: 'relay', text: 'The Burners\' radio relay under the arch: six of them, a heavy among them. Quietly: if they call it in, every crew goes dark.', tutorial: ['crouch', 'silent'],
+          lines: [v('burner', 'Unit four, Kane Street is cold, do not go back to Kane Street.'), v('burner', 'Who are you talking to?'), v('burner', 'Unit four. Unit four is Dave. Dave never listens.')],
+        },
+        {
+          id: 'n7Relay', type: 'hack', text: 'Two relay boxes on the river walk. Patch them through to Oracle: hack them, or wire them by hand.',
+          terminals: [
+            { site: 'n7RelayA', label: 'The east relay box', lines: [g('oracle', 'One. I can hear the crews. Street names, can counts, and a lot of complaining about the snow.')] },
+            { site: 'n7RelayB', label: 'The mast feed' },
+          ],
+          hold: 5,
+          lines: [g('oracle', 'Two boxes, one each end of the walk. Patch me in and I hear everything they hear, for as long as he does not notice.')],
+          doneLines: [
+            g('oracle', 'I am on their channel. And listen to this: "All units, the fill station is the west end, under the deck. Bring your own cans." That is where the forty came from.'),
+            g('batman', 'West end. I am going.'),
+          ],
+        },
+      ]),
+    },
     // [m67] Next on the List: the staging post under the west deck, and which office burns next.
     {
       id: 'm7Case', title: 'Next on the List', checkpoint: 'n7LowerWest', rewards: ['xp:200'],
@@ -474,6 +630,55 @@ export default {
         },
       ],
     },
+    // [fin7] Engine Nine: the brigade cannot answer the bridges because the Burners took a firehouse.
+    {
+      id: 'm7Engine', title: 'Engine Nine', checkpoint: 'n7Bridge3', rewards: ['xp:250'],
+      steps: quiet([
+        {
+          id: 'n7ToFirehouse', text: 'The Engine Nine firehouse, in an alley on the west side of the Loop, has gone silent. In over the roofs.', site: 'n7FirehouseRoof', radius: 8,
+          nudge: g('oracle', 'North from the west bridge into the Loop. The alley between the two tall blocks by the canal. Come in from the lower roof.'),
+          lines: [
+            g('gordon', 'Gordon. The bridges should have had three engines on them. Engine Nine never rolled. The station is not answering, and the last thing on its radio was somebody laughing.'),
+            g('oracle', 'On the Burners\' channel: "Nine is ours. Keep the crew quiet. The boss wants the engine." He is stealing a fire engine, Batman. In the snow.'),
+          ],
+          banter: [g('alfred', 'One does not like to generalise, sir, but a man who steals a fire engine is either very confused or very organised.')],
+        },
+        {
+          id: 'n7FirehouseRoom', type: 'fight', fight: 'firehouse', text: 'Six Burners hold the firehouse alley, a sniper on the low roof and a heavy at the bay door. Silently: the crew is tied up inside.', tutorial: ['crouch', 'silent'],
+          lines: [v('burner', 'Does anybody know how to drive a fire engine?'), v('burner', 'How hard can it be? It is a truck with a hose.'), v('burner', 'It has nine gears, Kev.')],
+        },
+        {
+          id: 'n7Crew', type: 'freeing', text: 'The Engine Nine crew are tied up and the Burners left a can burning by the bay. Cut them loose before it reaches the fuel store.', checkpoint: 'n7FirehouseRoof', retry: true,
+          timer: 50, bonus: 12, hold: 2.5,
+          points: [
+            { site: 'n7CrewA', label: 'The driver', lines: [v('firefighter', 'They took the engine! Twenty years I have driven that engine and they took it with the handbrake on!')] },
+            { site: 'n7CrewB', label: 'The captain', lines: [v('captain', 'Get my crew out first. Then I want a word with whoever parks a burning can in a firehouse.')] },
+            { site: 'n7CrewC', label: 'The probationer on the roof', lines: [v('firefighter', 'I came up to radio for help. They took the radio. I have been waving. Nobody waves back in this city.')] },
+          ],
+          lines: [g('oracle', 'Three of the crew, one of them on the high roof, and a burning can by the fuel store. Under a minute.')],
+          failTitle: 'THE STORE WENT',
+          failLines: [g('gordon', 'The fuel store went up and my people pulled the crew out through the back. Alive, singed, furious. Do it again and do it faster.')],
+          doneLines: [
+            v('captain', 'They drove the engine out ten minutes ago. Full tank, full of foam, and they swapped the foam for something that smelled like a petrol station. They are going to put the fires OUT with it, son. Out, and then up.'),
+            g('oracle', 'The engine is circling the Loop with its lights on, and the traffic is letting it through. Of course it is. It is a fire engine.'),
+          ],
+        },
+        {
+          id: 'n7EngineBoard', type: 'board', text: 'The Batmobile is on the street east of the alley. Engine Nine is doing laps of the Loop.', site: 'n7EngineCar', talk: 'over',
+          lines: [g('alfred', 'One block east, sir. I am told a fire engine weighs fourteen tonnes. I am told the car does not care.')],
+        },
+        {
+          id: 'n7EngineChase', type: 'chase', talk: 'over', text: 'Ram Engine Nine three times before it reaches a fire with a tank full of fuel.', site: 'n7EngineCar',
+          path: [{ x: -150, z: -359 }, { x: -150, z: -291 }, { x: -30, z: -291 }, { x: 90, z: -291 }, { x: 150, z: -291 }, { x: 150, z: -359 }, { x: 30, z: -359 }, { x: -90, z: -359 }],
+          van: { type: 'box_truck', color: 0xc8202a, toast: 'Stop Engine Nine. Ram it three times!', label: 'ENGINE NINE' },
+          lines: [v('burner', 'Is that a tank behind us? Ring the bell! Ring the bell, they always move for the bell!')],
+        },
+        {
+          id: 'n7EngineFight', type: 'fight', fight: 'engineCrew', text: 'Engine Nine is stopped on the upper deck and its crew are coming off it swinging. Two of them in armour.', checkpoint: 'n7EngineStop',
+          lines: [v('burner', 'We were going to be heroes! Put out the fire, start the fire, put it out again! Paid twice!'), g('oracle', 'That is the business model. Do not let them finish explaining it.')],
+        },
+      ]),
+    },
     // [m67] Old Money: tail the paymaster, and the wholesaler he reports to.
     {
       id: 'm7Lounge', title: 'Old Money', checkpoint: 'n7Bridge3', rewards: ['xp:300'],
@@ -548,6 +753,58 @@ export default {
           lines: [g('oracle', 'When he dives, the ring shows his line. Be on it, fast. When he is up high, keep moving, and not in a straight line.')],
         },
       ],
+    },
+    // [fin7] Fuel Stop: his ground crew are pumping the reserve into the storm drains rather than
+    // hand it to the GCPD. The drains run under the museum campus and out into the lake.
+    {
+      id: 'm7Depot', title: 'Fuel Stop', checkpoint: 'n7DriveBoard', rewards: ['xp:250'],
+      steps: quiet([
+        {
+          id: 'n7FuelDrones', type: 'battle', text: 'His fuel drones lifted off the depot when he fell, loaded with the reserve, and they are flying north to firebomb the drive. Shock cannon: all six.', site: 'n7ConvoySite', drones: 6,
+          lines: [
+            g('oracle', 'Six drones off the depot lawn, the ones that refuelled him in the air. No pilot, no jetpack to feed, and full tanks. They are on a programme: the length of the drive, then the viaduct.'),
+            v('firefly', 'You grounded me, so I grounded THEM. On you. Enjoy!'),
+          ],
+        },
+        {
+          id: 'n7ToDepot', text: 'His ground crew are still at the refuelling stop on the Lakeshore statue lawn. South down the drive.', site: 'n7DepotEdge', radius: 10,
+          nudge: g('oracle', 'South on the drive, past the causeway turn. The lawn with the statues on the lake side.'),
+          lines: [
+            v('firefly', 'You think I came down? I came down because I WANTED to. Boys! Dump the reserve! Every drop, down the drains! If I cannot fly, nobody gets my fuel!'),
+            g('oracle', 'His ground crew heard that on the relay. The drains on that lawn run under the museum campus and out into the lake. In the snow. With the sewer gas.'),
+          ],
+          banter: [g('alfred', 'I do wish, sir, that the villains of this city would lose with a little more grace. Just once. As a novelty.')],
+        },
+        {
+          id: 'n7DepotRoom', type: 'fight', fight: 'depot', text: 'Seven of his ground crew round the bowsers, a sniper on the lawn and a heavy by the pumps. Silently: one spark here and the drive goes up.', tutorial: ['crouch', 'silent'],
+          lines: [v('burner', 'Boss says dump it.'), v('burner', 'Boss is in a police van.'), v('burner', 'Boss says dump it from the police van. He has a very loud voice.')],
+        },
+        {
+          id: 'n7Pumps', type: 'hack', text: 'Three bowser pumps are running into the drains. Shut them down before the fuel reaches the lake.', checkpoint: 'n7DepotEdge', retry: true,
+          terminals: [
+            { site: 'n7PumpA', label: 'The north bowser', lines: [g('oracle', 'One down. The drain is still taking the other two.')] },
+            { site: 'n7PumpB', label: 'The lake bowser', lines: [g('oracle', 'Two. I can smell it from here, and I am not there.')] },
+            { site: 'n7PumpC', label: 'The south bowser' },
+          ],
+          hold: 4, timer: 55,
+          lines: [g('oracle', 'Three pumps, all running. The hacking device kills each from range. By hand, it is the big red button. Under a minute before it reaches the outfall.')],
+          failLines: [g('oracle', 'It reached the outfall and the harbour crew had to boom it off. Ugly. They have reset the drain gates: again, and quicker.')],
+          doneLines: [g('oracle', 'All three off. Most of the reserve is still in the tanks. Which is evidence, and also a very large bomb, so let us get the people near it clear.')],
+        },
+        {
+          id: 'n7DepotHands', type: 'freeing', text: 'His crew cuffed the bowser drivers to their own trucks. Get them loose before the fumes settle.', checkpoint: 'n7DepotEdge', retry: true,
+          timer: 45, bonus: 10, hold: 2.5,
+          points: [
+            { site: 'n7DepotHand1', label: 'The tanker driver', lines: [v('driver', 'I drive fuel for a living. I have never once wanted to be this close to it.')] },
+            { site: 'n7DepotHand2', label: 'The pump man', lines: [v('driver', 'He paid in cash and he paid double. I should have known. Nobody pays double for diesel.')] },
+            { site: 'n7DepotHand3', label: 'The night watchman', lines: [v('watchman', 'Oh, it is you again. From under the bridge. I have had a very long night and I still do not have my lunchbox.')] },
+          ],
+          lines: [g('oracle', 'Three drivers cuffed to the trucks, standing in the fumes. Get them out of there.')],
+          failTitle: 'FUMES',
+          failLines: [g('oracle', 'The fumes got to them first. Paramedics have them, they will be fine, they will have headaches. Again.')],
+          doneLines: [g('gordon', 'Hazmat is rolling. That is the last of his fuel, the last of his crews and the last of his jetpack. Come and find me by the viaduct.')],
+        },
+      ]),
     },
     {
       id: 'm7After', title: 'Ashes', checkpoint: 'n7DriveBoard', rewards: ['xp:150'],

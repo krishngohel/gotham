@@ -22,6 +22,15 @@ import { W, route } from '../rooms.js';
 //              another prison
 //   m9Breach   the door Black Mask paid for: what blew it, who was bought, and the staff it left
 //              on the wrong side. How hard it is depends on whether the ward is still speaking to you
+// [fin9] Four more on the way to the yard (tests/unit/missionsFin.test.js, scripts/night-length.mjs):
+//   m9Ace      the van was a decoy: tail Harley to Ace Chemicals, where Night One began (a predator
+//              room in the catwalk hall) and the chemists hanging over the vats
+//   m9Signal   ten drums went to the GCPD roof: his grin on the clouds, the roof crew (a predator
+//              room) and the lamp before it vents his gas
+//   m9Bus      the staff's families on an Arkham bus going the wrong way over the causeway (a chase)
+//              and its doors forced open against its crew
+//   m9Bill     the Headliners in the east yard (a predator room), the orderlies on the lighting rig,
+//              his printed programme as a case board, and the Headliners themselves
 
 const SITES = {
   n9Pier: { x: 392, y: 3, z: -450 },
@@ -68,6 +77,36 @@ const SITES = {
   n9Invoice: { x: 660, y: 5, z: -144 },
   n9Rota: { x: 702, y: 5, z: -138 },
   n9IntRoof: { x: 654, y: 17, z: -122 },
+  // [fin9] Second Batch (Lakeshore Drive, then Ace Chemicals in the old town)
+  n9HarleyCar: { x: 345, y: 0, z: -200, yaw: 0 },
+  n9HarleyFrom: { x: 345, y: 0, z: -170 },
+  n9AceGate: { x: 95, y: 0.15, z: -90 },
+  n9ChemA: { x: 106, y: 0.15, z: -118 },
+  n9ChemB: { x: 134, y: 0.15, z: -126 },
+  n9ChemC: { x: 150, y: 0.15, z: -112 },
+  // [fin9] Lights Out (the GCPD roof, the signal, the street below)
+  n9SignalRoof: { x: -2, y: 42, z: 0 },
+  n9RoofEdge: { x: 0, y: 42, z: 14 },
+  n9Lamp: { x: -12, y: 42, z: -12 },
+  n9Shutter: { x: 6, y: 42, z: 10 },
+  n9SignalCar: { x: -90, y: 0, z: 40, yaw: Math.PI },
+  // [fin9] Bus Thirteen (the causeway)
+  n9BusCar: { x: 345, y: 0, z: -150, yaw: Math.PI },
+  n9BusStop: { x: 440, y: 0.5, z: -80 },
+  n9BusDoor: { x: 434, y: 0.5, z: -80 },
+  n9BusBack: { x: 446, y: 0.5, z: -80 },
+  n9BusRoof: { x: 440, y: 0.5, z: -76 },
+  n9BusCar2: { x: 345, y: 0, z: -120, yaw: Math.PI },
+  // [fin9] Top of the Bill (the yard east of the chapel)
+  n9EastEdge: { x: 630, y: 5, z: -160 },
+  n9EastYard: { x: 630, y: 5, z: -140 },
+  n9OrderlyA: { x: 620, y: 5, z: -150 },
+  n9OrderlyB: { x: 636, y: 5, z: -128 },
+  n9OrderlyC: { x: 624, y: 5, z: -130 },
+  n9Program: { x: 626, y: 5, z: -146 },
+  n9Seating: { x: 636, y: 5, z: -150 },
+  n9FileCopy: { x: 620, y: 5, z: -138 },
+  n9Lipstick: { x: 632, y: 5, z: -134 },
 };
 
 const ROOMS = {
@@ -135,12 +174,68 @@ const ROOMS = {
       { type: 'baton', route: route('pingpong', W(666, 5, -21, 2, Math.PI / 2), W(682, 5, -21, 2, -Math.PI / 2)) },
     ],
   },
+  // [fin9] Ace Chemicals, where Night One began: the catwalk hall (the city's own catwalks and
+  // columns, src/stealth/stealthRooms.js), clowns on the catwalks and on the floor among the vats.
+  aceRoom: {
+    id: 'aceRoom', site: 'aceCatwalks', entry: 'aceCatwalksEntry', radius: 34, gang: 'joker',
+    lights: [{ x: 112, y: 6.6, z: -112, r: 7 }, { x: 128, y: 6.6, z: -126, r: 7 }, { x: 146, y: 6, z: -104, r: 5, post: true, base: 0.15 }, { x: 146, y: 6, z: -132, r: 5, post: true, base: 0.15 }],
+    fill: [{ x: 124, y: 12, z: -118, ground: 0.15, color: 0xd8ffd0 }, { x: 150, y: 10, z: -118, ground: 0.15, color: 0xffd9a0, pool: 6 }],
+    cover: [], // the hall's own crates (src/world/stealthSets.js) are already on the floor
+    huddle: { x: 145, y: 0.15, z: -121 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(102.5, 7, -104.2, 2, Math.PI), W(135.5, 7, -104.2, 2, Math.PI)) },
+      { type: 'sniper', route: route('pingpong', W(120, 7, -106.5, 2, Math.PI), W(120, 7, -131, 2, 0)) },
+      { type: 'pistol', route: route('pingpong', W(104, 0.15, -108, 2, Math.PI / 2), W(104, 0.15, -130, 2, Math.PI / 2)) },
+      { type: 'knife', route: route('loop', W(140, 0.15, -107.5), W(158, 0.15, -107.5, 1.5, -Math.PI / 2), W(158, 0.15, -130), W(140, 0.15, -130, 1.5, -Math.PI / 2)) },
+      { type: 'heavy', route: route('pingpong', W(128, 0.15, -110, 3, Math.PI / 2), W(128, 0.15, -128, 3, Math.PI / 2)) },
+      { type: 'lieutenant', route: route('pingpong', W(112, 0.15, -116, 3, Math.PI / 2), W(112, 0.15, -126, 3, Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(103, 7, -133.8, 2, 0), W(135, 7, -133.8, 2, 0)) },
+    ],
+  },
+  // [fin9] The yard east of the chapel: the Headliners' dressing room, under the wing wall. Open and
+  // flat (scripts/site-probe.mjs); the outbuilding at x 644 to 652 north of z -134 is outside the routes.
+  eastRoom: {
+    id: 'eastRoom', site: 'n9EastYard', entry: 'n9EastEdge', radius: 22, gang: 'joker',
+    lights: [{ x: 620, y: 8.5, z: -152, r: 5, post: true, base: 5 }, { x: 638, y: 8.5, z: -138, r: 5, post: true, base: 5 }, { x: 624, y: 8.5, z: -128, r: 4, post: true, base: 5 }],
+    fill: [{ x: 630, y: 13, z: -140, ground: 5, color: 0xdfe8ff }],
+    cover: [{ x: 624, y: 5, z: -144, w: 3, d: 1.4, h: 1.6 }, { x: 634, y: 5, z: -142, w: 1.4, d: 3, h: 1.6 }, { x: 628, y: 5, z: -132, w: 2, d: 2, h: 1.5 }, { x: 638, y: 5, z: -152, w: 2.4, d: 1.2, h: 1.5 }, { x: 618, y: 5, z: -136, w: 1.6, d: 1.6, h: 1.4 }],
+    huddle: { x: 630, y: 5, z: -140 },
+    squad: [
+      { type: 'sniper', route: route('pingpong', W(640, 5, -156, 3.5, -Math.PI / 2), W(640, 5, -138, 3.5, -Math.PI / 2)) },
+      { type: 'lieutenant', route: route('pingpong', W(622, 5, -148, 3, 0), W(636, 5, -148, 3, 0)) },
+      { type: 'knife', route: route('loop', W(620, 5, -130), W(634, 5, -130, 1.5, 0), W(634, 5, -146), W(620, 5, -146, 1.5, Math.PI)) },
+      { type: 'heavy', route: route('pingpong', W(628, 5, -156, 3, Math.PI), W(628, 5, -138, 3, 0)) },
+      { type: 'pistol', route: route('pingpong', W(616, 5, -126, 2, Math.PI / 2), W(616, 5, -154, 2, Math.PI / 2)) },
+      { type: 'baton', route: route('pingpong', W(626, 5, -124, 2, Math.PI), W(638, 5, -124, 2, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(632, 5, -136, 3, Math.PI / 2), W(632, 5, -144, 3, Math.PI / 2)) },
+    ],
+  },
+  // [fin9] The GCPD roof (42 m; flat from x -14 to 10 and z -18 to 14, scripts/site-probe.mjs):
+  // the signal in the north west corner, his drums round it, seven of his people on watch.
+  roofRoom: {
+    id: 'roofRoom', site: 'n9SignalRoof', entry: 'n9RoofEdge', radius: 18, gang: 'joker',
+    lights: [{ x: -10, y: 45, z: 8, r: 4.5, post: true, base: 42 }, { x: 6, y: 45, z: -12, r: 4.5, post: true, base: 42 }],
+    fill: [{ x: -2, y: 50, z: 0, ground: 42, color: 0xffd9a0, pool: 9 }],
+    cover: [{ x: -6, y: 42, z: -6, w: 2.4, d: 1.4, h: 1.5 }, { x: 4, y: 42, z: 2, w: 1.4, d: 2.4, h: 1.5 }, { x: -8, y: 42, z: 6, w: 1.6, d: 1.6, h: 1.4 }, { x: 2, y: 42, z: -10, w: 2, d: 1.4, h: 1.5 }],
+    huddle: { x: -2, y: 42, z: 0 },
+    squad: [
+      { type: 'sniper', route: route('pingpong', W(8, 42, -14, 3, Math.PI), W(8, 42, 6, 3, Math.PI)) },
+      { type: 'heavy', route: route('pingpong', W(-10, 42, -4, 3, Math.PI / 2), W(-10, 42, 10, 3, Math.PI / 2)) },
+      { type: 'lieutenant', route: route('pingpong', W(-4, 42, -14, 2.5, 0), W(4, 42, -14, 2.5, 0)) },
+      { type: 'knife', route: route('loop', W(-6, 42, -2), W(2, 42, -2, 1.5, 0), W(2, 42, 8), W(-6, 42, 8, 1.5, Math.PI)) },
+      { type: 'pistol', route: route('pingpong', W(-12, 42, 12, 2, Math.PI / 2), W(6, 42, 12, 2, -Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(-2, 42, 4, 2.5, Math.PI / 2), W(-2, 42, -8, 2.5, -Math.PI / 2)) },
+      { type: 'grunt', route: route('pingpong', W(4, 42, -4, 2, -Math.PI / 2), W(8, 42, -4, 2, -Math.PI / 2)) },
+    ],
+  },
 };
 
 // [missions] Fill light for the new open-air fights (src/story/rooms.js `night.lit`).
 const LIT = [
   { id: 'n9LitHub', fill: [{ x: 446, y: 12, z: -444, ground: 3, color: 0xffd9a0, pool: 9, reach: 20 }] },
   { id: 'n9LitBreach', fill: [{ x: 672, y: 13, z: -140, ground: 5, color: 0xdfe8ff, pool: 7.5 }] },
+  // [fin9] the causeway bus
+  { id: 'n9LitBus', fill: [{ x: 440, y: 8, z: -80, ground: 0.5, color: 0xdfe8ff, pool: 8, reach: 18 }] },
 ];
 
 const FIGHTS = {
@@ -159,6 +254,17 @@ const FIGHTS = {
   breach: { site: 'n9BreachYard', radius: 13, gang: 'joker', act: 5, district: 'arkham', waves: [{ budget: 9, ring: 7, lead: 'lieutenant' }, { budget: 11, ring: 7, lead: 'heavy' }] },
   breachAlone: { site: 'n9BreachYard', radius: 13, gang: 'joker', act: 5, district: 'arkham', waves: [{ budget: 9, ring: 7, lead: 'lieutenant' }, { budget: 11, ring: 7, lead: 'heavy' }, { budget: 11, ring: 7, lead: 'ninja' }] },
   chapelPenalty: { site: 'n9Chapel', radius: 12, gang: 'riddler', act: 5, district: 'arkham', waves: [{ budget: 4, ring: 6 }] },
+  // [fin9]
+  ace: { stealth: 'aceRoom' },
+  east: { stealth: 'eastRoom' },
+  // The clowns who come back to the vats while the chemists are being cut down.
+  aceGuard: { site: 'aceCatwalks', radius: 20, gang: 'joker', act: 5, district: 'core', waves: [{ budget: 10, spots: [[-14, 8], [16, 6], [-10, -10], [20, -8], [4, 12], [-18, 0]], lead: 'heavy' }, { budget: 10, ring: 9, lead: 'knife' }] },
+  // The roof crew round the signal, as a predator room (the gas line opens if they panic).
+  roof: { stealth: 'roofRoom' },
+  // The Headliners themselves, taking the stage: the one straight fight among this round's additions.
+  headliners: { site: 'n9EastYard', radius: 14, gang: 'joker', act: 5, district: 'arkham', waves: [{ budget: 9, ring: 7, lead: 'knife', add: [{ type: 'lieutenant', dx: 0, dz: 6 }] }, { budget: 10, ring: 7, lead: 'heavy', add: [{ type: 'heavy', dx: 0, dz: -6 }] }, { budget: 10, ring: 8, lead: 'ninja' }] },
+  // The bus crew, on the causeway, between the bus and the staff inside it.
+  busCrew: { site: 'n9BusStop', radius: 12, gang: 'joker', act: 5, district: 'arkham', waves: [{ budget: 9, spots: [[-10, 2], [10, -2], [-6, -3], [6, 3], [0, 3], [-14, 0]], lead: 'shield' }, { budget: 10, spots: [[-12, 0], [12, 0], [-8, 2], [8, -2], [0, -3]], lead: 'heavy' }] },
 };
 
 const SCENES = {
@@ -395,6 +501,129 @@ const NIGHT = {
         },
       ],
     },
+    // [fin9] ------------------------------------------------------------ Second Batch
+    {
+      id: 'm9Ace', title: 'Second Batch', checkpoint: 'n9HarleyCar', rewards: ['xp:300'],
+      steps: [
+        {
+          id: 'n9HarleyBoard', type: 'board', text: 'The van was empty. A red coupe with a ribbon on the aerial is pulling away from the kerb behind it.', site: 'n9HarleyCar', talk: 'over',
+          lines: [
+            g('oracle', 'The van was a decoy. It is full of balloons. And while you were ramming it, a red coupe pulled out behind you with a pigtailed driver and a very large drum in the passenger seat.'),
+            g('nightwing', 'I know that car. That is Harley\'s car. She stole it from me. Long story. It used to be blue.'),
+          ],
+        },
+        {
+          id: 'n9HarleyTail', type: 'tail', text: 'Tail Harley\'s coupe, three lengths back. She is taking that drum somewhere, and you want to know where.', from: 'n9HarleyFrom', model: 'sedan_deco', nodes: 10,
+          boardText: 'Back in the Batmobile: Harley is on the drive.',
+          lines: [g('oracle', 'Do not stop her. Whatever is in that drum came from somewhere, and he will have made more than one.')],
+          spottedLines: [v('harley', 'Oh, hiya, Bats! Is that you back there? Puddin\' said you would follow me! Bye!'), g('oracle', 'She saw you. I have her two blocks on. Further back this time.')],
+          lostLines: [g('oracle', 'She cut through an alley that is narrower than the car. I have her again on a camera ahead.')],
+          doneLines: [g('oracle', 'She has pulled into the old town. Into Ace Chemicals. Of course she has. Of course it is Ace.'), g('alfred', 'Where it all began, sir. He does love a callback.')],
+        },
+        {
+          id: 'n9ToAce', text: 'Ace Chemicals. The front gate, then the catwalk hall: he is cooking a second batch where the first one was made.', site: 'n9AceGate', radius: 10,
+          lines: [
+            g('oracle', 'Thermal shows the catwalk hall lit up and the vats running. Seven of his people on the floor and the walkways, and the night shift chemists are hanging over the vats in harnesses.'),
+            g('batman', 'Same hall.'),
+            g('oracle', 'Same hall. Different night. You are better at this than you were.'),
+          ],
+          banter: [g('nightwing', 'You never talk about this place. You know that? Every other building in the city has a story and this one you just go quiet about.')],
+        },
+        {
+          id: 'n9AceRoom', type: 'fight', fight: 'ace', text: 'The catwalk hall: seven clowns, two on the walkways, a heavy among the vats. Silently: the chemists are hanging over the tanks.', tutorial: ['crouch', 'silent'],
+          lines: [v('clown', 'Mr. J says stir it clockwise.'), v('clown', 'Mr. J says a lot of things.'), v('clown', 'Mr. J says if we stir it the wrong way we get the not funny kind.')],
+        },
+        {
+          id: 'n9Vats', type: 'rescue', text: 'Three chemists in harnesses over the vats, and the harness winches are slipping. Get them down before the clowns come back.', checkpoint: 'n9AceGate', retry: true,
+          timer: 140, hold: 2.4, guard: 'aceGuard', prop: 'lever', workLabel: 'WINCHING UP', freedSuffix: 'down',
+          captives: [
+            { id: 'shift', site: 'n9ChemA', label: 'The shift chemist', lines: [v('chemist', 'He asked me how the first batch was made. I said I was not born. He said nobody is, really.')] },
+            { id: 'safety', site: 'n9ChemB', label: 'The safety officer', lines: [v('chemist', 'I have written to the board about these railings eleven times. Eleven.')] },
+            { id: 'intern', site: 'n9ChemC', label: 'The intern', lines: [v('chemist', 'I wanted a job with prospects! This is a prospect! It is green and it is bubbling!')] },
+          ],
+          lines: [g('oracle', 'Three winches, all slipping. A clown standing over a winch stops you working it, and the ones from the loading bay are coming back.'), v('clown', 'Who turned the lights out on the cookers? Who is touching the harnesses?')],
+          mopUpLines: [g('gordon', 'Hazmat is at the gate. Whatever is still standing in there, finish it.')],
+          failLines: [g('oracle', 'The winch went and the fire crew got there a breath ahead of the vat. Too close. Again.')],
+          doneLines: [
+            v('chemist', 'He made thirty drums. Twenty went to the island this afternoon. Ten went up on a truck to the GCPD. The roof, he said. He wanted the roof.'),
+            g('gordon', 'My roof? What does he want with my roof?'),
+            g('batman', 'The signal.'),
+          ],
+        },
+      ],
+    },
+    // [fin9] ------------------------------------------------------------ Lights Out
+    {
+      id: 'm9Signal', title: 'Lights Out', checkpoint: 'n9AceGate', rewards: ['xp:300'],
+      steps: [
+        {
+          id: 'n9ToSignal', text: 'The GCPD roof. He is doing something to the signal.', site: 'n9RoofEdge', radius: 8,
+          nudge: g('oracle', 'West across the old town. GCPD headquarters, the roof with the searchlight. You have stood on it more often than Gordon has.'),
+          lines: [
+            g('gordon', 'Gordon. I am at the bottom of my own stairwell and there are clowns on my roof. They have the signal on, and it is not the bat on the clouds.'),
+            g('oracle', 'They have swapped the lens. Every cloud over Gotham has his grin on it. And the drums are wired to the lamp housing. When it heats up enough, it vents his gas over every street that can see the sky.'),
+          ],
+          banter: [g('alfred', 'He has turned your signal into a calling card, sir. I confess I find that more upsetting than the gas.')],
+        },
+        {
+          id: 'n9RoofFight', type: 'fight', fight: 'roof', text: 'Seven clowns round the signal, a heavy and a lieutenant among them. Quietly: if they panic, they open the gas line.', tutorial: ['crouch', 'silent'],
+          lines: [v('clown', 'He is here! Point the light at him!'), v('clown', 'It is a searchlight, Gary, not a laser!'), g('nightwing', 'I have the stairwell. Nobody comes up behind you.')],
+        },
+        {
+          id: 'n9Lens', type: 'hack', text: 'Shut the lamp down and dump the gas line: the lamp housing and the shutter control. Hack them, or force each by hand.', checkpoint: 'n9SignalRoof', retry: true,
+          terminals: [
+            { site: 'n9Lamp', label: 'The lamp housing', lines: [g('oracle', 'Lamp is cooling. The drums are still pressurised.')] },
+            { site: 'n9Shutter', label: 'The shutter control' },
+          ],
+          hold: 4, timer: 45,
+          lines: [g('oracle', 'Two controls: the lamp housing and the shutter box by the stairwell. Forty five seconds before the gas line opens.')],
+          failLines: [g('oracle', 'The relief valve blew into the sky over the roof. Not enough to hurt anyone, enough to make the pigeons laugh. The drums reset: again.')],
+          doneLines: [
+            g('gordon', 'It is off. I am coming up. And I am putting the old lens back in myself.'),
+            g('gordon', 'There. Now it is a bat again. Go and finish this.'),
+          ],
+        },
+      ],
+    },
+    // [fin9] ------------------------------------------------------------ Bus Thirteen
+    {
+      id: 'm9Bus', title: 'Bus Thirteen', checkpoint: 'n9SignalCar', rewards: ['xp:300'],
+      steps: [
+        {
+          id: 'n9BusBoard', type: 'board', text: 'The Batmobile is on the street below the precinct. An Arkham bus is on the causeway, going the wrong way.', site: 'n9SignalCar', talk: 'over',
+          lines: [
+            g('oracle', 'Arkham prison bus thirteen is on the causeway road, heading for the city. The night staff\'s families were waiting at the island gate for news. Somebody put them on the bus and locked the doors.'),
+            v('joker', 'Field trip! Everybody wave to the nice bat! Driver, step on it!'),
+          ],
+        },
+        {
+          id: 'n9BusChase', type: 'chase', talk: 'over', text: 'Ram Bus Thirteen three times, gently, before it reaches the city end of the causeway.', site: 'n9BusCar',
+          van: { type: 'box_truck', color: 0xd8d4c8, toast: 'Stop Bus Thirteen. Ram it three times!', label: 'BUS 13' },
+          path: [{ x: 345, z: -200 }, { x: 345, z: -140 }, { x: 372, z: -80 }, { x: 450, z: -80 }, { x: 372, z: -80 }, { x: 345, z: -140 }],
+          lines: [g('oracle', 'Box it in and nudge it. The people inside are the reason you are doing this.')],
+        },
+        {
+          id: 'n9BusRescue', type: 'rescue', text: 'The bus is stopped on the causeway and its clown crew is on the road. Get the doors open and the families off.', checkpoint: 'n9BusStop', retry: true,
+          timer: 130, hold: 2.4, guard: 'busCrew', prop: 'lever', workLabel: 'FORCING THE DOOR', freedSuffix: 'off the bus',
+          captives: [
+            { id: 'front', site: 'n9BusDoor', label: 'The front door', lines: [v('passenger', 'My husband works nights in the infirmary. Is he all right? Somebody tell me he is all right.')] },
+            { id: 'back', site: 'n9BusBack', label: 'The back door', lines: [v('passenger', 'They said we were going to see a show. I have seen this show. It is always the same show.')] },
+            { id: 'hatch', site: 'n9BusRoof', label: 'The roof hatch', lines: [v('passenger', 'I climbed out of the hatch for some air and now I am on a bus roof. On a bridge. In a storm.')] },
+          ],
+          lines: [g('oracle', 'Front door, back door, the roof hatch. His crew are on the road with shields and an armoured one at the back. A clown standing by a door stops you opening it.')],
+          mopUpLines: [g('gordon', 'My people are walking the families back to the gate. Finish the road.')],
+          failLines: [g('oracle', 'They got the bus moving again with a door still shut. Gordon has it blocked at the gate. Again, from the bus.')],
+          doneLines: [
+            g('gordon', 'Families are off. My people have them, and every one of them is asking after somebody on the night shift. I will find out where he put the staff.'),
+            g('oracle', 'The causeway is clear. The drive is not: something is coming up Lakeshore with a brass band.'),
+          ],
+        },
+        {
+          id: 'n9BusCarBack', type: 'board', text: 'Back to the Batmobile on the drive. There is a parade coming.', site: 'n9BusCar2', talk: 'over',
+          lines: [g('alfred', 'I have brought the car up the drive, sir. It is now facing a marching band made of tanks. I am told that is the correct way round.')],
+        },
+      ],
+    },
     // [missions] ------------------------------------------------------------ The Welcoming Committee
     {
       id: 'm9Parade', title: 'The Welcoming Committee', checkpoint: 'n9Car', rewards: ['xp:300'],
@@ -429,7 +658,7 @@ const NIGHT = {
           noLines: [g('gordon', 'The gate held last night, thanks to you. They are thin on the ground. Go.')],
           branches: { yes: 'n9GateFallen', no: 'n9GateFight' },
         },
-        { id: 'n9GateFallen', type: 'fight', fight: 'gateFallen', text: 'The gate fell yesterday. They have dug in. Clear it, lieutenant first.', next: 'n9Intensive',
+        { id: 'n9GateFallen', type: 'fight', fight: 'gateFallen', text: 'The gate fell yesterday. They have dug in. Clear it, lieutenant first.', next: 'n9ToBreach', // [fin9] was n9Intensive, which skipped the breach
           lines: [v('clown', 'Welcome to Arkham! Mind the step! The step is a trap!')] },
         { id: 'n9GateFight', type: 'fight', fight: 'gate', text: 'The Arkham gate. Lieutenant first.', lines: [v('clown', 'Welcome to Arkham! Mind the step! The step is a trap!')] },
       ],
@@ -471,6 +700,66 @@ const NIGHT = {
           failTitle: 'FANS ON', failText: 'The fans cycled and the valves locked. They cycle again in a minute: go again.',
           failLines: [g('oracle', 'The fans ran. The staff have masks, for now. Next cycle in a minute.')],
           lines: [g('oracle', 'Two valves, two roofs, either side of the yard. The staff are tied to them. Under a minute.'), v('doctor', 'If that is the Batman: the valve wheel turns LEFT. Everyone turns it right. Everyone.')],
+        },
+      ],
+    },
+    // [fin9] ------------------------------------------------------------ Top of the Bill
+    {
+      id: 'm9Bill', title: 'Top of the Bill', checkpoint: 'n9Gate', rewards: ['xp:300'],
+      steps: [
+        {
+          id: 'n9ToBill', text: 'The doctor says the orderlies were taken to the yard east of the chapel. His "Headliners" are getting ready there.', site: 'n9EastEdge', radius: 10,
+          lines: [
+            v('doctor', 'The orderlies. Three of them. He took them to the east yard. He said every show needs stagehands, and stagehands do not get a say.'),
+            g('oracle', 'Thermal on the east yard: seven of his best, a lieutenant with a clipboard, and three people tied to the lighting rig. He is calling them the Headliners. The top of the bill.'),
+          ],
+          banter: [g('nightwing', 'Headliners. He printed programmes. Of course he printed programmes.')],
+        },
+        {
+          id: 'n9EastRoom', type: 'fight', fight: 'east', text: 'The Headliners\' dressing room: seven of his best round the lighting rig, a sniper on the wall walk. Silently: the orderlies are tied to the rig.', tutorial: ['crouch', 'silent'],
+          lines: [v('clown', 'Five minutes to curtain! Five minutes!'), v('clown', 'Has anybody seen my nose?'), v('clown', 'It is on your face, Clive. It is always on your face.')],
+        },
+        {
+          id: 'n9Orderlies', type: 'freeing', text: 'Three orderlies tied to the lighting rig, and the rig is on a timer. Cut them loose before it drops.', checkpoint: 'n9EastEdge', retry: true,
+          timer: 50, bonus: 12, hold: 2.5,
+          points: [
+            { site: 'n9OrderlyA', label: 'The ward orderly', lines: [v('orderly', 'Twelve years on the ward. He knows my name. He has always known my name. That is the worst part.')] },
+            { site: 'n9OrderlyB', label: 'The kitchen porter', lines: [v('orderly', 'I make his breakfast. Every day. I am never making his breakfast again.')] },
+            { site: 'n9OrderlyC', label: 'The night nurse', lines: [v('nurse', 'Untie me and give me a sedative. Not for me. For whoever is on next.')] },
+          ],
+          lines: [g('oracle', 'Three on the rig, and a timer on the winch. Under a minute.')],
+          failTitle: 'CURTAIN',
+          failLines: [g('oracle', 'The rig dropped. Gordon\'s people had a mattress under it. Nobody laughed. Again.')],
+          doneLines: [g('oracle', 'All three down. And they left their paperwork behind. He always leaves paperwork. He wants it read.')],
+        },
+        {
+          id: 'n9Programme', type: 'caseboard', text: 'His show, on paper: four pieces of evidence in the dressing room, then the case board. What is the last act?',
+          caseTitle: 'Top of the Bill', blurb: 'He printed programmes for a show with one audience member. The running order is the plan.',
+          prompt: 'Put the running order of his show together. The last card is what is waiting in the yard.',
+          evidence: [
+            { id: 'programme', site: 'n9Program', glyph: 'print', label: 'A printed programme', text: '"THE LAST LAUGH. Act One: the pier. Act Two: the van. Act Three: the parade. Interval. Finale: the yard." Every act is crossed off but the last.', lines: [g('oracle', 'A running order. Pier, van, parade, all crossed off. Then an interval, and the yard.')] },
+            { id: 'seating', site: 'n9Seating', glyph: 'object', label: 'A seating plan', text: 'Two seats in the front row, marked BATS and BIRD BOY. Two on stage, marked ME and HER. Nobody else.', lines: [g('nightwing', 'He gave me a seat. I hate that he gave me a seat.')] },
+            { id: 'file', site: 'n9FileCopy', glyph: 'mark', label: 'A copy of the Bat file', text: 'Black Mask\'s forty pages, the cell 0801 copy. Every fight on tape, annotated in green crayon: "TOO SERIOUS", "TRY SMILING", "WHO HURT YOU".', lines: [g('oracle', 'The copy from cell 0801. He read all forty pages. His notes are in crayon. Most of them are about your posture.')] },
+            { id: 'lipstick', site: 'n9Lipstick', glyph: 'drop', label: 'A mirror, written on in lipstick', text: '"Puddin\' takes the big one, I take the little one. Keep them APART. Love, H." Underlined three times.', lines: [g('batman', 'They know they win together. They lose apart.'), g('nightwing', 'Then we pull them apart.')] },
+          ],
+          cards: [
+            { id: 'yard', text: 'The finale: the two of them on stage in the yard, together.' },
+            { id: 'van', text: 'Act Two: the van, a decoy full of balloons.' },
+            { id: 'pier', text: 'Act One: the pier, the Wheel and the laugh on the speakers.' },
+            { id: 'parade', text: 'Act Three: the parade of painted riot drones on the drive.' },
+          ],
+          order: ['pier', 'van', 'parade', 'yard'],
+          lines: [g('oracle', 'Nobody left to stop you reading. A programme, a seating plan, the file copy, and something written on the mirror.')],
+          readyLines: [g('oracle', 'That is the lot. Board is up: put his show in order.')],
+          solvedLines: [
+            g('oracle', 'Everything tonight was a warm up. The act he actually cares about is in the yard, and it is built for two of them against two of you.'),
+            g('batman', 'Then we do not let them be two. We make it four people having a very bad night, one at a time.'),
+            g('alfred', 'For the record, sir, the soup is still warm. I mention it as an incentive.'),
+          ],
+        },
+        {
+          id: 'n9Headliners', type: 'fight', fight: 'headliners', text: 'The Headliners themselves: a knife thrower, two strongmen in armour and an escape artist, with their stagehands. Clear the yard.',
+          lines: [v('clown', 'Ladies and gentlemen, the Headliners!'), v('clown', 'There is no audience, Mick.'), v('clown', 'There is ONE audience member, and he is a critic.'), g('nightwing', 'I will take the escape artist. I have always wanted to say that.')],
         },
       ],
     },
@@ -536,6 +825,6 @@ const NIGHT = {
 
 // [missions] The new missions' steps are `quiet` (docs/design/story-format.md 11): no open-world
 // predator encounter starts under them and holds the story.
-for (const m of NIGHT.missions) if (['m9Date', 'm9Air', 'm9Parade', 'm9Breach'].includes(m.id)) m.steps = m.steps.map((s) => ({ ...s, quiet: true }));
+for (const m of NIGHT.missions) if (['m9Date', 'm9Air', 'm9Parade', 'm9Breach', 'm9Ace', 'm9Signal', 'm9Bus', 'm9Bill'].includes(m.id)) m.steps = m.steps.map((s) => ({ ...s, quiet: true }));
 
 export default NIGHT;
