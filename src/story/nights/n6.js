@@ -183,7 +183,7 @@ const ROOMS = {
   nurseryRoom: {
     id: 'nurseryRoom', site: 'n6Nursery', entry: 'n6NurseryEntry', radius: 22, gang: 'ivy',
     lights: [{ x: 252, y: 3.4, z: -508, r: 4.5, post: true }, { x: 274, y: 3.4, z: -532, r: 4.5, post: true }, { x: 262, y: 3.4, z: -520, r: 4, post: true }],
-    fill: [{ x: 262, y: 9, z: -520, color: 0xd8ffc8 }],
+    fill: [{ x: 262, y: 9, z: -520, ground: 0, color: 0xffd9a0 }, { x: 252, y: 8, z: -510, ground: 0, color: 0xffe8c0, pool: 7 }],
     cover: [{ x: 256, y: 0, z: -516, w: 3, d: 1.4, h: 1.6 }, { x: 268, y: 0, z: -524, w: 1.4, d: 3, h: 1.6 }, { x: 250, y: 0, z: -526, w: 1.6, d: 1.6, h: 1.4 }, { x: 274, y: 0, z: -512, w: 2.4, d: 1.2, h: 1.5 }, { x: 262, y: 0, z: -506, w: 2, d: 1.4, h: 1.5 }],
     huddle: { x: 262, y: 0, z: -520 },
     squad: [
