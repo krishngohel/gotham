@@ -287,7 +287,7 @@ describe('Firefly: the swoop reaches its ring', () => {
 
 // ---------------------------------------------------------------- the missions' step graphs
 // [fin6] [fin7] The length round slotted Missing Persons in before Waterworks, Monday's Fire in
-// before Next on the List and Engine Nine in before Old Money (tests/unit/missionsFin.test.js).
+// before Next on the List and Engine Nine in before Old Money (tests/unit/missionsFinN6N9.test.js).
 const NEW = {
   n6: { m6Tower: 'm6Missing', m6Press: 'm6Tower', m6Case: 'm6Detective', m6Marina: 'm6Truck' },
   n7: { m7Case: 'm7Monday', m7Hall: 'm7Case', m7El: 'm7Hall', m7Lounge: 'm7Engine' },

@@ -22,7 +22,7 @@ import { W, route } from '../rooms.js';
 //              another prison
 //   m9Breach   the door Black Mask paid for: what blew it, who was bought, and the staff it left
 //              on the wrong side. How hard it is depends on whether the ward is still speaking to you
-// [fin9] Four more on the way to the yard (tests/unit/missionsFin.test.js, scripts/night-length.mjs):
+// [fin9] Four more on the way to the yard (tests/unit/missionsFinN6N9.test.js, scripts/night-length.mjs):
 //   m9Ace      the van was a decoy: tail Harley to Ace Chemicals, where Night One began (a predator
 //              room in the catwalk hall) and the chemists hanging over the vats
 //   m9Signal   ten drums went to the GCPD roof: his grin on the clouds, the roof crew (a predator

@@ -18,7 +18,7 @@ const BEFORE = {
   n4: ['n4Recap', 'n4Start', 'n4Scan', 'n4MarketFight', 'n4Highway', 'n4RookeryRoom', 'n4Canister', 'n4Board', 'n4Chase', 'n4Dilemma', 'n4ClinicVisit', 'n4GymFight', 'n4Ostrow', 'n4Twist', 'n4ToAlley', 'n4Fear', 'n4AlleyFight', 'n4ToStack', 'n4IfHurt', 'n4StackGuard', 'n4Climb', 'n4Boss', 'n4Sample', 'n4End'],
   n5: ['n5Recap', 'n5Start', 'n5Scan', 'n5ToFurnace', 'n5FurnaceFight', 'n5Silos', 'n5Vista', 'n5Board', 'n5Chase', 'n5Dilemma', 'n5Ribbon', 'n5CrusherFight', 'n5ToRoundhouse', 'n5RoundhouseRoom', 'n5Ledger', 'n5Twist', 'n5Choice', 'n5WorkersFight', 'n5CoresFight', 'n5ToPlant', 'n5IfCold', 'n5PlantGuard', 'n5Roof', 'n5Boss', 'n5Core', 'n5End'],
 };
-// [fin] Missions a later round added (tests/unit/missionsFin.test.js checks them): left out of this round's counts.
+// [fin] Missions a later round added (tests/unit/missionsFinN2N5.test.js checks them): left out of this round's counts.
 const FIN = ['m4Orphanage', 'm4Lab', 'm4Sexton', 'm5Brownout', 'm5Rime', 'm5Main', 'm5Sionis'];
 const ADDED = {
   n4: { m4Case: ['n4ToChinatown', 'n4CaseScan', 'n4Deduce', 'n4WrongFireworks', 'n4WrongTemple', 'n4BackToKettle', 'n4KettleYard', 'n4Runner', 'n4Satchel', 'n4KettleDoor'], m4Broker: ['n4Kettle', 'n4ToQuay', 'n4QuayRoom', 'n4Stabiliser', 'n4Cranes', 'n4CranesDone', 'n4DockRoom', 'n4Book'], m4Cordon: ['n4ToCordon', 'n4Hunted', 'n4Strays', 'n4ElRescue', 'n4HuntedAgain', 'n4Doses'], m4Balloons: ['n4ToWingRoof', 'n4BalloonsUp', 'n4LaunchFight', 'n4Manifest', 'n4BalloonsEast', 'n4HeliumBoard', 'n4HeliumChase'] },
@@ -62,7 +62,7 @@ describe('[m45] Nights Four and Five: the step graphs', () => {
         for (const s of list) expect(BEFORE[id]).not.toContain(s);
         expect(m.title.length).toBeGreaterThan(3);
       }
-      expect(night.missions.filter((m) => !FIN.includes(m.id))).toHaveLength(13); // [fin] the later round's missions are checked in missionsFin.test.js
+      expect(night.missions.filter((m) => !FIN.includes(m.id))).toHaveLength(13); // [fin] the later round's missions are checked in missionsFinN2N5.test.js
     });
     it(`${id}: a save parked on any old step still walks to the night's end`, () => {
       for (const from of BEFORE[id].slice(0, -1)) walk(steps, from);

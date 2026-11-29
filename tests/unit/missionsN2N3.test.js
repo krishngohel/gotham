@@ -39,7 +39,7 @@ const OLD_MISSIONS = {
   n2: ['m2Opening', 'm2Heist', 'm2Pursuit', 'm2Drone', 'm2Smugglers', 'm2Undercroft', 'm2Guest', 'm2Lounge', 'm2Penguin'],
   n3: ['m3Opening', 'm3Bank', 'm3El', 'm3Gala', 'm3CityHall', 'm3Alley', 'm3Tower', 'm3Exchange', 'm3Riddler'],
 };
-// [fin] Missions a later round added (tests/unit/missionsFin.test.js checks them): left out of this round's lists.
+// [fin] Missions a later round added (tests/unit/missionsFinN2N5.test.js checks them): left out of this round's lists.
 const FIN = ['m2Garden', 'm2CarService', 'm2Glasshouse', 'm3Studio', 'm3Lightning', 'm3Leak'];
 const NEW_MISSIONS = {
   n2: { m2Nest: 'm2Drone', m2Aquarium: 'm2Nest', m2Holdout: 'm2Guest', m2IceHouse: 'm2Holdout' },
@@ -50,7 +50,7 @@ describe('the step graphs', () => {
   for (const n of [n2, n3]) {
     const steps = stepsOf(n);
     const ids = steps.map((s) => s.id);
-    const missions = n.missions.map((m) => m.id).filter((id) => !FIN.includes(id)); // [fin] the later round is checked in missionsFin.test.js
+    const missions = n.missions.map((m) => m.id).filter((id) => !FIN.includes(id)); // [fin] the later round is checked in missionsFinN2N5.test.js
     it(`${n.id}: every old step and mission is still there, in the same order`, () => {
       expect(ids.filter((id) => OLD[n.id].includes(id))).toEqual(OLD[n.id]);
       expect(missions.filter((id) => OLD_MISSIONS[n.id].includes(id))).toEqual(OLD_MISSIONS[n.id]);

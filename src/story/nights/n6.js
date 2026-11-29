@@ -21,7 +21,7 @@
 //   m6Marina  Downstream: sower drones on Lakeshore Drive from the Batmobile, then the seed barge
 //             at the museum campus marina (a predator room). After the seed truck.
 //
-// [fin6] Three more for the hour (tests/unit/missionsFin.test.js, scripts/night-length.mjs):
+// [fin6] Three more for the hour (tests/unit/missionsFinN6N9.test.js, scripts/night-length.mjs):
 //   m6Missing   Missing Persons: Gordon's forty, a case at the Mirror, her nursery lawn (a predator
 //               room) and the pods sealing over (a rescue). After the sleepwalkers.
 //   m6Retainer  The Retainer: tail the courier from the marina, Sionis's men at the Lakeshore band

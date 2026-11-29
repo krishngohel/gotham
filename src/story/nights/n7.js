@@ -19,7 +19,7 @@
 //   m7Lounge  Old Money: tail the paymaster's car from the west bridge, and an old acquaintance
 //             on the Iceberg Lounge roof who has been selling aviation fuel (a boss rematch).
 //
-// [fin7] Three more for the hour (tests/unit/missionsFin.test.js, scripts/night-length.mjs):
+// [fin7] Three more for the hour (tests/unit/missionsFinN6N9.test.js, scripts/night-length.mjs):
 //   m7Monday  Monday's Fire: the first, careless fire on Kane Street (a case, triangulated by radio),
 //             the Burners' relay under the river walk arch (a predator room) and tapping it.
 //   m7Engine  Engine Nine: a firehouse taken (a predator room in the alley), its crew against a

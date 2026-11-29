@@ -23,7 +23,7 @@ const NEW = {
   n8: ['m8Paper', 'm8Routes', 'm8Laundry', 'm8Copies'],
   n9: ['m9Date', 'm9Air', 'm9Parade', 'm9Breach'],
 };
-// [fin8] [fin9] The length round's missions (tests/unit/missionsFin.test.js) sit between these.
+// [fin8] [fin9] The length round's missions (tests/unit/missionsFinN6N9.test.js) sit between these.
 const FIN = {
   n8: ['m8Lantern', 'm8Garage', 'm8OstrowCopy'],
   n9: ['m9Ace', 'm9Signal', 'm9Bus', 'm9Bill'],

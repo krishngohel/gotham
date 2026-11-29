@@ -21,7 +21,7 @@ import { W, route } from '../rooms.js';
 //              wall emitters, the honest shift locked in the blocks on a clock, the Penguin in Cell 1
 //   m8Copies   the file was copied: a laundry truck over the causeway, its drone escort on the
 //              docks road, and two copies already delivered (one to Ostrow, one to Arkham)
-// [fin8] Three more for the hour (tests/unit/missionsFin.test.js, scripts/night-length.mjs):
+// [fin8] Three more for the hour (tests/unit/missionsFinN6N9.test.js, scripts/night-length.mjs):
 //   m8Lantern     the burnt block was a kidnapping: a case by the gate, a tyre trail to the Yards
 //                 pens (a predator room) and the stallholders' padlocks against the pen hands
 //   m8Garage      Garrick Stone leaves Wayne Tower: a tail to the Narrows rookery (a predator room)
