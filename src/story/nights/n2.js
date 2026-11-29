@@ -18,6 +18,16 @@ import { titleCard } from '../../ui/comicArt.js';
 import { villainCard } from '../../bosses/defs/penguinRiddlerArt.js';
 import { W, route } from '../rooms.js';
 import { v, recap } from './common.js'; // [story2]
+import '../missions/n6/steps.js'; // [fin] step types: freeing, caseboard
+// [fin] Three more missions, so the night runs past an hour (scripts/night-length.mjs):
+//   m2Garden      the lookout's radio has a second voice: his bagmen waiting to pay the boat off in
+//                 the Lakeshore statue garden. A predator lawn, the pay case, its stones, the escort.
+//   m2CarService  the office ledger names two shareholders "collected" by his car service: the
+//                 Robinson Park boathouse, a predator lawn, the three tied up as the sluice opens,
+//                 and the limousine with the forms they did sign.
+//   m2Glasshouse  the forger's folder holds a gem cutter's card: the conservatory, where the stones
+//                 are recut. A predator lawn, the cutter and her apprentices, the case on the bench,
+//                 and a tail on the man who carries them to the ice house.
 
 const g = (speaker, text) => ({ speaker, portrait: speaker, text });
 const SOUTH = 0, NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2;
@@ -93,6 +103,32 @@ const sites = {
   n2ValveB: { x: 221, y: 10, z: -684 },
   n2ValveC: { x: 212, y: 10, z: -675 },
   n2TruckCar: { x: 150, y: 0, z: -690, yaw: NORTH },
+  // [fin] m2Garden: the statue garden on the Lakeshore lawns, between the campus and the river
+  n2GardenEntry: { x: 300, y: 0, z: -80 },
+  n2Garden: { x: 300, y: 0, z: -120 },
+  n2Payment: { x: 300, y: 0, z: -124 },
+  n2PayA: { x: 296, y: 0, z: -127 },
+  n2PayB: { x: 305, y: 0, z: -121 },
+  n2PayC: { x: 300, y: 0, z: -132 },
+  // [fin] m2CarService: the boathouse lawn in Robinson Park, on Lakeshore Drive
+  n2BoatEntry: { x: 346, y: 0, z: -578 },
+  n2Boat: { x: 358, y: 0, z: -612 },
+  n2BoatA: { x: 369, y: 0, z: -606 },
+  n2BoatB: { x: 369, y: 0, z: -622 },
+  n2BoatC: { x: 347, y: 0, z: -638 },
+  // [fin] m2Glasshouse: the conservatory's west wing roof (8 m) and the potting lawn north of it
+  n2GlassRoof: { x: 278, y: 8, z: -759 },
+  n2Glass: { x: 294, y: 0, z: -780 },
+  n2CutterA: { x: 272, y: 0, z: -791 },
+  n2CutterB: { x: 316, y: 0, z: -787 },
+  n2CutterC: { x: 294, y: 0, z: -766 },
+  n2BenchA: { x: 284, y: 0, z: -775 },
+  n2BenchB: { x: 302, y: 0, z: -781 },
+  n2BenchC: { x: 277, y: 0, z: -789 },
+  n2BenchD: { x: 311, y: 0, z: -771 },
+  n2GlassCar: { x: 345, y: 0, z: -780, yaw: SOUTH },
+  n2GlassFrom: { x: 345, y: 0, z: -720 },
+  n2GlassLawn: { x: 294, y: 0, z: -782 },
 };
 
 const fights = {
@@ -118,6 +154,11 @@ const fights = {
   skyRoom: { stealth: 'skyRoom' },
   hallRoof: { site: 'n2HallRoof', radius: 14, gang: 'penguin', act: 2, district: 'gothamMile', waves: [[{ type: 'grunt', dx: -4, dz: -7 }, { type: 'knife', dx: 4, dz: 5 }, { type: 'grunt', dx: -3, dz: 8 }, { type: 'shield', dx: 5, dz: -4 }]] },
   loungeDoor: { site: 'n2LoungeFront', radius: 14, gang: 'penguin', act: 2, district: 'gothamMile', waves: [{ budget: 6, ring: 6 }, { budget: 7, ring: 6, start: 0.4, add: [{ type: 'brute', dx: 0, dz: -5 }] }] },
+  // [fin]
+  garden: { stealth: 'gardenRoom' },
+  escort: { site: 'n2Garden', radius: 14, gang: 'penguin', act: 2, district: 'museumCampus', waves: [{ budget: 6, ring: 6, lead: 'shield' }, { budget: 7, ring: 7, add: [{ type: 'brute', dx: 0, dz: 6 }] }] },
+  boathouse: { stealth: 'boatRoom' },
+  glasshouse: { stealth: 'glassRoom' },
 };
 
 // The river walk west of the smugglers' boat: a 6 m strip between the river wall and the dark
@@ -187,6 +228,60 @@ const rooms = {
       { type: 'shield', route: route('pingpong', W(168, 64, -724, 5, EAST), W(190, 64, -724, 5, WEST)) },
     ],
   },
+  // [fin] The statue garden on the Lakeshore lawns: plinths (the crates), three lamps, six of his
+  // bagmen waiting to pay the smugglers off on their way up the river. In from the south path.
+  gardenRoom: {
+    id: 'gardenRoom', site: 'n2Garden', entry: 'n2GardenEntry', radius: 36, gang: 'penguin',
+    bounds: { minX: 272, maxX: 328, minY: -1, maxY: 12, minZ: -148, maxZ: -92 },
+    lights: [{ x: 288, y: 4, z: -128, r: 5, post: true, fill: true, base: 0 }, { x: 312, y: 4, z: -112, r: 5, post: true, fill: true, base: 0 }, { x: 306, y: 4, z: -138, r: 4.5, post: true, fill: true, base: 0 }],
+    fill: [{ x: 300, y: 9, z: -120, ground: 0, color: 0xc4d2ff, pool: 11 }],
+    cover: [{ x: 292, y: 0, z: -120, w: 1.6, d: 1.6, h: 1.6 }, { x: 310, y: 0, z: -128, w: 2, d: 1.4, h: 1.6 }, { x: 282, y: 0, z: -104, w: 1.6, d: 2, h: 1.6 }, { x: 318, y: 0, z: -108, w: 2, d: 1.4, h: 1.6 }],
+    huddle: { x: 300, y: 0, z: -120 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(324, 0, -144, 3, SOUTH), W(324, 0, -100, 3, NORTH)) },
+      { type: 'shield', route: route('pingpong', W(276, 0, -144, 3, EAST), W(298, 0, -144, 3, WEST)) },
+      { type: 'knife', route: route('loop', W(284, 0, -114), W(298, 0, -114, 1.5, SOUTH), W(298, 0, -126), W(284, 0, -126, 1.5, NORTH)) },
+      { type: 'grunt', route: route('pingpong', W(300, 0, -100, 2, EAST), W(314, 0, -100, 2, WEST)) },
+      { type: 'brute', route: route('pingpong', W(277, 0, -100, 4, EAST), W(277, 0, -110, 4, EAST)) },
+      { type: 'grunt', route: route('pingpong', W(305, 0, -133, 2, EAST), W(317, 0, -136, 2, WEST)) },
+    ],
+  },
+  // [fin] The boathouse lawn in Robinson Park: a strip between Lakeshore Drive and the water,
+  // the boathouse on the lake side and a shed at the north end. Five of his car service.
+  boatRoom: {
+    id: 'boatRoom', site: 'n2Boat', entry: 'n2BoatEntry', radius: 30, gang: 'penguin',
+    bounds: { minX: 343, maxX: 372, minY: -1, maxY: 12, minZ: -642, maxZ: -582 },
+    lights: [{ x: 352, y: 4, z: -600, r: 4.5, post: true, fill: true, base: 0 }, { x: 366, y: 4, z: -623, r: 4.5, post: true, fill: true, base: 0 }, { x: 352, y: 4, z: -636, r: 4, post: true, fill: true, base: 0 }],
+    fill: [{ x: 358, y: 9, z: -612, ground: 0, color: 0xc4d2ff, pool: 10 }],
+    cover: [{ x: 360, y: 0, z: -598, w: 1.6, d: 1.6, h: 1.5 }, { x: 354, y: 0, z: -614, w: 1.6, d: 2, h: 1.5 }, { x: 363, y: 0, z: -630, w: 2, d: 1.4, h: 1.4 }],
+    huddle: { x: 358, y: 0, z: -612 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(368, 0, -590, 3, SOUTH), W(368, 0, -604, 3, NORTH)) },
+      { type: 'shield', route: route('pingpong', W(348, 0, -604, 3, SOUTH), W(348, 0, -620, 3, NORTH)) },
+      { type: 'knife', route: route('loop', W(356, 0, -635), W(366, 0, -635, 1.5, SOUTH), W(366, 0, -640), W(356, 0, -640, 1.5, NORTH)) },
+      { type: 'grunt', route: route('pingpong', W(353, 0, -592, 2, EAST), W(364, 0, -592, 2, WEST)) },
+      { type: 'brute', route: route('pingpong', W(359, 0, -620, 4, EAST), W(359, 0, -625, 4, EAST)) },
+    ],
+  },
+  // [fin] The potting lawn north of the Robinson Park conservatory: benches and crates of
+  // seedlings (the cover), three lamps, six of his men round the cutter's bench. Drop in off the
+  // west wing's roof.
+  glassRoom: {
+    id: 'glassRoom', site: 'n2Glass', entry: 'n2GlassRoof', radius: 32, gang: 'penguin',
+    bounds: { minX: 264, maxX: 324, minY: -1, maxY: 14, minZ: -797, maxZ: -757 },
+    lights: [{ x: 282, y: 4, z: -786, r: 5, post: true, fill: true, base: 0 }, { x: 306, y: 4, z: -775, r: 5, post: true, fill: true, base: 0 }, { x: 296, y: 4, z: -792, r: 4.5, post: true, fill: true, base: 0 }],
+    fill: [{ x: 294, y: 9, z: -780, ground: 0, color: 0xc4d2ff, pool: 11 }],
+    cover: [{ x: 288, y: 0, z: -781, w: 1.6, d: 1.6, h: 1.4 }, { x: 300, y: 0, z: -786, w: 2, d: 1.4, h: 1.4 }, { x: 276, y: 0, z: -776, w: 1.6, d: 2, h: 1.4 }, { x: 314, y: 0, z: -790, w: 2, d: 1.4, h: 1.4 }],
+    huddle: { x: 294, y: 0, z: -780 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(319, 0, -794, 3, SOUTH), W(319, 0, -768, 3, NORTH)) },
+      { type: 'shield', route: route('pingpong', W(270, 0, -794, 3, EAST), W(304, 0, -794, 3, WEST)) },
+      { type: 'knife', route: route('loop', W(281, 0, -784), W(294, 0, -784, 1.5, SOUTH), W(294, 0, -778), W(281, 0, -778, 1.5, NORTH)) },
+      { type: 'grunt', route: route('pingpong', W(298, 0, -768, 2, EAST), W(310, 0, -768, 2, WEST)) },
+      { type: 'brute', route: route('pingpong', W(307, 0, -782, 4, EAST), W(307, 0, -788, 4, EAST)) },
+      { type: 'grunt', route: route('pingpong', W(268, 0, -768, 2, SOUTH), W(268, 0, -786, 2, NORTH)) },
+    ],
+  },
 };
 
 const scenes = {
@@ -254,6 +349,9 @@ export default {
     { id: 'bandShell', x: 300, y: 0, z: -650, r: 34, height: 11 },
     { id: 'marinaEdge', x: 262, y: 0, z: 180, r: 30 },
     { id: 'skyRoom', x: 180, y: 64, z: -742, r: 20 },
+    { id: 'garden', x: 300, y: 0, z: -120, r: 30 }, // [fin]
+    { id: 'boathouse', x: 358, y: 0, z: -612, r: 32 },
+    { id: 'glasshouse', x: 294, y: 0, z: -780, r: 30 },
   ],
   missions: [
     {
@@ -544,6 +642,52 @@ export default {
         },
       ],
     },
+    // [fin] The radio has a second voice on it: the bagmen waiting to pay the boat off on its way
+    // up the river, in the statue garden on the Lakeshore lawns. The boat needs the tide; the
+    // bagmen do not know you are coming.
+    {
+      id: 'm2Garden', title: 'Pay Day', checkpoint: 'n2GardenEntry', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'toGarden', text: 'A second voice on the lookout\'s radio: his bagmen, waiting to pay the boat off at the statue garden on the Lakeshore lawns. Come in from the south path.', site: 'n2GardenEntry', radius: 8,
+          nudge: g('oracle', 'North of the campus, along the lake. The lawns with the statues on plinths. Come up the path from the south.'),
+          lines: [
+            v('radio voice', 'Garden to boat. The envelopes are here and so are we. Do not make us wait in the cold, the cold is for the merchandise.'),
+            g('oracle', 'The statue garden on the Lakeshore lawns, on the way up the river. Six of his people with the boat crew\'s pay. If they never pay the boat, the boat crew starts asking questions.'),
+            g('alfred', 'Mercenaries who have not been paid, sir. One of the few reliable forces in nature.'),
+          ],
+          banter: [
+            v('dispatch', 'Lakeshore units: suspicious persons at the statue garden. Caller says they are, quote, too well dressed for statues.'),
+            g('oracle', 'The tide gives us twenty minutes before the boat is under the deck. That is enough. Probably.'),
+          ],
+        },
+        {
+          id: 'gardenYard', type: 'fight', fight: 'garden', text: 'The statue garden. Six bagmen among the plinths. Take them silently: if one gets on the radio, the boat runs.', checkpoint: 'n2GardenEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('bagman', 'Why do they make statues of men on horses? Nobody here has a horse.'),
+            v('bagman', 'Because standing next to a horse makes you look taller. Same reason the boss wears the hat.'),
+          ],
+        },
+        {
+          id: 'gardenPay', type: 'collect', item: 'payroll', site: 'n2Payment', radius: 3, text: 'Take the boat crew\'s pay case off the plinth.', checkpoint: 'n2GardenEntry',
+          lines: [g('oracle', 'Envelopes, one per man on the boat, names on the front. And diamonds in a few of them, not cash. He is paying his crew in the stones he stole.')],
+        },
+        {
+          id: 'gardenScan', type: 'scan', text: 'Detective vision on the pay case: the envelopes, the stones and the list.', checkpoint: 'n2GardenEntry', radius: 4,
+          points: [
+            { site: 'n2PayA', lines: [g('oracle', 'Six envelopes, six names, every one a man with a record for river work. The boat has a crew of six.')] },
+            { site: 'n2PayB', lines: [g('oracle', 'The stones in the envelopes are small ones, from the Diamond Row display. Recut, badly. Somebody in a hurry did these.')] },
+            { site: 'n2PayC', lines: [g('oracle', 'And a list: where the boat ties up tonight. Under the Lower Gotham deck, then the Lounge. We knew that. Now Gordon can prove it.')] },
+          ],
+          lines: [g('oracle', 'Three things in the case. Then the escort, I would think. They will want to know where the money went.')],
+        },
+        {
+          id: 'gardenEscort', type: 'fight', fight: 'escort', text: 'The boat\'s escort came looking for their pay. Shields first, then the big one.', checkpoint: 'n2GardenEntry',
+          lines: [v('escort', 'Where is the money? Who has the money?'), v('escort', 'The man with the ears has the money.')],
+        },
+      ],
+    },
     {
       id: 'm2Smugglers', title: 'Follow the Money', rewards: ['xp:250', 'gadget:sonic'] /* [onboard] gadget reward */,
       steps: [
@@ -628,6 +772,57 @@ export default {
         },
       ],
     },
+    // [fin] The ledger in the back office named two more shareholders "collected tonight" by his
+    // car service. They are at the Robinson Park boathouse, being taught to sign.
+    {
+      id: 'm2CarService', title: 'The Car Service', checkpoint: 'n2BoatEntry', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'toBoathouse', text: 'The office ledger: two shareholders "collected tonight" by his car service, taken to the Robinson Park boathouse. Get to the lawn from Lakeshore Drive.', site: 'n2BoatEntry', radius: 8,
+          nudge: g('oracle', 'East across the Mile to Lakeshore Drive, then the boathouse on the lake side of Robinson Park. The lawn opens off the drive.'),
+          lines: [
+            g('bruce', 'Alfred. Two names in his ledger with a tick beside them. "Collected, nine p.m." Both hold Narrows proxies.'),
+            g('oracle', 'His car service is a limousine firm on the Mile that has never had a booking. Its car is parked at the Robinson Park boathouse. Five of his men on the lawn, and two very frightened shareholders inside.'),
+          ],
+          banter: [
+            g('alfred', 'One of them is Mr. Harrow, sir. He sat next to you at the opera. He was the one asleep.'),
+            v('dispatch', 'Park units: a limousine has been idling at the boathouse for two hours. Nobody wants to be the one to knock.'),
+          ],
+        },
+        {
+          id: 'boatYard', type: 'fight', fight: 'boathouse', text: 'The boathouse lawn. Five of his car service between the drive and the water. Silently: the shareholders are a pen stroke from signing.', checkpoint: 'n2BoatEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [v('chauffeur', 'Sign here, sir, and here, and the car takes you home.'), v('harrow', 'I would like to read it first. I always read it first.')],
+        },
+        {
+          id: 'boatFree', type: 'freeing', text: 'The shareholders and their real driver are tied up round the boathouse, and somebody has opened the sluice. Get all three out before the water does.', checkpoint: 'n2BoatEntry', retry: true,
+          timer: 70, bonus: 12, hold: 2.5,
+          points: [
+            { site: 'n2BoatA', label: 'Mr. Harrow', lines: [v('harrow', 'I did not sign. I want that known. I read it and I did not sign.')] },
+            { site: 'n2BoatB', label: 'Mrs. Okafor', lines: [v('okafor', 'They offered me diamonds. I am a jeweller. They were not even good diamonds.')] },
+            { site: 'n2BoatC', label: 'The real chauffeur', lines: [v('driver', 'Fourteen years I have driven Mr. Harrow. Nobody takes my car. Nobody.')] },
+          ],
+          failTitle: 'THE WATER GOT IN', failText: 'The lake came up the slipway. Gordon\'s officers pulled them out and you start again at the drive.',
+          failLines: [g('oracle', 'The sluice is open and the boathouse floor is filling. Faster, and nearest first.')],
+          lines: [g('oracle', 'Three people, three places, and lake water coming in under the doors. Untie each one.')],
+          doneLines: [
+            g('gordon', 'Two shareholders and a chauffeur, wet and very cross. They will sign statements instead.'),
+            g('oracle', 'And the limousine has gone. With the forms they did sign before you arrived.'),
+          ],
+        },
+        {
+          id: 'boatBoard', type: 'board', text: 'His limousine is on Lakeshore Drive with signed proxies in the back. The Batmobile is on the drive.', site: 'n2LsdCar2', talk: 'over', checkpoint: 'n2BoatEntry',
+          nudge: g('alfred', 'The car is on the drive just south of the band shell, sir. It is the one that is not a limousine.'),
+          lines: [g('oracle', 'Black limousine heading south down the drive, driven by somebody who bought his cap this afternoon.')],
+        },
+        {
+          id: 'boatChase', type: 'chase', text: 'Ram the limousine three times before it reaches the Mile.', site: 'n2LsdCar2', checkpoint: 'n2BoatEntry',
+          path: [{ x: 345, z: -659 }, { x: 345, z: -479 }, { x: 345, z: -419 }, { x: 345, z: -599 }],
+          van: { type: 'limousine', color: 0x15151a, toast: 'Stop the limousine. Ram it three times!', label: 'LIMOUSINE' },
+          lines: [g('oracle', 'It is long and it is heavy and it cannot corner. Neither can you, but you are armoured.')],
+        },
+      ],
+    },
     // [m23] One shareholder has not sold. He has sent people to help her change her mind.
     {
       id: 'm2Holdout', title: 'The Holdout', checkpoint: 'n2Alley', rewards: ['xp:200'],
@@ -692,6 +887,77 @@ export default {
             g('oracle', 'Forty goes at her signature and one very good one, on a proxy form. He was not waiting for her to sign. He only needed her out of the way until morning.'),
             g('alfred', 'I shall return the chequebook myself, sir. I believe she intends to tip.'),
           ],
+        },
+      ],
+    },
+    // [fin] The forger's folder has a trade card in it: the Robinson Park glasshouse, where the
+    // Penguin's cutter is recutting the Diamond Row stones so no jeweller in Gotham could know them.
+    {
+      id: 'm2Glasshouse', title: 'Under Glass', checkpoint: 'n2GlassRoof', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'toGlasshouse', text: 'The forger\'s folder had a trade card in it: the Robinson Park conservatory. Get onto the roof of its west wing.', site: 'n2GlassRoof', radius: 6,
+          nudge: g('oracle', 'East, into Robinson Park. The big glasshouse with the dome. Land on the low roof of the west wing and look down on the lawn behind it.'),
+          lines: [
+            g('oracle', 'A trade card in the folder: "O. Vass, gem cutting, by appointment", with the conservatory\'s address. Ottoline Vass cut stones for every jeweller on the Mile until she retired.'),
+            g('oracle', 'She did not retire. He moved her into the glasshouse with the Diamond Row stones. Recut, nobody in Gotham could swear to them, and that is what he is paying the shareholders with.'),
+            g('alfred', 'She made your mother\'s engagement ring smaller, sir. After you swallowed the stone. She was very understanding.'),
+          ],
+          banter: [v('dispatch', 'Park units: lights on in the conservatory after hours. Night staff say it is the orchids. Orchids do not need lights at one in the morning.')],
+        },
+        {
+          id: 'glassYard', type: 'fight', fight: 'glasshouse', text: 'The potting lawn behind the glasshouse. Six of his men round the cutter\'s bench. Take them silently.', checkpoint: 'n2GlassRoof',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('goon', 'How long does she take per stone?'),
+            v('goon', 'She says an hour. She says if we ask again it will be two.'),
+          ],
+        },
+        {
+          id: 'glassFree', type: 'freeing', text: 'Vass and her two apprentices are chained to the benches, and the polishing wheels are throwing grit. Get all three loose.', checkpoint: 'n2GlassRoof', retry: true,
+          timer: 70, bonus: 12, hold: 2.5,
+          points: [
+            { site: 'n2CutterA', label: 'Ottoline Vass', lines: [v('vass', 'Forty years I cut honest stones. Two weeks for him and my hands are shaking. Thank you. Mind the wheel.')] },
+            { site: 'n2CutterB', label: 'The first apprentice', lines: [v('apprentice', 'She told us to cut them badly. On purpose. So someone would notice.')] },
+            { site: 'n2CutterC', label: 'The second apprentice', lines: [v('apprentice', 'Is it over? Can I go home and never look at a diamond again?')] },
+          ],
+          failTitle: 'THE WHEELS SEIZED', failText: 'The wheels jammed and the grit got everywhere. Gordon\'s medics took over. Again.',
+          failLines: [g('oracle', 'The wheels are running without anyone at them. Get them free before something breaks.')],
+          lines: [g('oracle', 'Three people at three benches. The chains are padlocked. Stand with each one.')],
+          doneLines: [v('vass', 'I cut them badly. Every stone has a flat facet on the girdle, my mark. Any jeweller who looks will know they are mine. Tell your detective.')],
+        },
+        {
+          id: 'glassCase', type: 'caseboard', text: 'Her bench, her logbook and the stones. Work out where the recut diamonds are going: four pieces, then the board.', checkpoint: 'n2GlassRoof',
+          caseTitle: 'Under Glass', blurb: 'Stolen diamonds, a retired cutter and a deadline set by a man in a top hat.',
+          prompt: 'Where are the recut stones going? In order.',
+          evidence: [
+            { id: 'stones', site: 'n2BenchA', glyph: 'object', label: 'Recut stones', text: 'Diamond Row stones, recut with a flat facet on the girdle. Vass\'s mark.', lines: [g('oracle', 'The stones from Diamond Row, recut. Each one with the same flat facet. She signed every one.')] },
+            { id: 'log', site: 'n2BenchB', glyph: 'print', label: 'The work log', text: 'Fifty stones in, forty-one done. Each batch signed for by a man called Tolliver.', lines: [g('oracle', 'Forty-one done, signed for in batches by somebody called Tolliver.')] },
+            { id: 'box', site: 'n2BenchC', glyph: 'mark', label: 'An ice box', text: 'A cool box stencilled "PUMPING STATION, MILE". The finished stones go out on ice.', lines: [g('oracle', 'A cool box with the old pumping station\'s name on it. He keeps them on ice. Of course he does.')] },
+            { id: 'list', site: 'n2BenchD', glyph: 'drop', label: 'A list of names', text: 'Shareholders with Narrows proxies, a number of stones beside each name, Crowne crossed out.', lines: [g('oracle', 'A list of shareholders, with a number of stones beside each name. Mrs. Crowne crossed out. Yours too, I notice. Six stones. I am almost insulted for you.')] },
+          ],
+          cards: [
+            { id: 'in', text: 'The Diamond Row stones are brought to the glasshouse.' },
+            { id: 'cut', text: 'Vass recuts them, leaving her mark on each one.' },
+            { id: 'ice', text: 'Tolliver takes each batch to the pumping station on ice.' },
+            { id: 'pay', text: 'The shareholders are paid in recut stones for their proxies.' },
+          ],
+          order: ['in', 'cut', 'ice', 'pay'],
+          lines: [g('oracle', 'Detective vision on the bench. Four things. Then we find Tolliver.')],
+          readyLines: [g('oracle', 'Board is up.')],
+          solvedLines: [g('oracle', 'Tolliver has just driven off the park road with the last batch in a cool box. If he is going where the box says, he is going to the ice house. Let him show us the way in.')],
+        },
+        {
+          id: 'glassBoard', type: 'board', text: 'Tolliver is driving the last batch out of the park. The Batmobile is on Lakeshore Drive, north of the glasshouse.', site: 'n2GlassCar', talk: 'over', checkpoint: 'n2GlassRoof',
+          nudge: g('alfred', 'The car is on the drive by the north gate of the park, sir. I have taken the liberty of washing the grit off it.'),
+          lines: [g('oracle', 'A cream limousine, very slow, very careful. He is carrying diamonds on ice.')],
+        },
+        {
+          id: 'glassTail', type: 'carTail', text: 'Tail Tolliver\'s limousine. Hang back: he drives like a man with something fragile in the boot.', from: 'n2GlassFrom', model: 'limousine', nodes: 6, checkpoint: 'n2GlassRoof',
+          lines: [g('oracle', 'Three car lengths. He is doing the speed limit, which in Gotham is as good as a confession.')],
+          spottedLines: [g('oracle', 'He has seen you. He is taking the long way round. Drop back.')],
+          lostLines: [g('oracle', 'Lost him. Traffic camera, one block on. Catch up, gently.')],
+          arrivedLines: [g('oracle', 'He has stopped at the old pumping station on the Mile, the little castle with the water tower. The ice house. That is where the signed proxies are, too.')],
         },
       ],
     },
