@@ -20,6 +20,15 @@
 //             with Bruce Wayne's signature on it (the councillor rings mid-fight). After Ostrow.
 //   m6Marina  Downstream: sower drones on Lakeshore Drive from the Batmobile, then the seed barge
 //             at the museum campus marina (a predator room). After the seed truck.
+//
+// [fin6] Three more for the hour (tests/unit/missionsFin.test.js, scripts/night-length.mjs):
+//   m6Missing   Missing Persons: Gordon's forty, a case at the Mirror, her nursery lawn (a predator
+//               room) and the pods sealing over (a rescue). After the sleepwalkers.
+//   m6Retainer  The Retainer: tail the courier from the marina, Sionis's men at the Lakeshore band
+//               shell (a predator room), his laptop, a case board on what Sionis paid for, and the
+//               courier's backup. After Downstream.
+//   m6Cuttings  Cuttings: the spores drift over Bristol (villagers to cut free, the dazed regulars)
+//               and her last gardeners at the Wayne family plot (a predator room). After the boss.
 import { g, v, B, face, recap } from './common.js';
 import { W, route } from '../rooms.js';
 import '../missions/n6/steps.js'; // [m67] step types: freeing, hack, escape, caseboard
@@ -92,6 +101,36 @@ const SITES = {
   n6AquariumRoof: { x: 300, y: 18.5, z: 165 },
   n6Barge: { x: 290, y: 0, z: 197 },
   n6MarinaCar: { x: 345, y: 0, z: 150, yaw: Math.PI },
+  // [fin6] Missing Persons (the Mirror to the nursery lawn west of the root lines)
+  n6NurseryEdge: { x: 268, y: 0, z: -544 },
+  n6NurseryEntry: { x: 286, y: 0, z: -520 },
+  n6Nursery: { x: 262, y: 0, z: -520 },
+  n6TrailA: { x: 278, y: 0, z: -570 },
+  n6TrailB: { x: 272, y: 0, z: -556 },
+  n6PodA: { x: 254, y: 0, z: -512 },
+  n6PodB: { x: 270, y: 0, z: -510 },
+  n6PodC: { x: 252, y: 0, z: -530 },
+  n6PodD: { x: 272, y: 0, z: -530 },
+  n6Dog: { x: 246, y: 0, z: -520 },
+  // [fin6] The Retainer (the Lakeshore band shell lawn, south of the drive's museum steps)
+  n6TailFrom: { x: 345, y: 0, z: 110 },
+  n6DropEdge: { x: 300, y: 0.15, z: -28 },
+  n6Drop: { x: 300, y: 0, z: -2 },
+  n6CourierCar: { x: 290, y: 0, z: 8 },
+  n6Laptop: { x: 310, y: 0, z: 4 },
+  n6Slip: { x: 288, y: 0, z: -6 },
+  n6Photos: { x: 312, y: 0, z: -8 },
+  n6Contract: { x: 300, y: 0, z: 10 },
+  n6Phone: { x: 296, y: 0, z: -12 },
+  n6ShellCar: { x: 345, y: 0, z: -20, yaw: Math.PI },
+  // [fin6] Cuttings (Bristol: the pub, the church green, the overlook, the Wayne family plot)
+  n6Pub: { x: -120, y: 2.7, z: -682 },
+  n6ChurchSteps: { x: -158, y: 6.8, z: -681 },
+  n6OverlookBench: { x: -214, y: 15.2, z: -764 },
+  n6Green: { x: -166, y: 7.8, z: -673 },
+  n6PlotGate: { x: -505, y: 17, z: -731 },
+  n6Plot: { x: -548, y: 18, z: -756 },
+  n6Cutting: { x: -546, y: 18, z: -762 },
 };
 
 const ROOMS = {
@@ -138,6 +177,60 @@ const ROOMS = {
       { type: 'grunt', route: route('pingpong', W(280, 0, 188, 2, Math.PI / 2), W(290, 0, 194, 2, Math.PI / 2)) },
     ],
   },
+  // [fin6] The nursery: an open lawn west of the root lines where her people are potting the
+  // missing into seed pods. Flat, no roof (checked with scripts/site-probe.mjs); the pods and the
+  // potting benches are the cover, and `fill` keeps the lawn readable under the overcast.
+  nurseryRoom: {
+    id: 'nurseryRoom', site: 'n6Nursery', entry: 'n6NurseryEntry', radius: 22, gang: 'ivy',
+    lights: [{ x: 252, y: 3.4, z: -508, r: 4.5, post: true }, { x: 274, y: 3.4, z: -532, r: 4.5, post: true }, { x: 262, y: 3.4, z: -520, r: 4, post: true }],
+    fill: [{ x: 262, y: 9, z: -520, color: 0xd8ffc8 }],
+    cover: [{ x: 256, y: 0, z: -516, w: 3, d: 1.4, h: 1.6 }, { x: 268, y: 0, z: -524, w: 1.4, d: 3, h: 1.6 }, { x: 250, y: 0, z: -526, w: 1.6, d: 1.6, h: 1.4 }, { x: 274, y: 0, z: -512, w: 2.4, d: 1.2, h: 1.5 }, { x: 262, y: 0, z: -506, w: 2, d: 1.4, h: 1.5 }],
+    huddle: { x: 262, y: 0, z: -520 },
+    squad: [
+      { type: 'sniper', route: route('pingpong', W(246, 0, -506, 3.5, Math.PI / 2), W(246, 0, -534, 3.5, Math.PI / 2)) },
+      { type: 'ninja', route: route('loop', W(254, 0, -510), W(270, 0, -510, 1.5, 0), W(270, 0, -530), W(254, 0, -530, 1.5, Math.PI)) },
+      { type: 'rifle', route: route('pingpong', W(278, 0, -506, 2.5, -Math.PI / 2), W(278, 0, -534, 2.5, -Math.PI / 2)) },
+      { type: 'medic', route: route('pingpong', W(262, 0, -512, 3, 0), W(262, 0, -528, 3, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(250, 0, -538, 2, 0), W(274, 0, -538, 2, 0)) },
+      { type: 'shield', route: route('pingpong', W(258, 0, -502, 2.5, Math.PI), W(268, 0, -502, 2.5, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(266, 0, -518, 2, Math.PI / 2), W(266, 0, -526, 2, Math.PI / 2)) },
+    ],
+  },
+  // [fin6] The Lakeshore band shell lawn: the courier who pays her bills, and the men Sionis lent
+  // him. The stage step is south of z -20, so every route stays north of it.
+  dropRoom: {
+    id: 'dropRoom', site: 'n6Drop', entry: 'n6DropEdge', radius: 24, gang: 'blackMask',
+    lights: [{ x: 288, y: 3.4, z: -10, r: 4.5, post: true }, { x: 312, y: 3.4, z: 6, r: 4.5, post: true }, { x: 300, y: 3.4, z: 12, r: 4, post: true }],
+    fill: [{ x: 300, y: 9, z: -2, color: 0xffd9a0 }],
+    cover: [{ x: 292, y: 0, z: -4, w: 3, d: 1.4, h: 1.6 }, { x: 306, y: 0, z: -2, w: 1.4, d: 3, h: 1.6 }, { x: 296, y: 0, z: 8, w: 2, d: 2, h: 1.5 }, { x: 310, y: 0, z: -12, w: 2.4, d: 1.2, h: 1.5 }, { x: 286, y: 0, z: 4, w: 1.6, d: 1.6, h: 1.4 }],
+    huddle: { x: 300, y: 0, z: -2 },
+    squad: [
+      { type: 'sniper', route: route('pingpong', W(316, 0, -12, 3.5, -Math.PI / 2), W(316, 0, 10, 3.5, -Math.PI / 2)) },
+      { type: 'pistol', route: route('pingpong', W(284, 0, -12, 2, Math.PI / 2), W(284, 0, 10, 2, Math.PI / 2)) },
+      { type: 'ninja', route: route('loop', W(290, 0, -8), W(310, 0, -8, 1.5, 0), W(310, 0, 6), W(290, 0, 6, 1.5, Math.PI)) },
+      { type: 'rifle', route: route('pingpong', W(294, 0, 14, 2.5, 0), W(306, 0, 14, 2.5, 0)) },
+      { type: 'medic', route: route('pingpong', W(300, 0, -12, 3, Math.PI), W(300, 0, 2, 3, 0)) },
+      { type: 'shield', route: route('pingpong', W(304, 0, -14, 2.5, Math.PI), W(312, 0, -14, 2.5, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(288, 0, 10, 2, Math.PI / 2), W(288, 0, 0, 2, Math.PI / 2)) },
+    ],
+  },
+  // [fin6] The Wayne family plot in Bristol: her men planting the mother cutting among the stones.
+  // The ground steps up at the plot's west wall, so every route stays east of x -558.
+  plotRoom: {
+    id: 'plotRoom', site: 'n6Plot', entry: 'n6PlotGate', radius: 20, gang: 'ivy',
+    lights: [{ x: -540, y: 21.4, z: -748, r: 4.5, post: true, base: 18 }, { x: -554, y: 21.4, z: -764, r: 4, post: true, base: 18 }],
+    fill: [{ x: -548, y: 27, z: -756, ground: 18, color: 0xd8e4ff }],
+    cover: [{ x: -544, y: 18, z: -752, w: 2.4, d: 1, h: 1.4 }, { x: -552, y: 18, z: -760, w: 1, d: 2.4, h: 1.4 }, { x: -538, y: 18, z: -764, w: 1.6, d: 1.6, h: 1.3 }, { x: -550, y: 18, z: -746, w: 2.4, d: 1, h: 1.4 }],
+    huddle: { x: -548, y: 18, z: -756 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(-556, 18, -744, 3, Math.PI / 2), W(-556, 18, -768, 3, Math.PI / 2)) },
+      { type: 'ninja', route: route('loop', W(-552, 18, -750), W(-540, 18, -750, 1.5, 0), W(-540, 18, -762), W(-552, 18, -762, 1.5, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(-546, 18, -766, 3, Math.PI), W(-546, 18, -754, 3, 0)) },
+      { type: 'grunt', route: route('pingpong', W(-534, 18, -744, 2, -Math.PI / 2), W(-534, 18, -768, 2, -Math.PI / 2)) },
+      { type: 'brute', route: route('pingpong', W(-548, 18, -742, 2.5, Math.PI), W(-540, 18, -742, 2.5, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(-544, 18, -756, 4, Math.PI / 2), W(-544, 18, -760, 4, -Math.PI / 2)) },
+    ],
+  },
 };
 
 const FIGHTS = {
@@ -160,6 +253,16 @@ const FIGHTS = {
   evacuees: { site: 'n6Wheel', radius: 14, gang: 'ivy', act: 2, district: 'amusementMile', waves: [[{ type: 'grunt', dx: -5, dz: 2 }, { type: 'grunt', dx: 4, dz: 3 }, { type: 'grunt', dx: 0, dz: -5 }, { type: 'grunt', dx: 6, dz: -2 }], [{ type: 'grunt', dx: -6, dz: -3 }, { type: 'grunt', dx: 3, dz: 6 }, { type: 'grunt', dx: -2, dz: 7 }, { type: 'grunt', dx: 7, dz: 4 }]] },
   // The one straight fight among the added missions: the "pest control" crew, back for their paperwork.
   hygiene: { site: 'n6Hygiene', radius: 14, gang: 'ivy', act: 4, district: 'lakefront', waves: [{ budget: 8, ring: 7, lead: 'ninja' }, { budget: 10, ring: 7, lead: 'shield', add: [{ type: 'brute', dx: 0, dz: 7 }] }] },
+  // [fin6]
+  nursery: { stealth: 'nurseryRoom' },
+  drop: { stealth: 'dropRoom' },
+  plot: { stealth: 'plotRoom' },
+  // The courier's backup on the band shell lawn: the one straight fight among this round's additions.
+  backup: { site: 'n6Drop', radius: 14, gang: 'blackMask', act: 4, district: 'lakefront', waves: [{ budget: 9, ring: 7, lead: 'shield' }, { budget: 10, ring: 7, lead: 'ninja', add: [{ type: 'brute', dx: 0, dz: 7 }] }, { budget: 8, ring: 7, lead: 'sniper' }] },
+  // The pod crew who come back while the pods are being opened (the rescue's guards).
+  podGuard: { site: 'n6Nursery', radius: 18, gang: 'ivy', act: 4, district: 'lakefront', waves: [{ budget: 9, spots: [[-12, 6], [10, 8], [-8, -12], [12, -10], [0, 14], [-14, -4], [6, 0]], lead: 'ninja' }, { budget: 9, ring: 8, lead: 'brute' }] },
+  // Bristol's pub regulars and the church choir, spore-dazed (the step's `thralls` flag: stun, never strike).
+  regulars: { site: 'n6Green', radius: 13, gang: 'ivy', act: 2, district: 'bristol', waves: [[{ type: 'grunt', dx: -4, dz: 2 }, { type: 'grunt', dx: 3, dz: 3 }, { type: 'grunt', dx: 0, dz: -4 }, { type: 'grunt', dx: 5, dz: -2 }, { type: 'grunt', dx: -5, dz: -3 }], [{ type: 'grunt', dx: 4, dz: 5 }, { type: 'grunt', dx: -2, dz: 6 }, { type: 'grunt', dx: 6, dz: -5 }, { type: 'grunt', dx: -6, dz: 4 }, { type: 'grunt', dx: 0, dz: 7 }]] },
 };
 
 const SCENES = {
@@ -347,6 +450,71 @@ export default {
           lines: [v('commuter', 'Must... water... the... begonias...'), g('batman', 'Sir. Wake up.')],
         },
       ],
+    },
+    // [fin6] Missing Persons: Gordon's forty, and where the sleepwalkers were walking to.
+    {
+      id: 'm6Missing', title: 'Missing Persons', checkpoint: 'n6Commuters', rewards: ['xp:200'],
+      steps: quiet([
+        {
+          id: 'n6Phones', type: 'case', text: 'Forty missing, and their phones are still in the park. Work the Mirror.', checkpoint: 'n6Commuters',
+          lines: [
+            g('gordon', 'Gordon. The commuters you woke up are the lucky ones. I still have forty names on a list, and forty phones pinging from the same patch of park.'),
+            g('oracle', 'The phones are all within fifty metres of the Mirror. Detective vision. Whatever happened to them started here.'),
+          ],
+          case: {
+            title: 'Missing Persons', scene: 'n6Mirror',
+            blurb: 'Forty people walked into Robinson Park tonight. Their phones stayed. They did not.',
+            evidence: [
+              { id: 'phones', at: { site: 'n6Mirror', dx: 4, dz: -3 }, glyph: 'object', label: 'A pile of phones, screens up', text: 'Stacked neatly on the sculpture\'s plinth. Every one unlocked, every one with the same missed call: a number that plays birdsong.', lines: [g('oracle', 'Forty phones, all unlocked, all with one missed call from a number that plays birdsong. She called them. They answered. Then they put their phones down and walked.')] },
+              { id: 'pollen', at: { site: 'n6Mirror', dx: -5, dz: 2 }, glyph: 'drop', label: 'Gold pollen on the path', text: 'Thick as paint where the crowd stood, then a thin line heading north west. The sacs burst here first.', lines: [g('oracle', 'The pollen is heaviest where they stood. That is where the sac burst. Then it thins out in a line, north west, like a crowd walking in step.')] },
+              { id: 'shoes', at: { site: 'n6Mirror', dx: 2, dz: 6 }, glyph: 'print', label: 'Shoe prints, in step', text: 'Dozens of prints, every stride the same length. Nobody ran, nobody stumbled. They marched.', lines: [g('batman', 'Same stride, every print. They were walking to a beat.'), g('alfred', 'Like a regiment, sir. Or a queue at a sale.')] },
+              { id: 'lead', at: { site: 'n6Mirror', dx: -3, dz: -7 }, glyph: 'object', label: 'A dog lead, dropped', text: 'Red leather, a tag that says BISCUIT. The man with the dog let go. The dog did not follow him.', lines: [g('oracle', 'A dog lead. The dog had the sense not to breathe it in. The dog\'s owner did not.')] },
+            ],
+            reconstruct: {
+              prompt: 'What happened at the Mirror, in order?',
+              lines: [g('oracle', 'Four things. Put them in order and the order points somewhere.')],
+              cards: [
+                { id: 'march', text: 'The crowd walked off north west, all in step.' },
+                { id: 'call', text: 'Forty phones rang with the same birdsong call.' },
+                { id: 'burst', text: 'A spore sac burst over the people by the Mirror.' },
+                { id: 'drop', text: 'They put their phones down on the plinth.' },
+              ],
+              order: ['call', 'burst', 'drop', 'march'],
+            },
+            trail: { kind: 'footprints', text: 'The crowd\'s prints, north west across the lawn', points: ['n6TrailA', 'n6TrailB', 'n6NurseryEdge'] },
+            trailLines: [g('oracle', 'The call was the signal and the sac was the dose. They walked north west. Follow the prints.')],
+            solvedLines: [g('oracle', 'The prints stop at the lawn behind the root lines. Thermal says forty warm shapes lying in rows, and seven moving between them. She is potting them, Batman. Like bulbs.')],
+          },
+        },
+        {
+          id: 'n6NurseryRoom', type: 'fight', fight: 'nursery', text: 'Her nursery: seven of her people tending forty sleepers in seed pods. Silently: a fight here lands on the pods.', tutorial: ['crouch', 'silent'],
+          lines: [v('thorn', 'Water the new ones every ten minutes.'), v('thorn', 'This one is snoring.'), v('thorn', 'They all snore. It means they are taking root.')],
+        },
+        {
+          id: 'n6Pods', type: 'rescue', text: 'Four pods are sealing over. Cut each open before the sleepers inside take root.', checkpoint: 'n6NurseryEdge', retry: true,
+          timer: 140, hold: 2.4, guard: 'podGuard', prop: 'crate', workLabel: 'CUTTING THE POD', freedSuffix: 'cut free',
+          captives: [
+            { id: 'jogger', site: 'n6PodA', label: 'The jogger', lines: [v('jogger', 'I was on mile four. I was having such a good run.')] },
+            { id: 'nurse', site: 'n6PodB', label: 'The night nurse', lines: [v('nurse', 'My shift starts at midnight. Is it midnight? Do not tell me it is midnight.')] },
+            { id: 'student', site: 'n6PodC', label: 'The student', lines: [v('student', 'I had a seminar on photosynthesis tomorrow. I would like to withdraw from it.')] },
+            { id: 'walker', site: 'n6PodD', label: 'The man with the dog', lines: [v('walker', 'Biscuit? Where is Biscuit? He does not like the dark.')] },
+          ],
+          lines: [
+            g('oracle', 'The rest are lightly potted, the paramedics can dig them out. These four are sealing over. About two minutes. And her pod crew is coming back from the lake.'),
+            v('thorn', 'Who knocked the gardeners out? Who is touching my pods?'),
+          ],
+          mopUpLines: [g('gordon', 'Paramedics are on the lawn. Whatever is still standing out there is yours.')],
+          failLines: [g('oracle', 'The pods sealed. The paramedics can open them, slowly. Again, from the edge of the lawn, and faster.')],
+          doneLines: [
+            v('walker', 'They kept saying she needs gardeners. Thousands of gardeners. That the whole city would be a garden by spring.'),
+            g('gordon', 'Forty names crossed off, forty people sitting in ambulances complaining about soil. Thank you.'),
+          ],
+        },
+        {
+          id: 'n6Biscuit', type: 'collect', item: 'n6Biscuit', site: 'n6Dog', radius: 3, text: 'A small dog is barking at the hedge. Biscuit, presumably.',
+          lines: [g('oracle', 'There is a terrier at the west edge of the lawn barking at a hedge. The hedge is losing.'), g('alfred', 'Bring him back to his owner, sir. Some things are worth the detour.')],
+        },
+      ]),
     },
     // [m67] Waterworks: the park's water is dosed at the Mile's pumping station.
     {
@@ -611,6 +779,75 @@ export default {
         },
       ]),
     },
+    // [fin6] The Retainer: who pays a botanist to keep Bruce Wayne at home.
+    {
+      id: 'm6Retainer', title: 'The Retainer', checkpoint: 'n6MarinaCar', rewards: ['xp:250'],
+      steps: quiet([
+        {
+          id: 'n6CourierTail', type: 'tail', text: 'A silver saloon left the marina as the barge crew went down. Tail it: about three car lengths back.', from: 'n6TailFrom', model: 'sedan_deco', nodes: 10,
+          boardText: 'Back in the Batmobile: the courier is on the drive.',
+          lines: [
+            g('oracle', 'Wait. Before you go north. A silver saloon pulled out of the museum car park the moment the barge crew went down. Same plates as a car on the boathouse camera at sundown.'),
+            g('oracle', 'Somebody paid her people tonight, in cash, twice. I want to see who carries the envelope.'),
+          ],
+          spottedLines: [g('oracle', 'He saw you. I have him on the drive camera a block on. Further back.'), g('alfred', 'One does not follow a man, sir, by sitting in his boot.')],
+          lostLines: [g('oracle', 'Gone. A traffic camera has him again, ahead of you. Closer this time.')],
+          doneLines: [g('oracle', 'He has pulled onto the lawn by the old Lakeshore band shell. There are men waiting for him, and they are not wearing leaves. They are wearing masks.')],
+        },
+        {
+          id: 'n6ToDrop', text: 'The band shell on the Lakeshore lawn. Out of the car and in from the north edge, quietly.', site: 'n6DropEdge', radius: 10,
+          lines: [g('oracle', 'Seven of them round the courier\'s car, and they are not her people. White masks. Sionis lends his men out like lawnmowers.')],
+          banter: [g('alfred', 'I attended a concert at that band shell in nineteen seventy one, sir. The conductor was arrested halfway through the overture. It seems to be that sort of venue.')],
+        },
+        {
+          id: 'n6DropRoom', type: 'fight', fight: 'drop', text: 'Seven masked men round the courier\'s car, a sniper on the lawn wall. Silently: the courier must not run.', tutorial: ['crouch', 'silent'],
+          lines: [v('falseFace', 'Why do we guard the plant lady\'s money?'), v('falseFace', 'It is not her money. It is his money. She just spends it on mulch.')],
+        },
+        {
+          id: 'n6Briefcase', type: 'hack', text: 'The courier locked himself in. Crack his car\'s lock and the laptop on the bench, or force them by hand.',
+          terminals: [
+            { site: 'n6CourierCar', label: 'The courier\'s car', lines: [v('courier', 'I am a courier! I carry envelopes! I do not open them! I have a very strong policy on not opening them!')] },
+            { site: 'n6Laptop', label: 'The payment laptop', lines: [g('oracle', 'Payment ledger. Weekly transfers, one name on the sending end.')] },
+          ],
+          hold: 5,
+          lines: [g('oracle', 'The car door and the laptop on the bench. The hacking device does both from range. By hand you will have to stand there and look menacing, which I gather is a strength.')],
+          doneLines: [g('oracle', 'I am in. Now the paper: everything on that lawn tells part of the story.')],
+        },
+        {
+          id: 'n6RetainerBoard', type: 'caseboard', text: 'Search the drop: four pieces of evidence, then the case board. What was she paid for?',
+          caseTitle: 'The Retainer', blurb: 'A botanist does not need money. Somebody gave her some anyway, and wanted something for it.',
+          prompt: 'Why was she paid? Put the arrangement in the order it was made.',
+          evidence: [
+            { id: 'slip', site: 'n6Slip', glyph: 'print', label: 'A bank slip', text: 'Sionis Cold Holdings, a transfer to "Verdant Hygiene", dated nine days ago. Memo: RETAINER, FIRST OF FOUR.', lines: [g('oracle', 'Nine days ago. The day before the closure order was forged. He paid first, then she started digging.')] },
+            { id: 'photos', site: 'n6Photos', glyph: 'object', label: 'Long lens photographs', text: 'Bruce Wayne on the Manor terrace, at his car, in his study window. Dated across a fortnight. One is circled: "garden party, 8 pm".', lines: [g('batman', 'They are not photographs of Batman.'), g('oracle', 'No. They are photographs of you. Somebody wanted to know where Bruce Wayne would be tonight, to the minute.')] },
+            { id: 'contract', site: 'n6Contract', glyph: 'mark', label: 'A one page contract', text: '"Keep the subject at home and occupied for the night of the party." No name for the subject. A greenhouse sketched in the margin.', lines: [g('oracle', '"Keep the subject at home and occupied." She was not hired to take the park. The park was her price. You were the job.')] },
+            { id: 'phone', site: 'n6Phone', glyph: 'drop', label: 'The courier\'s burner', text: 'One number in it, called after every drop. It answers with a recorded voice: "Mr. Sionis is in a meeting."', lines: [g('alfred', 'A man who has his telephone say he is in a meeting, sir. I have always distrusted them on principle.')] },
+          ],
+          cards: [
+            { id: 'watch', text: 'Bruce Wayne is photographed for a fortnight: where he goes, when.' },
+            { id: 'party', text: 'Her vines reach the Wayne greenhouse during the garden party.' },
+            { id: 'pay', text: 'Sionis Cold Holdings pays the first of four retainers.' },
+            { id: 'drop', text: 'The courier pays the barge crew and reports to Sionis by phone.' },
+          ],
+          order: ['watch', 'pay', 'party', 'drop'],
+          lines: [g('oracle', 'Nobody left awake to object. A bank slip, photographs, some kind of contract, and the courier\'s telephone.')],
+          readyLines: [g('oracle', 'That is all of it. Board is up. Tell me the order and I will tell you what he bought.')],
+          solvedLines: [
+            g('oracle', 'He watched Bruce Wayne for two weeks, then paid a botanist to keep him at home. The park was her fee. Keeping you busy was the service.'),
+            g('batman', 'He wanted to see what Bruce Wayne does when something goes wrong at home.'),
+            g('alfred', 'And what Bruce Wayne did, sir, was vanish from his own party. I do hope he was not taking notes.'),
+          ],
+        },
+        {
+          id: 'n6Backup', type: 'fight', fight: 'backup', text: 'The courier pressed a button before you reached him. A van of masked men is on the lawn, and they have come for the paper.',
+          lines: [v('falseFace', 'Mr. Sionis wants the laptop, the phone and the courier. In that order.'), v('falseFace', 'What about the bat?'), v('falseFace', 'Mr. Sionis did not mention a bat.'), g('oracle', 'Then he is about to.')],
+        },
+        {
+          id: 'n6ShellBoard', type: 'board', text: 'Back to the car on the drive. She is at the conservatory, north end of the park.', site: 'n6ShellCar', talk: 'over',
+          lines: [g('oracle', 'Gordon is sending a van for the courier. North up the drive, all of it. She will know by now that the money has stopped.')],
+        },
+      ]),
+    },
     {
       id: 'm6Conservatory', title: 'Glass House', checkpoint: 'n6ConsRoof', rewards: ['xp:200'],
       steps: [
@@ -632,6 +869,59 @@ export default {
         { id: 'n6Boss', type: 'boss', boss: 'ivy', text: 'Cut her root nodes, free her thralls with stuns, strike while she is open.', checkpoint: 'n6ConsDoor', villain: 'poisonIvy',
           lines: [g('oracle', 'Stand on a node to cut it. Cape the sleepwalkers. And Batman: she wants you to lose your temper. Do not.')] },
       ],
+    },
+    // [fin6] Cuttings: the spores she let go as she fell drift west over Bristol, and her last
+    // gardeners take the mother cutting to the one bed in Gotham she knows Bruce Wayne visits.
+    {
+      id: 'm6Cuttings', title: 'Cuttings', checkpoint: 'n6ConsDoor', rewards: ['xp:250'],
+      steps: quiet([
+        {
+          id: 'n6ToBristol', text: 'Her last spores went up with the conservatory glass, and the wind is westerly. Bristol village, by the pub.', site: 'n6Pub', radius: 12,
+          nudge: g('oracle', 'West, back over the Mile to the Bristol ridge. The pub is on the main street below the church.'),
+          lines: [
+            g('oracle', 'When the glass went, a cloud went up with it. The wind has carried it west, over Bristol. The village had its windows open for the party music.'),
+            g('alfred', 'Sir, the landlord of the Swan has just rung the Manor to report his regulars are standing in the street holding hands. He thought you should know, as you own the street.'),
+          ],
+          banter: [g('oracle', 'Spore count over Bristol is falling, slowly. Everyone who breathed it is outdoors and suggestible. Which, in fairness, describes most of a village fete.')],
+        },
+        {
+          id: 'n6Village', type: 'freeing', text: 'Villagers pinned by runners from the cloud: the pub door, the church steps, the overlook bench. Cut them loose before the runners take root.', checkpoint: 'n6Pub', retry: true,
+          timer: 75, bonus: 14, hold: 2.5, verb: 'CUTTING',
+          points: [
+            { site: 'n6Pub', label: 'The landlord', lines: [v('landlord', 'I have run this pub for thirty years and I have never been held down by the hanging baskets.')] },
+            { site: 'n6ChurchSteps', label: 'The vicar', lines: [v('vicar', 'Consider the lilies, I said. I did not mean it literally!')] },
+            { site: 'n6OverlookBench', label: 'The courting couple', lines: [v('villager', 'We came up for the view. The view came for us.')] },
+          ],
+          lines: [g('oracle', 'Three people pinned where the cloud settled thickest. The runners root in about a minute and a quarter. Pub, church, the bench on the overlook.')],
+          failTitle: 'ROOTED',
+          failLines: [g('oracle', 'They rooted. The fire brigade has saws, but it will be a long night for them. Again, from the pub.')],
+          doneLines: [g('oracle', 'Three clear. The rest of them have wandered onto the church green, swaying. Stun them awake. They are your neighbours.')],
+        },
+        {
+          id: 'n6Regulars', type: 'fight', fight: 'regulars', thralls: true, text: 'The pub regulars and the church choir, spore-dazed on the green. Cape-stun them awake. Do not punch them.',
+          lines: [v('villager', 'Lovely evening for a bit of weeding, Mr. Batman.'), v('villager', 'We are all going to the big house. She said there would be a garden.'), g('batman', 'Go home. All of you.')],
+        },
+        {
+          id: 'n6PlotScan', type: 'scan', text: 'They said "the big house". Detective vision from the cemetery gate: where did her gardeners go?',
+          points: [
+            { site: 'n6PlotGate', lines: [g('oracle', 'Fresh soil on the path from the gate. A wheelbarrow track, heavy, going west into the family plots.')] },
+            { site: 'n6Plot', lines: [g('oracle', 'Six of them at the end of the path. Batman, that is the Wayne plot.'), g('batman', 'I know where it is.')] },
+          ],
+          radius: 6,
+          lines: [g('oracle', 'The villagers kept saying "the big house". The Bristol cemetery is between the village and the Manor. Two looks: the gate, and down the path.')],
+        },
+        {
+          id: 'n6PlotRoom', type: 'fight', fight: 'plot', text: 'Her last gardeners are planting the mother cutting at the Wayne family plot. Six of them. Quietly, and nothing broken.', tutorial: ['crouch', 'silent'],
+          lines: [v('thorn', 'Why here?'), v('thorn', 'She said plant it where he will see it every year. She said he always comes on the same day.'), v('thorn', 'That is a bit much, even for her.')],
+        },
+        {
+          id: 'n6Cutting', type: 'collect', item: 'n6Cutting', site: 'n6Cutting', radius: 3, text: 'Take the mother cutting out of the ground.',
+          lines: [
+            g('oracle', 'Pull it before it takes. Everything she grew tonight came off that one plant.'),
+            g('alfred', 'I shall see to the stones in the morning, sir. Myself. Nobody else needs to.'),
+          ],
+        },
+      ]),
     },
     {
       id: 'm6Reprise', title: 'Home Invasion', checkpoint: 'n6Gates', rewards: ['suit:gardener', 'xp:200'],

@@ -273,10 +273,13 @@ describe('Firefly: the swoop reaches its ring', () => {
 });
 
 // ---------------------------------------------------------------- the missions' step graphs
+// [fin6] [fin7] The length round slotted Missing Persons in before Waterworks, Monday's Fire in
+// before Next on the List and Engine Nine in before Old Money (tests/unit/missionsFin.test.js).
 const NEW = {
-  n6: { m6Tower: 'm6Sleepwalkers', m6Press: 'm6Tower', m6Case: 'm6Detective', m6Marina: 'm6Truck' },
-  n7: { m7Case: 'm7Dock', m7Hall: 'm7Case', m7El: 'm7Hall', m7Lounge: 'm7Bridges' },
+  n6: { m6Tower: 'm6Missing', m6Press: 'm6Tower', m6Case: 'm6Detective', m6Marina: 'm6Truck' },
+  n7: { m7Case: 'm7Monday', m7Hall: 'm7Case', m7El: 'm7Hall', m7Lounge: 'm7Engine' },
 };
+const FIN = { n6: ['m6Missing', 'm6Retainer', 'm6Cuttings'], n7: ['m7Monday', 'm7Engine', 'm7Depot'] };
 // The step ids each night had before this round, in order: saves park on these.
 const OLD = {
   n6: ['n6Recap', 'n6Party', 'n6Garden', 'n6Toast', 'n6GreenhouseFight', 'n6ToPark', 'n6FountainFight', 'n6Roots', 'n6ToMirror', 'n6Commuters', 'n6Canopy', 'n6ShellRoom', 'n6ToBoathouse', 'n6Ostrow', 'n6Board', 'n6Chase', 'n6Twist', 'n6ToRoof', 'n6Count', 'n6Boss', 'n6Home', 'n6IfLeft', 'n6ManorVines', 'n6ManorQuiet', 'n6Orchids', 'n6End'],
@@ -325,7 +328,7 @@ for (const id of ['n6', 'n7']) {
       }
     });
     it('every added step is quiet: no open-world predator encounter may start under it', () => {
-      for (const s of steps) expect(!!s.quiet, s.id).toBe(s.mission in NEW[id]);
+      for (const s of steps) expect(!!s.quiet, s.id).toBe(s.mission in NEW[id] || FIN[id].includes(s.mission));
     });
     it('a tail is always behind a board step (the hero is at the wheel)', () => {
       steps.forEach((s, i) => { if (s.type === 'tail') expect(steps[i - 1].type, s.id).toBe('board'); });
