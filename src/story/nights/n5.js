@@ -21,6 +21,21 @@ import { titleCard } from '../../ui/comicArt.js';
 import { freezePanel } from '../../bosses/defs/scarecrowArt.js';
 import { W, route } from '../rooms.js';
 import { recap } from './common.js'; // [story2]
+import '../missions/n6/steps.js'; // [fin] step types: freeing, hack, escape, caseboard
+// [fin] Four more missions, so the night runs past an hour (scripts/night-length.mjs), each hung on
+// a thread the night already pulls:
+//   m5Brownout the plant pulls its power backwards through the Yards substation: the shelter and the
+//              row houses are going dark. A predator yard, the breakers in order, the linemen his
+//              crew iced to the pylons, a relief crew, and the sprayer rig they left behind.
+//   m5Rime     the drivers name the man who sealed them in: Teodor Rask, "Rime", the crew's engineer.
+//              A tail to the rail sidings, a predator yard, Rask and his minders, the switches
+//              that turn the last coolant tanker away from the plant, and his notebook.
+//   m5Main     the ledger paid for "river intake works": the old pumphouse chills brine for the
+//              plant down a main. Its yard, the isolation valves, the fitters iced to the pipe, a
+//              case on the brine, and the tanker that runs for the plant.
+//   m5Sionis   the control van's receipts lead to Sionis Cold Holdings' office in Little Odessa:
+//              Black Mask's guards in the lane, the case on the office, and a precinct sergeant on
+//              the same payroll who sends his cars after you.
 
 const g = (speaker, text) => ({ speaker, portrait: speaker, text });
 const v = (speaker, text) => ({ speaker, portrait: 'radio', text }); // villains, goons, civilians
@@ -85,6 +100,48 @@ const SITES = {
   n5BathRoof: { x: -490, y: 10, z: -120 },
   n5BathEdge: { x: -504, y: 10, z: -132 },
   n5Codes: { x: -478, y: 10, z: -114 },
+  // [fin] m5Brownout: the Yards substation, in the open yard round the fast-travel point
+  n5SubEntry: { x: -490, y: 0, z: 58 },
+  n5Sub: { x: -466, y: 0, z: 90 },
+  n5BreakerA: { x: -484, y: 0, z: 64 },
+  n5BreakerB: { x: -452, y: 0, z: 64 },
+  n5BreakerC: { x: -466, y: 0, z: 112 },
+  n5LineA: { x: -488, y: 0, z: 112 },
+  n5LineB: { x: -446, y: 0, z: 112 },
+  n5LineC: { x: -446, y: 0, z: 58 },
+  n5LineD: { x: -488, y: 0, z: 82 },
+  n5RigA: { x: -470, y: 0, z: 94 },
+  n5RigB: { x: -463, y: 0, z: 86 },
+  n5RigC: { x: -476, y: 0, z: 108 },
+  n5RigD: { x: -456, y: 0, z: 98 },
+  // [fin] m5Rime: the tail starts on the yard road, the rail sidings by the river
+  n5RimeFrom: { x: -460, y: 0, z: 120 },
+  n5SidingsEntry: { x: -356, y: 0, z: 202 },
+  n5Sidings: { x: -332, y: 0, z: 178 },
+  n5SwitchA: { x: -314, y: 0, z: 152 },
+  n5SwitchB: { x: -350, y: 0, z: 152 },
+  n5RimeBook: { x: -338, y: 0, z: 182 },
+  // [fin] m5Main: the old pumphouse yard and the brine main along it
+  n5PumpEntry: { x: -410, y: 0, z: 170 },
+  n5Pump: { x: -440, y: 0, z: 142 },
+  n5MainA: { x: -430, y: 0, z: 132 },
+  n5MainB: { x: -416, y: 0, z: 132 },
+  n5MainC: { x: -410, y: 0, z: 122 },
+  n5FitterA: { x: -454, y: 0, z: 124 },
+  n5FitterB: { x: -438, y: 0, z: 123 },
+  n5FitterC: { x: -424, y: 0, z: 134 },
+  n5FitterD: { x: -446, y: 0, z: 134 },
+  n5BrineA: { x: -458, y: 0, z: 120 },
+  n5BrineB: { x: -432, y: 0, z: 122 },
+  n5BrineC: { x: -420, y: 0, z: 136 },
+  n5BrineD: { x: -452, y: 0, z: 146 },
+  // [fin] m5Sionis: the lane behind the Odessa middle street, the office door, the bathhouse roof
+  n5LeaseEntry: { x: -517, y: 0, z: -138 },
+  n5Lease: { x: -517, y: 0, z: -172 },
+  n5LeaseDoor: { x: -511.5, y: 0, z: -167 },
+  n5LeaseBins: { x: -525, y: 0, z: -176 },
+  n5LeaseCar: { x: -519, y: 0, z: -196 },
+  n5LeasePost: { x: -513, y: 0, z: -158 },
 };
 
 const ROOMS = {
@@ -131,6 +188,77 @@ const ROOMS = {
       { type: 'rifle', route: route('pingpong', W(-478, 10, -116, 4, Math.PI), W(-478, 10, -111, 3, Math.PI)) },
     ],
   },
+  // [fin] The Yards substation: an open yard of transformer cabinets (the crates), three lamps on
+  // posts, six of his crew. Come in from the north-west corner by the road.
+  substationRoom: {
+    id: 'substationRoom', site: 'n5Sub', entry: 'n5SubEntry', radius: 30, gang: 'freeze',
+    bounds: { minX: -492, maxX: -444, minY: -1, maxY: 12, minZ: 56, maxZ: 116 },
+    lights: [{ x: -476, y: 4, z: 78, r: 5, post: true, fill: true }, { x: -458, y: 4, z: 100, r: 5, post: true, fill: true }, { x: -474, y: 4, z: 106, r: 4.5, post: true, fill: true }],
+    fill: [{ x: -466, y: 9, z: 90, ground: 0, color: 0xdfe8ff, pool: 10 }],
+    cover: [{ x: -470, y: 0, z: 84, w: 2.2, d: 1.6, h: 2 }, { x: -460, y: 0, z: 78, w: 1.6, d: 2.2, h: 2 }, { x: -481, y: 0, z: 96, w: 2, d: 2, h: 1.8 }, { x: -452, y: 0, z: 107, w: 2.2, d: 1.6, h: 1.8 }],
+    huddle: { x: -466, y: 0, z: 90 },
+    squad: [
+      { type: 'pistol', route: route('pingpong', W(-486, 0, 70, 2, Math.PI / 2), W(-450, 0, 70, 2, -Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(-448, 0, 76, 2.5, 0), W(-448, 0, 108, 2.5, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(-486, 0, 88, 3, Math.PI / 2), W(-474, 0, 90, 3, -Math.PI / 2)) },
+      { type: 'grunt', route: route('loop', W(-476, 0, 100), W(-464, 0, 100, 1.5, 0), W(-464, 0, 93), W(-476, 0, 93, 1.5, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(-456, 0, 88, 2, 0), W(-456, 0, 102, 2, Math.PI)) },
+      { type: 'shield', route: route('pingpong', W(-484, 0, 111, 2, Math.PI / 2), W(-462, 0, 112, 2, -Math.PI / 2)) },
+    ],
+  },
+  // [fin] The rail sidings by the river: boxcar crates, signal masts the city already has, three
+  // lamps. Rask's minders walk the tracks. In from the south-west, along the buffer stops.
+  sidingsRoom: {
+    id: 'sidingsRoom', site: 'n5Sidings', entry: 'n5SidingsEntry', radius: 28, gang: 'freeze',
+    bounds: { minX: -358, maxX: -306, minY: -1, maxY: 12, minZ: 148, maxZ: 204 },
+    lights: [{ x: -342, y: 4, z: 158, r: 5, post: true, fill: true }, { x: -316, y: 4, z: 172, r: 5, post: true, fill: true }, { x: -336, y: 4, z: 196, r: 4.5, post: true, fill: true }],
+    fill: [{ x: -332, y: 9, z: 178, ground: 0, color: 0xdfe8ff, pool: 10 }],
+    cover: [{ x: -350, y: 0, z: 160, w: 2.6, d: 1.6, h: 1.6 }, { x: -326, y: 0, z: 166, w: 1.6, d: 1.6, h: 1.4 }, { x: -340, y: 0, z: 190, w: 1.6, d: 2.6, h: 1.6 }, { x: -326, y: 0, z: 201, w: 2.6, d: 1.4, h: 1.4 }],
+    huddle: { x: -332, y: 0, z: 178 },
+    squad: [
+      { type: 'pistol', route: route('pingpong', W(-347, 0, 156, 2, Math.PI / 2), W(-317, 0, 156, 2, -Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(-312, 0, 162, 2.5, 0), W(-312, 0, 194, 2.5, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(-332, 0, 190, 3, Math.PI / 2), W(-321, 0, 192, 3, -Math.PI / 2)) },
+      { type: 'grunt', route: route('loop', W(-332, 0, 160), W(-318, 0, 160, 1.5, 0), W(-318, 0, 172), W(-332, 0, 172, 1.5, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(-338, 0, 197, 2, Math.PI / 2), W(-316, 0, 197, 2, -Math.PI / 2)) },
+      { type: 'shield', route: route('pingpong', W(-346, 0, 176, 2, 0), W(-346, 0, 186, 2, Math.PI)) },
+    ],
+  },
+  // [fin] The old pumphouse yard: the brine main runs along it at knee height (the city's own
+  // pipe), so the patrols keep to one side of it or the other. Five of his crew, three lamps.
+  pumpRoom: {
+    id: 'pumpRoom', site: 'n5Pump', entry: 'n5PumpEntry', radius: 36, gang: 'freeze',
+    bounds: { minX: -466, maxX: -408, minY: -1, maxY: 12, minZ: 110, maxZ: 172 },
+    lights: [{ x: -448, y: 4, z: 131, r: 5, post: true, fill: true }, { x: -422, y: 4, z: 152, r: 5, post: true, fill: true }, { x: -452, y: 4, z: 158, r: 4.5, post: true, fill: true }],
+    fill: [{ x: -440, y: 9, z: 142, ground: 0, color: 0xdfe8ff, pool: 10 }],
+    cover: [{ x: -452, y: 0, z: 127, w: 2, d: 1.4, h: 1.6 }, { x: -436, y: 0, z: 148, w: 1.6, d: 1.6, h: 1.4 }, { x: -460, y: 0, z: 138, w: 1.6, d: 2.4, h: 1.6 }, { x: -419, y: 0, z: 141, w: 1.6, d: 1.6, h: 1.4 }],
+    huddle: { x: -440, y: 0, z: 142 },
+    squad: [
+      { type: 'pistol', route: route('pingpong', W(-462, 0, 116, 2, Math.PI / 2), W(-422, 0, 116, 2, -Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(-414, 0, 137, 2.5, 0), W(-414, 0, 158, 2.5, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(-452, 0, 141, 3, Math.PI / 2), W(-430, 0, 140, 3, -Math.PI / 2)) },
+      { type: 'grunt', route: route('loop', W(-456, 0, 150), W(-444, 0, 150, 1.5, 0), W(-444, 0, 160), W(-456, 0, 160, 1.5, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(-426, 0, 148, 2, 0), W(-426, 0, 160, 2, Math.PI)) },
+    ],
+  },
+  // [fin] The lane behind the Odessa middle street: Sionis Cold Holdings' door, and five of the
+  // same hired masks as the quay and the pens. Two walkers in the lane, a rifle by the office, a
+  // medic between, a shield at the street end. In from the north end of the lane.
+  leaseRoom: {
+    id: 'leaseRoom', site: 'n5Lease', entry: 'n5LeaseEntry', radius: 28, gang: 'blackMask',
+    bounds: { minX: -530, maxX: -504, minY: -1, maxY: 12, minZ: -200, maxZ: -136 },
+    lights: [{ x: -522, y: 3.6, z: -184, r: 4.5, post: true, fill: true }, { x: -512, y: 3.6, z: -166, r: 4.5, post: true, fill: true }, { x: -522, y: 3.6, z: -152, r: 4.5, post: true, fill: true }],
+    fill: [{ x: -517, y: 9, z: -170, ground: 0, color: 0xffd9a0, pool: 9 }],
+    cover: [{ x: -521, y: 0, z: -188, w: 1.6, d: 2.4, h: 1.5 }, { x: -513, y: 0, z: -178, w: 1.6, d: 2.4, h: 1.5 }, { x: -521, y: 0, z: -162, w: 1.6, d: 2.4, h: 1.5 }, { x: -513, y: 0, z: -146, w: 1.6, d: 1.6, h: 1.3 }],
+    huddle: { x: -517, y: 0, z: -172 },
+    squad: [
+      { type: 'pistol', route: route('pingpong', W(-525, 0, -194, 2, 0), W(-525, 0, -154, 2, Math.PI)) },
+      { type: 'rifle', route: route('pingpong', W(-511, 0, -192, 2.5, 0), W(-510, 0, -173, 3, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(-517, 0, -186, 3, 0), W(-517, 0, -170, 3, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(-517, 0, -164, 2, 0), W(-517, 0, -153, 2, Math.PI)) },
+      { type: 'shield', route: route('pingpong', W(-508, 0, -158, 2, 0), W(-508, 0, -149, 2, Math.PI)) },
+    ],
+  },
 };
 
 const FIGHTS = {
@@ -158,6 +286,14 @@ const FIGHTS = {
   // among the additions): two lanes, so they come along them, not in a ring.
   pensHold: { site: 'n5Pens', radius: 16, gang: 'blackMask', act: 3, district: 'yards', waves: [{ budget: 7, lead: 'baton', spots: [[-12, 0], [12, 0], [-9, 4], [9, -3], [-14, -3], [14, 4]] }, { budget: 9, lead: 'pistol', spots: [[14, 0], [-14, 0], [10, 5], [-10, -3], [16, -3], [-16, 4], [0, 6]] }] },
   n5Doormen: { site: 'n5BathDoor', radius: 12, gang: 'blackMask', act: 3, district: 'littleOdessa', waves: [{ budget: 5, ring: 4.5 }] },
+  // [fin]
+  substation: { stealth: 'substationRoom' },
+  n5Relief: { site: 'n5Sub', radius: 14, gang: 'freeze', act: 3, district: 'yards', waves: [{ budget: 6, ring: 6, lead: 'pistol' }, { budget: 7, ring: 7, lead: 'shield' }] },
+  sidings: { stealth: 'sidingsRoom' },
+  // Rask and the men he keeps close: a pistol pair first, then a brute off the tanker.
+  rimeCrew: { site: 'n5Sidings', radius: 14, gang: 'freeze', act: 3, district: 'yards', waves: [{ budget: 6, ring: 6, lead: 'pistol' }, { budget: 8, ring: 7, add: [{ type: 'brute', dx: 0, dz: 6 }] }] },
+  pumphouse: { stealth: 'pumpRoom' },
+  lease: { stealth: 'leaseRoom' },
 };
 
 const SCENES = {
@@ -315,6 +451,94 @@ export default {
             v('foreman', 'She is settling. Hear that? That is the nicest sound in the Yards. Now the door, if you would. Dembski has needed the washroom since midnight.'),
             g('oracle', 'Note for later: when that bleeder opened, every bit of frost within ten metres came off the steel. Steam and his kind of cold do not get along.'),
           ],
+        },
+      ],
+    },
+    // [fin] The plant is running its compressors backwards off the Yards feeder: every light on the
+    // substation's side of the district is going brown, the Foundation's shelter included.
+    {
+      id: 'm5Brownout', title: 'Brownout', checkpoint: 'n5Cabin', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'n5ToSub', text: 'The Yards substation is overloading. His crew is holding it. Get to the north-west corner of the yard, by the road.', site: 'n5SubEntry', radius: 7,
+          nudge: g('oracle', 'The open yard west of the furnace, full of grey cabinets humming like a beehive. North-west corner, by the road.'),
+          lines: [
+            v('foreman', 'One more thing, while I have you. The lights in my control house went brown just before they locked us in. Not off. Brown. Like the whole Yards was breathing in.'),
+            g('oracle', 'He is right. The cold-storage plant is pulling power backwards through the Yards substation, and it is pulling more every minute. The row houses on that feeder are going dark. So is the Foundation\'s shelter.'),
+            g('oracle', 'Six of his crew are sitting on the breakers. Their radios go to the plant. Quietly, please.'),
+          ],
+          banter: [
+            v('coldCrew', 'Boss says do not touch the cabinets. They bite.'),
+            v('coldCrew', 'Everything here bites. I touched a fence an hour ago and I am still married to it.'),
+          ],
+        },
+        {
+          id: 'n5SubRoom', type: 'fight', fight: 'substation', text: 'The substation yard. Six of his crew among the cabinets. Take them without a radio call.', checkpoint: 'n5SubEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('coldCrew', 'Why is it so loud in here?'),
+            v('coldCrew', 'It is a substation, Milo. It is the sound of electricity being angry.'),
+          ],
+        },
+        {
+          id: 'n5Breakers', type: 'hack', text: 'Three breakers, in Oracle\'s order, before the feeder melts: west cabinet, east cabinet, then the main by the south fence. Hack them, or throw each by hand.', checkpoint: 'n5SubEntry', retry: true,
+          terminals: [
+            { site: 'n5BreakerA', label: 'West breaker', lines: [g('oracle', 'West breaker open. The row houses are off his feeder and on the river line.')] },
+            { site: 'n5BreakerB', label: 'East breaker', lines: [g('oracle', 'East breaker. The shelter is back on its own power. Lucius says the urn is boiling again. He sounded moved.')] },
+            { site: 'n5BreakerC', label: 'Main breaker', lines: [g('oracle', 'And the main. The plant just lost a third of what it was stealing.')] },
+          ],
+          ordered: true, hold: 5, timer: 80,
+          failTitle: 'FEEDER MELTED', failText: 'The relay tripped the whole yard and reset. West cabinet first, again.',
+          failLines: [g('oracle', 'Out of order, or too slow, and the relay trips and resets the lot. West, east, then the main.')],
+          lines: [g('oracle', 'If you cut the main first the shelter goes dark with it. West cabinet, east cabinet, then the main by the south fence. In that order.')],
+        },
+        {
+          id: 'n5Linemen', type: 'freeing', text: 'Four linemen were up the pylons when his crew arrived. They are iced to the steel. Thaw each one loose before the cold gets in.', checkpoint: 'n5SubEntry', retry: true,
+          timer: 80, bonus: 10, hold: 2.5, verb: 'THAWING',
+          points: [
+            { site: 'n5LineA', label: 'Lineman, south-west pylon', lines: [v('lineman', 'I told my wife I would be home by one. It is one. I am home. This is my home now.')] },
+            { site: 'n5LineB', label: 'Lineman, south-east pylon', lines: [v('lineman', 'They sprayed my ladder. Who sprays a ladder?')] },
+            { site: 'n5LineC', label: 'Lineman, north-east pylon', lines: [v('lineman', 'Is Dorota all right? She was on the west pole. She is very small and very angry.')] },
+            { site: 'n5LineD', label: 'Lineman, west pylon', lines: [v('lineman', 'I am very small and very angry. Thank you. Put me down.')] },
+          ],
+          failTitle: 'TOO COLD', failText: 'The cold got into their hands. Gordon\'s medics took over and you go round again.',
+          failLines: [g('alfred', 'Thermal charges in the belt, sir. Hold one to the ice and count to three. Then the next man.')],
+          lines: [g('oracle', 'Four linemen on the pylons, all frozen to the steel. Stand with each one and let the suit\'s heater do its work.')],
+          doneLines: [g('gordon', 'My people have the linemen. One of them bit a paramedic. I gather that is a good sign.')],
+        },
+        {
+          id: 'n5Relief', type: 'fight', fight: 'n5Relief', text: 'His relief crew has come to check why the plant went quiet. Pistols and a shield.', checkpoint: 'n5SubEntry',
+          lines: [v('coldCrew', 'Boss says the power dropped. Who touched the cabinets?'), v('coldCrew', 'The cabinets touched themselves. Also there is a bat.')],
+        },
+        {
+          id: 'n5RigCase', type: 'caseboard', text: 'The relief crew left their sprayer rig in the yard. Work out how the cold gets moved: four pieces, then the board.', checkpoint: 'n5SubEntry',
+          caseTitle: 'The Sprayer', blurb: 'A rig on a hand cart that can freeze a gate, a ladder and a man. Somebody built it. Somebody fills it.',
+          prompt: 'How does a tank of coolant become a frozen gate? Put it in order.',
+          evidence: [
+            { id: 'tank', site: 'n5RigA', glyph: 'object', label: 'The tank', text: 'Pressurised coolant, stencilled with the furnace\'s own stock number. The emergency supply, decanted into carry tanks.', lines: [g('oracle', 'The tank is the furnace\'s emergency coolant, decanted. Which explains why the furnace was running away.')] },
+            { id: 'nozzle', site: 'n5RigB', glyph: 'mark', label: 'The nozzle', text: 'A fan nozzle, hand machined, with initials stamped under the trigger: T.R. Not shop bought. Made.', lines: [g('oracle', 'Hand machined, and signed. T.R. Somebody in his crew is proud of his work.')] },
+            { id: 'cart', site: 'n5RigC', glyph: 'print', label: 'Cart tracks', text: 'Narrow wheels, frost in the tread, coming in from the gate and the silo lines. The rig has done a round tonight.', lines: [g('oracle', 'The cart came here from the gate, by way of the silos. The same rig froze both.')] },
+            { id: 'docket', site: 'n5RigD', glyph: 'drop', label: 'A refill docket', text: '"Refill at the sidings, ask for Rime." Torn off a pad, timed for two in the morning.', lines: [g('oracle', 'A refill docket. Two o\'clock at the rail sidings, ask for Rime. A man with a nickname and a lathe.')] },
+          ],
+          cards: [
+            { id: 'decant', text: 'The furnace\'s emergency coolant is decanted into carry tanks.' },
+            { id: 'build', text: 'A man who signs himself T.R. machines a nozzle that sprays it in a fan.' },
+            { id: 'round', text: 'The rig is wheeled from the gate to the silos to the substation, freezing as it goes.' },
+            { id: 'refill', text: 'Empty, it goes back to the sidings to be filled by the man they call Rime.' },
+          ],
+          order: ['decant', 'build', 'round', 'refill'],
+          lines: [g('oracle', 'They dropped the rig and ran. A tank, a nozzle, the tracks it came in on, and whatever is in that clipboard. Detective vision.')],
+          readyLines: [g('oracle', 'That is all of it. Board is up. Walk me through it.')],
+          solvedLines: [
+            g('oracle', 'So the frost has a maker. T.R., the one they call Rime. Hold that name. Right now I need you up high to see where the cold is coming from.'),
+            g('alfred', 'A man who signs his nozzles, sir. One does so dislike a craftsman gone wrong.'),
+          ],
+        },
+        // The climb that follows runs on a clock from its first step: start it at the foot.
+        {
+          id: 'n5ToSiloFoot', text: 'Up high, to see where the cold comes from. The foot of the grain elevators, east of the substation.', site: 'n5SiloBase', radius: 8, checkpoint: 'n5SubEntry',
+          nudge: g('oracle', 'The row of tall concrete silos east of you. Their feet are on the yard road.'),
+          lines: [g('oracle', 'The grain elevators are the tallest thing in the Yards. From the top of the row I can see the whole district.')],
         },
       ],
     },
@@ -539,6 +763,81 @@ export default {
         },
       ],
     },
+    // [fin] The drivers saw the man who sealed them in: the one who signs his nozzles. Rime picks up
+    // the last hijacked load at the truck stop and takes it to the rail sidings for the plant.
+    {
+      id: 'm5Rime', title: 'Rime', checkpoint: 'n5Car', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'n5RimeBoard', type: 'board', text: 'The man who sealed the drivers in is called Rime, and he is leaving the Yards with the last truck. The Batmobile is on the yard road.', site: 'n5Car', talk: 'over',
+          nudge: g('alfred', 'The car is on the yard road below the silos, sir, where you left it. Nobody has iced it. I asked them not to.'),
+          lines: [
+            v('driver', 'The one who shut the door on us. Thin, grey coat, goggles on his head. The others called him Rime. He checked the thermostat like he was tuning a piano.'),
+            g('oracle', 'T.R. on the nozzle, Rime on the docket. Teodor Rask, refrigeration engineer, fired from the plant two years ago for "unsafe modifications". His pickup just left the truck stop towing a coolant trailer.'),
+          ],
+        },
+        {
+          id: 'n5RimeTail', type: 'carTail', text: 'Tail Rask\'s pickup. Hang back: he checks his mirrors like he checks his gauges.', from: 'n5RimeFrom', model: 'pickup', nodes: 6, checkpoint: 'n5Car',
+          lines: [g('oracle', 'Grey pickup, coolant trailer, coming down the yard road ahead of you. Do not stop him. I want to know where he fills his tanks.')],
+          spottedLines: [g('oracle', 'He saw you. He is doing a lap of the block to be sure. Drop back and let him think he imagined it.')],
+          lostLines: [g('oracle', 'Lost him behind the grain trucks. I have him on a level crossing camera. Pick him up again, and closer this time.')],
+          arrivedLines: [g('oracle', 'He has pulled in at the rail sidings by the river, south-east of the roundhouse. A tanker car on the siding and a lot of men round it.')],
+        },
+        {
+          id: 'n5ToSidings', text: 'The rail sidings by the river. Leave the car and come in from the buffer stops, south-west corner.', site: 'n5SidingsEntry', radius: 7, checkpoint: 'n5Car',
+          nudge: g('oracle', 'East along the harbour road to the river, then the sidings: three tracks, a tanker car and the buffer stops at the south-west end.'),
+          lines: [
+            g('oracle', 'Six of them round the tanker, and Rask in the middle checking dials. The tanker is the last of the coolant, going to the plant on the river spur at two.'),
+            g('alfred', 'If he is the man who builds the sprayers, sir, one would prefer he not see you coming. He strikes me as a man who would have planned for it.'),
+          ],
+          banter: [v('coldCrew', 'Rime says the tanker is ready when the needle is blue.'), v('coldCrew', 'It has been blue for an hour. He keeps tapping it.')],
+        },
+        {
+          id: 'n5SidingsRoom', type: 'fight', fight: 'sidings', text: 'The rail sidings. Six of Rask\'s minders on the tracks. Take them silently and leave him on his own.', checkpoint: 'n5SidingsEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('rask', 'Nobody touches the valves. Nobody touches the dials. If you are bored, count the rivets.'),
+            v('coldCrew', 'I counted them. There are four hundred and twelve.'),
+            v('rask', 'There are four hundred and sixteen. Count again.'),
+          ],
+        },
+        {
+          id: 'n5RimeFight', type: 'fight', fight: 'rimeCrew', text: 'Rask has called the tanker crew down off the car. Pistols first, then the big one. Rask stays behind them.', checkpoint: 'n5SidingsEntry',
+          lines: [
+            v('rask', 'You are the one who opened my bleeder at the furnace. That was a good valve. I made that valve.'),
+            g('batman', 'You froze three men in a box.'),
+            v('rask', 'At four degrees. Precisely four. I am not an animal. Gentlemen.'),
+          ],
+        },
+        {
+          id: 'n5Switches', type: 'hack', text: 'The tanker is coupled for the plant spur. Throw both switches to turn it onto the dead siding. Hack them, or throw each by hand.', checkpoint: 'n5SidingsEntry', retry: true,
+          terminals: [
+            { site: 'n5SwitchA', label: 'River switch', lines: [g('oracle', 'River switch over. The spur to the plant is closed.')] },
+            { site: 'n5SwitchB', label: 'Yard switch', lines: [g('oracle', 'Yard switch. The tanker goes nowhere but the buffers. Gordon can have it in the morning.')] },
+          ],
+          hold: 5, timer: 70,
+          failTitle: 'THE TANKER ROLLED', failText: 'It slid onto the spur before the switches closed. The yard engine pulled it back. Again.',
+          failLines: [g('oracle', 'It is on a gradient. Both switches, quickly, before it rolls.')],
+          lines: [g('oracle', 'The brakes are off and it is on a slope toward the plant spur. Two switches, the river one and the yard one. Either order. Quickly.')],
+        },
+        {
+          id: 'n5TankerScan', type: 'scan', text: 'Detective vision on the tanker: the seals, the gauge and the waybill. Find out what it was carrying and for whom.', checkpoint: 'n5SidingsEntry', radius: 4,
+          points: [
+            { site: 'n5SwitchA', lines: [g('oracle', 'The seals are plant seals, the same stamp as the cold-storage plant\'s own stock. This was not stolen from them. It was going home to them.')] },
+            { site: 'n5RimeBook', lines: [g('oracle', 'The gauge reads minus thirty. Rask was cooling it on the way, with a coil he built into the car. Show off.')] },
+            { site: 'n5SwitchB', lines: [g('oracle', 'And the waybill. Consignor: the hijacked trucks. Consignee: the plant. Paid by: a company in Odessa. Every road tonight goes through that company.')] },
+          ],
+          lines: [g('oracle', 'Before you take his notebook, the tanker. Seals, gauge, waybill. Three looks.')],
+        },
+        {
+          id: 'n5RimeBook', type: 'collect', item: 'n5RimeBook', site: 'n5RimeBook', radius: 3, text: 'Rask dropped his notebook by the tanker. Take it.', checkpoint: 'n5SidingsEntry',
+          lines: [
+            g('oracle', 'His drawings. The sprayer, the bleeder, the plant\'s compressors run in reverse, all in a lovely hand. And on the back page a delivery schedule, paid in advance by a company with an office in Odessa.'),
+            g('gordon', 'Rask is in the back of my car asking for a pencil. I have told him no. Whatever you are doing next, do it soon. The roundhouse crew will have heard.'),
+          ],
+        },
+      ],
+    },
     {
       id: 'm5Roundhouse', title: 'The Roundhouse', checkpoint: 'n5RoundhouseEntry', rewards: ['upgrade:thermalLining'],
       steps: [
@@ -615,6 +914,154 @@ export default {
             g('oracle', 'Six drones, one signal, and it just started moving. A delivery van with far too many aerials, south down the middle street. Whoever is in it has the receipts for all of this.'),
             g('gordon', 'Bring me a driver who can say a name in court and I will name a bridge after you. A small one.'),
           ],
+        },
+      ],
+    },
+    // [fin] The ledger paid for "river intake works" as well as trucks: the old pumphouse west of
+    // the crusher chills river brine and sends it down a main to the plant's reservoir.
+    {
+      id: 'm5Main', title: 'Main Line', checkpoint: 'n5PumpEntry', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'n5ToPump', text: 'The ledger paid for "river intake works". The old pumphouse west of the crusher is feeding the plant. Come in from the south-east corner of its yard.', site: 'n5PumpEntry', radius: 7,
+          nudge: g('oracle', 'The pumphouse yard, west of the crusher and north of the harbour road. Follow the pipe that is sweating ice.'),
+          lines: [
+            g('oracle', 'One line in the ledger I skipped: "river intake works, Yards pumphouse". The old pumphouse draws river water, and his crew has turned it into a brine chiller. The main runs straight to the plant\'s reservoir.'),
+            g('oracle', 'If that main keeps flowing, the plant stays cold whatever you do on the roof. Five of his crew in the yard, and the main at knee height down the middle of it.'),
+          ],
+          banter: [v('coldCrew', 'Do not sit on the pipe.'), v('coldCrew', 'I sat on the pipe. I am now part of the pipe.')],
+        },
+        {
+          id: 'n5PumpRoom', type: 'fight', fight: 'pumphouse', text: 'The pumphouse yard. Five of his crew, either side of the brine main. Quietly.', checkpoint: 'n5PumpEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [v('coldCrew', 'Rime said the pressure has to stay at nine.'), v('coldCrew', 'Rime is in a police car. I am keeping it at eight and a half. For my nerves.')],
+        },
+        {
+          id: 'n5MainValves', type: 'hack', text: 'Three isolation valves on the main, from the pumphouse end toward the plant: shut them in order or the pressure splits the pipe. Hack them, or turn each by hand.', checkpoint: 'n5PumpEntry', retry: true,
+          terminals: [
+            { site: 'n5MainA', label: 'Pumphouse valve', lines: [g('oracle', 'First valve. The pumps are pushing against a wall. Next one along.')] },
+            { site: 'n5MainB', label: 'Middle valve', lines: [g('oracle', 'Middle valve. The pressure is falling the right way.')] },
+            { site: 'n5MainC', label: 'Plant valve', lines: [g('oracle', 'And the plant end. The reservoir is on its own now, and it is already warming.')] },
+          ],
+          ordered: true, hold: 5, timer: 75,
+          failTitle: 'WATER HAMMER', failText: 'The main bucked and the relief valves reset it. From the pumphouse end, again.',
+          failLines: [g('oracle', 'Close the far end first and the pressure has nowhere to go. Pumphouse, middle, plant.')],
+          lines: [g('oracle', 'Shut the pumphouse end first, then the middle, then the plant end. Any other order and you get a burst main and a skating rink.')],
+        },
+        {
+          id: 'n5Fitters', type: 'freeing', text: 'The night fitters who run the pumphouse are iced to the main where they tried to stop it. Free all four.', checkpoint: 'n5PumpEntry', retry: true,
+          timer: 70, bonus: 10, hold: 2.5, verb: 'THAWING',
+          points: [
+            { site: 'n5FitterA', label: 'Fitter, by the pumps', lines: [v('fitter', 'We tried to shut it off ourselves. They sprayed the valve and then they sprayed us.')] },
+            { site: 'n5FitterB', label: 'Fitter, on the main', lines: [v('fitter', 'Twenty years I have kept this pipe from freezing. Twenty years.')] },
+            { site: 'n5FitterC', label: 'Fitter, south of the main', lines: [v('fitter', 'Tell Hania I am fine. Do not tell her I was stuck to a pipe.')] },
+            { site: 'n5FitterD', label: 'Apprentice', lines: [v('apprentice', 'First week. First week! My mother said take the bakery job.')] },
+          ],
+          failTitle: 'TOO COLD', failText: 'The cold got in. Gordon\'s medics took them, and the next shift was iced in their place. Again.',
+          failLines: [g('alfred', 'Four of them, sir, and the frost is not patient. Nearest first.')],
+          lines: [g('oracle', 'Four fitters frozen to the pipe on both sides of it. Thaw them before the frost reaches their hands.')],
+          doneLines: [g('gordon', 'Four fitters, all blue and all furious. They want to give evidence. I said they could have soup first.')],
+        },
+        {
+          id: 'n5BrineCase', type: 'caseboard', text: 'The pumphouse logbook was kept honestly until three weeks ago. Work out how the plant was made cold: four pieces, then the board.', checkpoint: 'n5PumpEntry',
+          caseTitle: 'Brine', blurb: 'A pumphouse that fed the city clean river water, until somebody taught it to make ice.',
+          prompt: 'How was the pumphouse turned against the Yards? In order.',
+          evidence: [
+            { id: 'lease', site: 'n5BrineA', glyph: 'print', label: 'A maintenance contract', text: 'The pumphouse maintenance went out to tender three weeks ago. Won by Sionis Cold Holdings, the only bidder.', lines: [g('oracle', 'Three weeks ago the city put the pumphouse out to tender. One bidder. Guess which company.')] },
+            { id: 'salt', site: 'n5BrineB', glyph: 'drop', label: 'Salt on the floor', text: 'Rock salt, tons of it, tipped into the intake. Brine stays liquid well below freezing.', lines: [g('oracle', 'Rock salt by the ton. Salt water stays runny far below zero. Run it cold enough and you have a refrigerant you can pump.')] },
+            { id: 'chiller', site: 'n5BrineC', glyph: 'object', label: 'A chiller coil', text: 'Rask\'s work, signed T.R.: the plant\'s own compressor coils, moved here and run in reverse.', lines: [g('oracle', 'Rask\'s signature again, on a chiller coil that belongs in the plant. He moved the plant\'s heart down here and ran it backwards.')] },
+            { id: 'gauge', site: 'n5BrineD', glyph: 'mark', label: 'The reservoir gauge', text: 'The plant\'s reservoir, at minus nineteen and falling, logged every hour since midnight.', lines: [g('oracle', 'The reservoir at the plant. Minus nineteen, logged every hour since midnight. That is where tonight\'s frost comes from.')] },
+          ],
+          cards: [
+            { id: 'tender', text: 'Sionis Cold Holdings wins the pumphouse contract with the only bid.' },
+            { id: 'coil', text: 'Rask moves the plant\'s compressor coils to the pumphouse and runs them backwards.' },
+            { id: 'salt', text: 'Rock salt goes into the intake, so the chilled water stays liquid.' },
+            { id: 'pump', text: 'The brine is pumped down the main and the plant\'s reservoir falls toward minus twenty.' },
+          ],
+          order: ['tender', 'coil', 'salt', 'pump'],
+          lines: [g('oracle', 'Look round before you go. A contract, the floor, a coil that is in the wrong building, and the gauge for the plant\'s reservoir. Detective vision.')],
+          readyLines: [g('oracle', 'Board is up. Walk me through how a waterworks becomes a freezer.')],
+          solvedLines: [
+            g('oracle', 'So the city paid Black Mask\'s company to maintain a pumphouse, and he used it to freeze the Yards. The control van\'s receipts point at the same company. Its office is in Little Odessa.'),
+            g('alfred', 'I find I am beginning to take this personally, sir. I was born in a house with a pump.'),
+          ],
+        },
+        {
+          id: 'n5BrineBoard', type: 'board', text: 'A tanker of brine filled before the valves closed is pulling out for the plant. The Batmobile is on the harbour road.', site: 'n5Car2', talk: 'over', checkpoint: 'n5PumpEntry',
+          nudge: g('alfred', 'The car is on the harbour road, sir, just south of the pumphouse. Engine running. I anticipated you.'),
+          lines: [g('oracle', 'One last load got out before you shut the main: a brine tanker on the harbour road, heading for the plant\'s reservoir hatch. If it tips that in, you have undone half of it.')],
+        },
+        {
+          id: 'n5BrineChase', type: 'chase', text: 'Ram the brine tanker three times before it reaches the plant.', site: 'n5Car2', checkpoint: 'n5PumpEntry',
+          path: [{ x: -430, z: 197 }, { x: -370, z: 197 }, { x: -370, z: 90 }, { x: -480, z: 90 }],
+          van: { type: 'box_truck', color: 0xb8c8d8, toast: 'Stop the brine tanker. Ram it three times!', label: 'BRINE' },
+          lines: [g('oracle', 'It is heavy and it is sloshing, so it corners like a wardrobe. Ram it on the turns.')],
+        },
+      ],
+    },
+    // [fin] Sionis Cold Holdings has an office in Odessa, in a lane behind the middle street, and
+    // Black Mask has put his own guards on the door. Its paperwork is the case against him. Its
+    // precinct sergeant is on the same payroll.
+    {
+      id: 'm5Sionis', title: 'Paid in Full', checkpoint: 'n5LeaseEntry', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'n5ToLease', text: 'Sionis Cold Holdings, Little Odessa: a door in the lane behind the middle street. Come in from the north end of the lane.', site: 'n5LeaseEntry', radius: 7,
+          nudge: g('oracle', 'North through the Yards gate into Odessa, past the church. The lane runs behind the middle street, south of the bathhouse block.'),
+          lines: [
+            g('oracle', 'The control van, the pumphouse, the trucks, the plant lease: every receipt says Sionis Cold Holdings, and they all go to one door in Little Odessa.'),
+            g('oracle', 'Five men in the lane, and they are not his crew. Black masks again. Whoever owns that office pays well enough to guard it at two in the morning.'),
+          ],
+          banter: [
+            g('alfred', 'One does not like to rush you, sir, but the plant is still cold and the gentleman on its roof is not getting any warmer.'),
+            v('dispatch', 'Odessa units: noise complaint, a lane off the middle street. Caller says men in masks are, quote, standing very menacingly. Precinct says leave it.'),
+          ],
+        },
+        {
+          id: 'n5LeaseRoom', type: 'fight', fight: 'lease', text: 'The lane. Five hired guards between you and the office door. Take them silently: the office has a panic button.', checkpoint: 'n5LeaseEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('guard', 'Why are we guarding a filing cabinet?'),
+            v('guard', 'Because the man who pays us has a lot of files, and you have a lot of teeth. For now.'),
+          ],
+        },
+        {
+          id: 'n5LeaseCase', type: 'caseboard', text: 'The office of Sionis Cold Holdings. Four pieces of evidence, then the board: who paid for the cold?', checkpoint: 'n5LeaseEntry',
+          caseTitle: 'Paid in Full', blurb: 'A company with one office, one secretary, no telephone number and a great deal of money.',
+          prompt: 'How did one company pay for a frozen district? Put it in order.',
+          evidence: [
+            { id: 'plate', site: 'n5LeaseDoor', glyph: 'object', label: 'The brass plate', text: '"Sionis Cold Holdings. Deliveries by appointment." Registered office: the Wolf Point tower.', lines: [g('oracle', 'A brass plate, and a registered office in a tower at Wolf Point. I will look it up when we are not standing in a lane.')] },
+            { id: 'bins', site: 'n5LeaseBins', glyph: 'print', label: 'Shredding in the bins', text: 'Half shredded invoices: the coolant trucks, Rask\'s wages, a police auction lot of six drone tanks.', lines: [g('oracle', 'They tried to shred it and got bored. The trucks, Rask\'s wages, and six drones bought at a police auction.')] },
+            { id: 'car', site: 'n5LeaseCar', glyph: 'mark', label: 'A car in the lane', text: 'A precinct patrol car, parked here every night this week. Its log says "routine patrol". There is an envelope on the seat.', lines: [g('oracle', 'A patrol car from the Yards precinct, parked outside every night this week. An envelope on the passenger seat, already opened.')] },
+            { id: 'note', site: 'n5LeasePost', glyph: 'drop', label: 'A note in the letterbox', text: '"V. Fries: chamber running costs, paid in full until the plant is cold. Then we discuss next year." Signed with a black thumbprint.', lines: [g('oracle', 'A note for the scientist himself. His wife\'s chamber, paid for until the plant is cold. Then, quote, we discuss next year.'), g('alfred', 'He bought a grieving man, sir. On instalments.')] },
+          ],
+          cards: [
+            { id: 'office', text: 'Sionis Cold Holdings is registered to the Wolf Point tower and opens one door in Odessa.' },
+            { id: 'buy', text: 'It pays the chamber\'s running costs, for as long as the plant is made cold.' },
+            { id: 'spend', text: 'It buys the coolant trucks, Rask\'s time and six second-hand drone tanks.' },
+            { id: 'cover', text: 'It pays the precinct to park outside and look the other way.' },
+          ],
+          order: ['office', 'buy', 'spend', 'cover'],
+          lines: [g('oracle', 'The office door, what is left in the bins, the car parked in the lane, and the letterbox. Detective vision, and quick: someone will have heard.')],
+          readyLines: [g('oracle', 'That is the lot. Board is up. Lay it out for me, because Gordon will need to lay it out for a judge.')],
+          solvedLines: [
+            g('oracle', 'Black Mask paid the man in the cold suit by paying for his wife. Then he paid the precinct to watch. And the precinct just got a call from the office panic button.'),
+            v('dispatch', 'All Yards units: burglary in progress, Sionis Cold Holdings, a masked suspect. Sergeant Brandt says, quote, bring him in breathing if convenient.'),
+          ],
+        },
+        {
+          id: 'n5LeaseHeat', type: 'escape', level: 2, at: 'n5Lease', hide: 'n5BathRoof', mercy: 120, text: 'The precinct sergeant on the Sionis payroll has sent his cars. Lose them: get up high and out of sight. The bathhouse roof is warm.', checkpoint: 'n5LeaseEntry',
+          lines: [
+            g('oracle', 'Two cars from the Yards precinct, and they were parked round the corner. They knew. Get off the street. The bathhouse roof is warm and nobody looks up in the cold.'),
+            g('gordon', 'Brandt. I will deal with Brandt. Do not let his men touch you and do not touch them. Just go.'),
+          ],
+          hintLines: [g('oracle', 'They are walking the lane with torches. Up, and away from the windows. Stay out of their sight and they lose interest.')],
+          doneLines: [
+            g('oracle', 'They have lost you. Brandt is on the radio complaining about the cold.'),
+            g('gordon', 'I have the envelope from that patrol car. And Brandt\'s badge number. This is the best night I have had in a year, and I am standing in a snowdrift.'),
+          ],
+          mercyLines: [g('gordon', 'I have pulled Brandt\'s cars off on my own authority. Go. The plant is waiting and so is he.')],
+          caughtLines: [g('oracle', 'They had you against a wall. Gordon talked them down, barely. Try again, higher up.')],
         },
       ],
     },
