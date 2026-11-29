@@ -39,6 +39,11 @@ export const LOOKS = {
   engineer: { name: 'Applied-sciences chief', body: 'm', build: 'elder', height: 1.0,
     cut: { top: 'shirt', sleeves: 'long', outer: 'blazer', bottom: 'trousers', shoes: 'shoes', hair: 'buzz', extras: ['glasses', 'beard', 'tie', 'pocketsquare'] },
     palette: person(0x6b4129, 0xb8b4ac, { top: 0xe8e2d6, outer: 0x3a3f4e, outer2: 0x2a2e3a, bottom: 0x3a3f4e, shoes: 0x1a1410, accent: 0x7a2a3a }) },
+  // [fin-c] Night One's kidnapped Gazette broadcast engineer (the ticket booth at the planetarium):
+  // a night-shift technician, sleeves rolled, headset still on, his studio pass round his neck.
+  broadcastEngineer: { name: 'Gazette broadcast engineer', body: 'm', build: 'average', height: 0.97,
+    cut: { top: 'sweater', sleeves: 'rolled', bottom: 'trousers', shoes: 'boots', hair: 'curly', extras: ['glasses', 'headset', 'lanyard', 'belt', 'stubble'] },
+    palette: person(0xa86f4c, 0x2b1d14, { top: 0xc7962e, bottom: 0x4a4f3a, shoes: 0x3a2a1a, belt: 0x2a1f18, accent: 0xc8323c }) },
   ward: { name: 'The ward, off duty', body: 'm', build: 'slim', height: 1.0,
     cut: { top: 'tee', sleeves: 'short', outer: 'jacket', bottom: 'jeans', shoes: 'sneakers', hair: 'swept', extras: [] },
     palette: person(0xd9b08c, 0x16120f, { top: 0x2a4a7a, outer: 0x3a2a24, bottom: 0x283a58, shoes: 0x1a1a1f }) },

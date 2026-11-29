@@ -87,6 +87,7 @@ import { createFollowCamera } from './camera.js';
 import { createBatwing } from '../vehicles/batwing.js';
 import { createCinematic } from '../ui/cinematic.js';
 import { createGcpdRoof } from './gcpdRoof.js';
+import { createStepCast } from '../story/stepCast.js'; // [fin-c]
 import { createGCPDLobby } from './gcpdLobby.js';
 import { guestsUpTo, celebrateAt } from './roofStory.js';
 import { CHECKLIST_TITLE, checklistAt } from './caseFile.js';
@@ -863,6 +864,8 @@ export async function startGame({ canvas, hudRoot, params, onProgress = () => {}
       for (const id of guestsUpTo(index, STEPS)) roof.addGuest(id);
       if (celebrateAt(index, STEPS)) roof.celebrate();
     });
+    // [fin-c] People a story step stands in the world (step.cast): src/story/stepCast.js.
+    const stepCast = createStepCast({ scene, assets, events });
     // ---- GCPD lobby dressing (goons behind bars, the trophy case): src/game/gcpdLobby.js ----
     const gcpdLobby = createGCPDLobby({ scene, assets, events, progress });
 
@@ -1460,6 +1463,7 @@ export async function startGame({ canvas, hudRoot, params, onProgress = () => {}
       else finale.update(state.paused ? 0 : real);
       // Every frame, not only in play: the GCPD roof is the finale's whole stage.
       roof.update(state.paused ? 0 : real, camera.position);
+      stepCast.update(state.paused ? 0 : real);
       flow.update(state.paused ? 0 : real, camera);
       sound.update(real, { hush: state.paused || comic.playing || photo.freezesWorld || flow.mode !== 'play' }); // [prog] photo
       for (let i = 1; i < players.list.length; i++) players.list[i].input.endFrame();
