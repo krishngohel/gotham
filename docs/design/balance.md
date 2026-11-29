@@ -209,7 +209,7 @@ beats at fixed costs, comics and stand-alone radio from `src/story/pacing.js`. F
 
 | night | before (min) | after (min) | travel | fights | rooms | vehicles | boss | story | other |
 |---|---|---|---|---|---|---|---|---|---|
-| n1 | 26.7 | 20.9 | 4.6 | 4.2 | 4.0 | 4.3 | 1.3 | 1.2 | 1.2 |
+| n1 | 43.7 | 65.8 | 15.6 | 10.4 | 16.0 | 10.6 | 5.0 | 1.2 | 7.0 |
 | n2 | 18.0 | 16.7 | 4.5 | 3.0 | 2.0 | 1.3 | 3.1 | 0.6 | 2.3 |
 | n3 | 18.9 | 16.4 | 3.9 | 4.7 | 2.0 | 0 | 1.5 | 0.5 | 3.7 |
 | n4 | 16.4 | 17.7 | 1.6 | 3.3 | 2.0 | 1.3 | 5.6 | 0.3 | 3.6 |
@@ -218,6 +218,11 @@ beats at fixed costs, comics and stand-alone radio from `src/story/pacing.js`. F
 | n7 | 19.7 | 20.5 | 4.8 | 3.5 | 2.5 | 3.1 | 5.0 (Firefly not beaten: estimate) | 0.3 | 1.5 |
 | n8 | 17.1 | 14.8 | 3.6 | 5.5 | 2.5 | 0 | 2.2 | 0.3 | 0.6 |
 | n9 | 16.7 | 17.7 | 2.5 | 5.2 | 0 | 1.3 | 5.5 | 0.3 | 3.0 |
+
+Night One's row is the 2026-11-29 length pass, from a plain `node scripts/night-length.mjs` run (no
+`--matrix` or `--bosses` file: fights from seconds per goon, the boss at its 240 s fallback): 43.7
+minutes before the pass, 65.8 after its four added missions (m1Watch, m1Tape, m1River, m1Market:
+three predator rooms, two rescues, two cases, three chases, two brawls, three optional interrupts).
 
 "Before" used the old 5-minute boss estimate and modelled fight times; "after" uses the measured
 fights and bosses, so some nights read shorter: the bosses were quicker than estimated, even after

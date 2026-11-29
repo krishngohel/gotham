@@ -270,6 +270,19 @@ describe('Firefly: the swoop reaches its ring', () => {
     expect(SWOOP.ramSpeed).toBe(8);
     expect(SWOOP.reach).toBe(4.6);
   });
+  // [fin-c] The ring sits where the car is, so a line drawn only back toward him lay behind the
+  // car, under the follow camera, and was never seen: it now runs on past the ring as well.
+  it('his line is marked on both sides of the ring, along his direction, never under him', async () => {
+    const { lanePoints, LANE } = await import('../../src/bosses/defs/firefly.js');
+    const to = { x: 345, z: -420 }, dir = { x: 0, z: 1 };
+    const far = lanePoints(to, dir, 80);
+    expect(far.length).toBe(LANE.n);
+    expect(far.filter((p) => p.z > to.z).length).toBeGreaterThanOrEqual(3); // past the ring
+    expect(far.filter((p) => p.z < to.z).length).toBeGreaterThanOrEqual(3); // between him and it
+    for (const p of far) expect(p.x).toBe(to.x);
+    // A short swoop: nothing within 4 m of where he starts.
+    for (const p of lanePoints(to, dir, 12)) expect(to.z - p.z).toBeLessThanOrEqual(8);
+  });
 });
 
 // ---------------------------------------------------------------- the missions' step graphs
