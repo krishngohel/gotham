@@ -110,6 +110,9 @@ const sites = {
   n2PayA: { x: 296, y: 0, z: -127 },
   n2PayB: { x: 305, y: 0, z: -121 },
   n2PayC: { x: 300, y: 0, z: -132 },
+  n2FlareA: { x: 286, y: 0, z: -143 },
+  n2FlareB: { x: 321, y: 0, z: -118 },
+  n2FlareC: { x: 291, y: 0, z: -97 },
   // [fin] m2CarService: the boathouse lawn in Robinson Park, on Lakeshore Drive
   n2BoatEntry: { x: 346, y: 0, z: -578 },
   n2Boat: { x: 358, y: 0, z: -612 },
@@ -668,6 +671,18 @@ export default {
             v('bagman', 'Why do they make statues of men on horses? Nobody here has a horse.'),
             v('bagman', 'Because standing next to a horse makes you look taller. Same reason the boss wears the hat.'),
           ],
+        },
+        {
+          id: 'gardenFlares', type: 'hack', text: 'Three signal flares on timers round the garden: if they go up, the boat knows the pay is not coming. Pull each fuse by hand.', checkpoint: 'n2GardenEntry', retry: true,
+          terminals: [
+            { site: 'n2FlareA', label: 'North flare', lines: [g('oracle', 'North flare, dead. Two left.')] },
+            { site: 'n2FlareB', label: 'East flare', lines: [g('oracle', 'East flare. The boat sees nothing from that one.')] },
+            { site: 'n2FlareC', label: 'South flare', lines: [g('oracle', 'And the south one. As far as the boat knows, its money is on the way.')] },
+          ],
+          hold: 5, timer: 75,
+          failTitle: 'A FLARE WENT UP', failText: 'Red over the lake, and the boat slowed to think about it. The timers reset. Again, faster.',
+          failLines: [g('oracle', 'They are on one timer. All three before it runs out.')],
+          lines: [g('oracle', 'Timers ticking on three flare stands. A dead man\'s signal: if nobody on the lawn resets them, they fire. Pull the fuses.')],
         },
         {
           id: 'gardenPay', type: 'collect', item: 'payroll', site: 'n2Payment', radius: 3, text: 'Take the boat crew\'s pay case off the plinth.', checkpoint: 'n2GardenEntry',

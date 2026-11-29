@@ -137,6 +137,12 @@ const SITES = {
   n4CageC: { x: -310, y: 0, z: -563 },
   n4SextonKey: { x: -316, y: 0, z: -581 },
   n4Ledger1: { x: -320, y: 0, z: -586 },
+  n4VanA: { x: -570, y: 0, z: -540 },
+  n4VanB: { x: -542, y: 0, z: -556 },
+  n4VanC: { x: -524, y: 0, z: -546 },
+  n4RackA: { x: -328, y: 0, z: -574 },
+  n4RackB: { x: -302, y: 0, z: -576 },
+  n4RackC: { x: -318, y: 0, z: -562 },
   n4Trail1: { x: -312, y: 0, z: -520 },
   n4Trail2: { x: -340, y: 0, z: -490 },
   n4Trail3: { x: -366, y: 0, z: -456 },
@@ -848,6 +854,19 @@ export default {
           lines: [v('hollowMan', 'Where is everybody? Why is the soup on the floor?'), v('hollowMan', 'Why is there a bat on the soup?')],
         },
         {
+          id: 'n4Tasters', type: 'freeing', text: 'The cooks tried every batch on somebody. Three of them are locked in the backs of the vans, breathing it. Get them out and dose them.', checkpoint: 'n4LabEntry', retry: true,
+          timer: 70, bonus: 10, hold: 2.5, verb: 'DOSING',
+          points: [
+            { site: 'n4VanA', label: 'The west van', lines: [v('taster', 'They said it was a job. Taste the soup, tell them how it made you feel. It made me feel like the walls were breathing.')] },
+            { site: 'n4VanB', label: 'The middle van', lines: [v('taster', 'Is the dog gone? There was a dog with too many teeth. There was never a dog, was there.')] },
+            { site: 'n4VanC', label: 'The east van', lines: [v('taster', 'Batch nine was the worst. Do not let anyone make batch nine.')] },
+          ],
+          failTitle: 'TOO LONG IN THE DARK', failText: 'The fumes in the vans got worse. Gordon\'s medics took them, and you go round again.',
+          failLines: [g('oracle', 'The vans are sealed and full of it. One after another, quickly.')],
+          lines: [g('oracle', 'Heartbeats in three of the vans, all far too fast. The cooks were testing on people. A dose each.')],
+          doneLines: [g('gordon', 'Three more for the clinic. They keep apologising to my officers for things that did not happen.')],
+        },
+        {
           id: 'n4Formula', type: 'collect', item: 'n4Formula', site: 'n4Formula', radius: 3, text: 'Take the cook\'s recipe card off the stove.',
           lines: [
             g('oracle', 'His recipe, copied out by a man who could not spell "chloride". It is the whole formula. With this, Lucius can make doses by the crate.'),
@@ -1038,6 +1057,18 @@ export default {
             g('batman', 'He is using you.'),
             v('sexton', 'Everybody uses a sexton. He is the only one who says thank you.'),
           ],
+        },
+        {
+          id: 'n4Racks', type: 'hack', text: 'His racks are on timed release valves: if nobody resets them, the last canisters vent over the island. Shut all three by hand.', checkpoint: 'n4FieldGoal', retry: true,
+          terminals: [
+            { site: 'n4RackA', label: 'West rack', lines: [g('oracle', 'West rack shut. Nine canisters that stay canisters.')] },
+            { site: 'n4RackB', label: 'River rack', lines: [g('oracle', 'River rack. One more.')] },
+            { site: 'n4RackC', label: 'Gate rack', lines: [g('oracle', 'And the gate rack. Nothing in that ground is going anywhere tonight.')] },
+          ],
+          hold: 5, timer: 75,
+          failTitle: 'A RACK VENTED', failText: 'One rack let go and the wind took it out over the river. The timers reset. Again.',
+          failLines: [g('oracle', 'They are on one clock. All three before it runs out.')],
+          lines: [g('oracle', 'Hear that ticking? Release timers on the racks. A dead man\'s switch: the Sexton was meant to reset them. He is busy being arrested.')],
         },
         {
           id: 'n4Cages', type: 'freeing', text: 'Three of the doctor\'s test subjects are locked in the stone huts, terrified. Get them out and dose them.', checkpoint: 'n4FieldGoal', retry: true,
