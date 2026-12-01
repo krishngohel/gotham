@@ -14,7 +14,8 @@
 // Events: chaseStart { kind, id }, chaseHit { id, hits, stop }, chaseEnd { kind, id, ok, why },
 // timeTrialCheckpoint { id, index, of }, timeTrialEnd { id, ok, time, par }, vehicleSetPiece.
 import * as THREE from 'three';
-import { createPursuitTarget, stepPursuitTarget, createTail, stepTail } from './chaseAI.js';
+import { createPursuitTarget, stepPursuitTarget, createTail, stepTail, TAIL } from './chaseAI.js';
+import { chaseView, convoyView, tailView } from '../story/clarity.js'; // [pol-clarity] the tracker's words
 import { createRamCounter } from './vehiclePhysics.js';
 import { createJokerVan, createStreetVehicle } from './vehicleModels.js';
 import { LAYER_FX } from '../render/layers.js';
@@ -63,6 +64,14 @@ export function createChases({ scene, collision, events, graph, rng, bridges = n
     m.update?.(1 / 60);
   }
 
+  // [pol-clarity] The tracker card for a running chase (src/story/clarity.js), when the meter takes one.
+  function track(c) {
+    if (!meter?.track) return;
+    if (c.kind === 'tail') { meter.track(tailView({ dist: c.dist ?? 60, suspicion: c.tail.suspicion, farT: c.tail.farT, k: TAIL, label: c.label })); return; }
+    if (c.kind === 'convoy') { meter.track(convoyView({ left: c.units.filter((x) => !x.out).length, of: c.units.length, secs: c.timeLimit - c.t })); return; }
+    const u = c.units[0];
+    meter.track(chaseView({ label: c.label, hits: u.ram.hits, need: u.need ?? 3, dist: c.dist ?? null, left: c.timeLimit - c.t }));
+  }
   function finish(c, ok, why) {
     if (!running.has(c.id)) return;
     running.delete(c.id);
@@ -90,7 +99,7 @@ export function createChases({ scene, collision, events, graph, rng, bridges = n
       timeLimit: opts.timeLimit ?? 120, onDone: opts.onDone, label: opts.label ?? 'GETAWAY',
     };
     running.set(c.id, c);
-    meter?.show(`${c.label}  0/${opts.hits ?? 3}`);
+    track(c);
     events.emit('chaseStart', { kind: c.kind, id: c.id });
     return c;
   }
@@ -110,7 +119,7 @@ export function createChases({ scene, collision, events, graph, rng, bridges = n
     }
     const c = { id: nextId++, kind: 'convoy', units, trail: [], t: 0, timeLimit: opts.timeLimit ?? 180, onDone: opts.onDone, label: 'CONVOY', outcome: 'either', escapeDist: 400, escapeT: 10, farT: 0 };
     running.set(c.id, c);
-    meter?.show(`CONVOY  ${n} left`);
+    track(c);
     events.emit('chaseStart', { kind: c.kind, id: c.id });
     return c;
   }
@@ -123,9 +132,9 @@ export function createChases({ scene, collision, events, graph, rng, bridges = n
     if (!t) { opts.onDone?.({ ok: false, why: 'noRoad' }); return null; }
     const m = spawnModel(opts.model ?? 'sedan_deco');
     m.v.yaw = t.yaw;
-    const c = { id: nextId++, kind: 'tail', units: [{ m, t, ram: createRamCounter(99, 0.6), stop: 100, out: false }], tail: createTail(), nodes: opts.nodes ?? 12, t: 0, timeLimit: opts.timeLimit ?? 240, onDone: opts.onDone, label: 'TAIL' };
+    const c = { id: nextId++, kind: 'tail', units: [{ m, t, ram: createRamCounter(99, 0.6), stop: 100, out: false }], tail: createTail(), nodes: opts.nodes ?? 12, t: 0, timeLimit: opts.timeLimit ?? 240, onDone: opts.onDone, label: opts.label ?? 'TAIL THE CAR' };
     running.set(c.id, c);
-    meter?.show('TAIL  hang back');
+    track(c);
     events.emit('chaseStart', { kind: c.kind, id: c.id });
     return c;
   }
@@ -224,7 +233,8 @@ export function createChases({ scene, collision, events, graph, rng, bridges = n
       if (c.kind === 'tail') {
         const d = car ? Math.hypot(car.x - lead.x, car.z - lead.z) : 999;
         stepTail(c.tail, d, d < 60, dt);
-        meter?.set(`TAIL  ${c.tail.suspicion > 0.6 ? 'TOO CLOSE!' : d > 110 ? 'falling behind' : 'hang back'}`);
+        c.dist = d;
+        track(c);
         if (c.tail.status === 'spotted') finish(c, false, 'spotted');
         else if (c.tail.status === 'lost') finish(c, false, 'lost');
         else if (lead.nodesVisited >= c.nodes) finish(c, true, 'arrived');
@@ -234,6 +244,9 @@ export function createChases({ scene, collision, events, graph, rng, bridges = n
       const live = c.units.filter((u) => !u.out);
       if (!live.length) { finish(c, true, 'stopped'); continue; }
       const nearest = car ? Math.min(...live.map((u) => Math.hypot(car.x - u.m.group.position.x, car.z - u.m.group.position.z))) : 0;
+      c.dist = car ? nearest : null;
+      c.hudT = (c.hudT ?? 0) - dt;
+      if (c.hudT <= 0) { c.hudT = 0.2; track(c); }
       c.farT = nearest > c.escapeDist ? c.farT + dt : 0;
       if (c.farT > c.escapeT) finish(c, false, 'escaped');
       else if (c.t > c.timeLimit) finish(c, false, 'time');
@@ -262,8 +275,7 @@ export function createChases({ scene, collision, events, graph, rng, bridges = n
       u.m.setDamage?.(2);
       events.emit('word', { text: 'KRUNCH!', pos: u.m.group.position.clone().setY(u.m.group.position.y + 1.4), big: true });
     }
-    if (c.kind === 'convoy') meter?.set(`CONVOY  ${c.units.filter((x) => !x.out).length} left`);
-    else meter?.set(`${c.label}  ${u.ram.hits}/${u.need ?? 3}`);
+    track(c);
     if (c.units.every((x) => x.out)) finish(c, true, 'stopped');
   }
   // Every live unit as a ram target ({ group, radius, v, chase, unit }), reused.

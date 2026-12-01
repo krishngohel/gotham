@@ -1,6 +1,7 @@
 // Drives the story: objectives, fights, pickups, cutscenes, trophies, checkpoints, death.
 import { healAfterFight } from '../combat/rules.js';
 import { STEPS, tutorialFor } from './story.js';
+import { takeTypeTip } from '../story/clarity.js'; // [pol-clarity]
 import { FIGHTS } from './fights.js';
 import { SCENES } from './scenes.js';
 import { checkpointFor } from './objectives.js';
@@ -343,7 +344,7 @@ export function createFlow(d) {
     target = siteOf(s);
     fightStarted = false;
     waypoint.update(null);
-    beacon.set(target);
+    beacon.set(s.type === 'chase' ? null : target); // [pol-clarity] a chase's quarry moves: the marker follows it instead
     // A step's own tips go to the front, and anything queued two steps ago is dropped: a tip
     // should arrive while it still applies (see createPromptQueue).
     // face: turn her (and the camera behind her) toward a site as the step begins, e.g. away
@@ -372,6 +373,8 @@ export function createFlow(d) {
     prompts.newStep?.();
     const tips = tutorialFor(s, progress.moves);
     if (tips) prompts.show(tips, { first: true });
+    // [pol-clarity] The first step of each mission kind: a one-time card with the keys it needs.
+    { const tt = takeTypeTip(progress, s); if (tt) prompts.show([tt], { first: true }); }
     events.emit('step', { step: s, index: objectives.index });
     if (s.type === 'fight' && !isReplica()) encounters.begin(s.fight, fightDef(s.fight));
     if (s.type === 'cutscene' && s.scene === 'finale') {
@@ -646,12 +649,14 @@ export function createFlow(d) {
         nextText = nx && nx.text && nx.type !== 'cutscene' && nx.type !== 'credits' ? nx.text : '';
       }
       for (const h of huds()) h.setApproach?.(approachK, nextText);
+      // [pol-clarity] A chase or a battle points at the quarry (the nearest drone), not where it began.
+      const live = (s?.type === 'chase' || s?.type === 'battle') ? theGame()?.vehicles?.missionTarget?.(hero.pos) ?? null : null;
       const showMarker = target && !near && !(s?.type === 'fight' && fightStarted) && s?.type !== 'cutscene' && s?.type !== 'boss';
       // What the marker points at (every split view draws its own: game.js reads markerTarget).
       // [story] With no story target (a fight in progress, free roam), the runtime may still point
       // somewhere: an optional objective, the next night's start, a puzzle plate.
-      markerTarget = side.marker() ?? (target && !(s?.type === 'fight' && fightStarted) && s?.type !== 'cutscene' && s?.type !== 'boss' ? target : null) ?? story.marker();
-      waypoint.update(side.marker() ?? (showMarker ? target : null) ?? story.marker(), camera, hero.pos);
+      markerTarget = side.marker() ?? live ?? (target && !(s?.type === 'fight' && fightStarted) && s?.type !== 'cutscene' && s?.type !== 'boss' ? target : null) ?? story.marker();
+      waypoint.update(side.marker() ?? live ?? (showMarker ? target : null) ?? story.marker(), camera, hero.pos);
       beacon.update(t, hero.pos);
       for (const h of allHeroes()) {
         const b = trophies.update(t, h.pos);

@@ -5,7 +5,7 @@
 // Calls about one player (a hint, a damage flash, a sound word at a screen point, a glyph) stay on
 // player 0's unless the caller asks for a player's own HUD with forPlayer(). With one player the
 // group is player 0's HUD and nothing else.
-export const SHARED_HUD_CALLS = ['setObjective', 'card', 'dismissCard', 'setTrophies', 'banner', 'bossBar', 'speech', 'setVisible', 'clearGlyphs'];
+export const SHARED_HUD_CALLS = ['setObjective', 'card', 'dismissCard', 'setTrophies', 'banner', 'bossBar', 'speech', 'setVisible', 'clearGlyphs', 'tracker'];
 
 export function createHudGroup(primary) {
   const extra = new Map(); // player id -> that player's HUD (player 0 is `primary`)
@@ -16,7 +16,7 @@ export function createHudGroup(primary) {
     else group[key] = d.value;
   }
   // The standing state a HUD that joins mid-run must show at once (replayed on attach).
-  const STANDING = new Set(['setObjective', 'setTrophies', 'bossBar']);
+  const STANDING = new Set(['setObjective', 'setTrophies', 'bossBar', 'tracker']);
   const last = new Map();
   for (const m of SHARED_HUD_CALLS) {
     const own = primary[m];

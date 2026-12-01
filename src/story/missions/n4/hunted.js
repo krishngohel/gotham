@@ -11,6 +11,7 @@
 // before the cell), so the night never detours through the holding cell. Rules: huntedLogic.js.
 import { isReplica } from '../../../net/mode.js';
 import { huntedRules, huntedLevel, huntedVerdict } from './huntedLogic.js';
+import { policeView, policeFacts } from '../../clarity.js'; // [pol-clarity]
 
 export function createHuntedStep(ctx) {
   const { markers, radio, hud, events, site, theGame } = ctx;
@@ -52,6 +53,7 @@ export function createHuntedStep(ctx) {
       run.t += dt;
       const W = police();
       facts.present = !!W?.set; facts.level = W?.level ?? 0; facts.state = W?.stateName ?? 'clear';
+      if (W?.set) ctx.track?.(policeView(policeFacts(W, { hide: !!hide }))); // [pol-clarity]
       const v = huntedVerdict(run, facts, huntedRules(s));
       if (v === 'run') return;
       if (v === 'escaped') { finish(s, s.escapedLines); return; }
@@ -60,7 +62,7 @@ export function createHuntedStep(ctx) {
       over = true;
       run.fails += 1;
       W?.clear?.(`${reason(s)}:retry`);
-      ctx.fail(s, s.failLines);
+      ctx.fail(s, s.failLines); // [pol-clarity] the card says why: FAIL_WHY.hunted (src/story/clarity.js)
     },
     marker() { return hide; },
     exit() {

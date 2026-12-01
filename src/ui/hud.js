@@ -5,6 +5,7 @@ import { glyphTell, tellSvg, getAccess } from './accessibility.js'; // [prog] a1
 // [onboard] One centre card at a time, deferred over combat, compact chips, approach reveals.
 import { createHudDirector, revealStyle, quantise } from './hudDirector.js';
 import { cardsAsChips } from './hudLayout.js'; // [polish] the layout grammar
+import { createMissionTracker } from './missionTracker.js'; // [pol-clarity] how the step in play is going
 
 const R = 50;
 const C = 2 * Math.PI * R;
@@ -174,6 +175,7 @@ export function createHud(root) {
     <div class="hud-flash"></div>
     <div class="hud-speed"></div>`;
   root.appendChild(el);
+  const tracker = createMissionTracker(el); // [pol-clarity]
   const slot0 = bindSlot(el.querySelector('.hud-slot'));
   const slots = [slot0];
   const { combo, chainsEl } = slot0;
@@ -388,6 +390,9 @@ export function createHud(root) {
     // only touches the DOM when something arrives or leaves.
     tick: directorTick,
     // A small chip under the caption (checkpoint reached, a new ability, a collapsed card).
+    // [pol-clarity] The mission tracker under the caption (src/ui/missionTracker.js): state or null.
+    tracker(state) { tracker.set(state); },
+    get trackerShowing() { return tracker.showing; },
     chip(id, text, kind = 'chip') { director.chip(id, text, performance.now(), kind); renderChips(); },
     setCompact(on) {
       compactHud = !!on; el.classList.toggle('compact', compactHud); wordSizeCache.clear();

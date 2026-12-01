@@ -79,6 +79,7 @@ import { createComicFx } from '../ui/comicFx.js';
 import { createComic } from '../ui/comic.js';
 import { createMenus } from '../ui/menus.js';
 import { createPromptQueue, chainLockedText, chainCostText, QUIET_CONTROLS, PROMPT_FOR_MOVE } from '../ui/prompts.js';
+import { DRIVING_TIPS } from '../story/clarity.js'; // [pol-clarity]
 import { createWaypoint, createBeacon } from '../ui/waypoint.js';
 import { createAudio } from '../audio/audio.js';
 import { createVoice } from '../audio/voice.js';
@@ -717,7 +718,7 @@ export async function startGame({ canvas, hudRoot, params, onProgress = () => {}
     hero.combat = combat;
     p0.fighter = combat.fighters[0];
     // ---- Part V1: ground vehicles (src/vehicles/vehicles.js) ----
-    const vehicles = createVehicles({ scene, collision: world.collision, hero, events, input, follow, combat, fx, hudRoot, audio, world, quality }); // [move] world, quality
+    const vehicles = createVehicles({ scene, collision: world.collision, hero, events, input, follow, combat, fx, hudRoot, audio, world, quality, tracker: (st) => hud.tracker(st) }); // [pol-clarity] tracker // [move] world, quality
     // Ambient traffic (src/world/cityLife.js) spawns around every player, brakes for the cars and
     // the Batmobile, and reports pass-bys and honks on the event bus.
     world.traffic?.attach?.({ events, players, vehicles, clock: () => world.clock.hour }); // [env] mix follows the clock
@@ -820,6 +821,7 @@ export async function startGame({ canvas, hudRoot, params, onProgress = () => {}
       if (id === 'exitVehicle') return driving ? true : 'drop';
       if (id === 'callBatwing') return flying ? 'drop' : true;
       if (id === 'lowPower') return true;
+      if (DRIVING_TIPS.has(id)) return driving ? true : 'wait'; // [pol-clarity] a chase or tail's own tip
       return driving || flying ? 'wait' : true;
     };
     // Tutorial tips show in every local player's view (each split HUD has its own hint line).

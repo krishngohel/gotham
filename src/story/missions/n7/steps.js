@@ -43,11 +43,18 @@ registerMissionStep('tail', (ctx) => {
       if (!v?.chases?.startTail) { fallback += dt; if (fallback > 2.2) { finished = true; ctx.done(s); } return; }
       if (running) return;
       // At the wheel of the Batmobile, or the tail waits for her to get in.
-      if (v.active !== v.batmobile) { hud.setObjective?.(s.boardText ?? 'Back in the Batmobile: the tail is on wheels.'); return; }
+      if (v.active !== v.batmobile) { hud.setObjective?.(s.boardText ?? 'Get in the Batmobile to start the tail. No Batmobile in sight? Call it.'); return; }
       wait -= dt;
       if (wait <= 0) { hud.setObjective?.(s.text ?? ''); begin(s); }
     },
-    marker() { return null; },
+    // [pol-clarity] The car being tailed (it used to point nowhere), or the Batmobile to get back in.
+    marker() {
+      const u = running?.units?.[0]?.t;
+      if (u) return { x: u.x, y: u.y ?? 0, z: u.z };
+      const v = V();
+      if (v && v.active !== v.batmobile && v.batmobile?.group?.visible) { const p = v.batmobile.group.position; return { x: p.x, y: p.y, z: p.z }; }
+      return null;
+    },
     exit() { if (running && V()?.chases?.stop) { const id = running.id; running = null; V().chases.stop(id, false); } step = null; },
     onRespawn() {},
     // The scripted players win it through vehicles.debugWin(), the path every chase takes.

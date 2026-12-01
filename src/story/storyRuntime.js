@@ -22,6 +22,7 @@ import { createStepTypes } from './stepTypes.js';
 import { createTravel } from './travel.js';
 import { createMarkers } from './markers.js';
 import { createStoryUi } from './ui.js';
+import { failText } from './clarity.js'; // [pol-clarity]
 import { registerNightRooms, roomFight } from './rooms.js';
 import './nights/index.js';
 // [net2] Online co-op: an online guest's story is a replica of the host's (src/net/mode.js). It
@@ -140,7 +141,9 @@ export function createStoryRuntime(f) {
   const stepCtx = {
     markers: markerProxy, ui, radio, hud, events, standing: f.standing, site, theGame, hero, prompts: f.prompts,
     done: (s, branch = null) => { if (f.objectives.step === s) setTimeout(() => f.advance({ type: 'stepDone', id: s.id, branch }), 0); },
-    fail: (s, lines) => fail(s, lines),
+    fail: (s, lines, why = null) => fail(s, lines, why), // [pol-clarity] why: the card says what went wrong
+    // [pol-clarity] The mission tracker under every view's caption (src/ui/missionTracker.js).
+    track: (state) => hud.tracker?.(state ?? null),
     endNight: (s) => endNight(s),
     penalty: (s, n) => penalty(s, n),
     spawnPhantoms: (s) => spawnPhantoms(s),
@@ -251,13 +254,15 @@ export function createStoryRuntime(f) {
 
   // ---------------------------------------------------------------- fail and retry
   let failing = false;
-  function fail(s, lines) {
+  function fail(s, lines, why = null) {
     if (failing) return;
     // [net2] A guest hears it; the host restarts the mission and its step event re-enters here.
     if (isReplica()) return;
     failing = true;
     events.emit('missionFailed', { night: night.id, step: s?.id });
-    hud.card?.('MISSION FAILED', 'Back to the last checkpoint. Go again.', 3000);
+    hud.tracker?.(null);
+    // [pol-clarity] Say why, then where she goes again from.
+    hud.card?.('MISSION FAILED', `${failText(s, why)} Back to the checkpoint: go again.`, 3400);
     if (lines?.length) radio?.say(lines);
     setTimeout(() => {
       failing = false;
@@ -410,6 +415,7 @@ export function createStoryRuntime(f) {
   function exitCurrent() {
     if (current) types[current.type]?.exit(current);
     current = null;
+    hud.tracker?.(null); // [pol-clarity]
   }
 
   // ---------------------------------------------------------------- the surface flow uses
@@ -490,6 +496,7 @@ export function createStoryRuntime(f) {
     enter(s) {
       if (s.mission !== lastMission) { if (lastMission) missionDone(lastMission); lastMission = s.mission; }
       if (current && current !== s) exitCurrent();
+      hud.tracker?.(null); // [pol-clarity] a vehicle step's card (vehicles.js) goes with its step too
       stepEntered = s;
       // A step's own hour or weather (story-format.md 2), held until the next step begins.
       env.unpin('story:step');
@@ -544,7 +551,7 @@ export function createStoryRuntime(f) {
     endReplay,
     // Dev and tests: jump straight into a night (its first step, or a step id).
     beginNight: (id, stepId = null) => { const i = stepId ? stepsOf(id).findIndex((s) => s.id === stepId) : 0; beginNight(id, { index: Math.max(0, i) }); },
-    fail: (lines) => fail(f.objectives.step, lines),
+    fail: (lines, why = null) => fail(f.objectives.step, lines, why),
     _collectMark: null,
     musicOverride: null,
     // [story2]
