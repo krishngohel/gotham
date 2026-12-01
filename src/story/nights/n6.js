@@ -650,7 +650,7 @@ export default {
       id: 'm6Detective', title: 'A Detective Calls', checkpoint: 'n6Boathouse', rewards: ['xp:150', 'gadget:drone'] /* [onboard] gadget reward */,
       steps: [
         {
-          id: 'n6ToBoathouse', text: 'The seed truck was loaded at the boathouse. Check it.', site: 'n6Boathouse', radius: 10,
+          id: 'n6ToBoathouse', text: 'Her guards were watching the boathouse. Check it.', site: 'n6Boathouse', radius: 10,
           interrupts: [{ id: 'n6Seeds', at: 'n6Canopy2', radius: 24, fight: 'n6Seeds', xp: 80, label: "Optional: the seed carriers are stopped", lines: [{ speaker: 'dispatch', portrait: 'radio', text: "Any unit near the canopy walk: men in leaf masks scattering seed from sacks. The seed is moving." }] }], // [balance]
           lines: [g('oracle', 'The guards were watching the boathouse. Tyre tracks into it, heavy, and out again toward Lakeshore Drive.')],
         },
@@ -796,7 +796,7 @@ export default {
         },
         {
           id: 'n6ToDrop', text: 'The band shell on the Lakeshore lawn. Out of the car and in from the north edge, quietly.', site: 'n6DropEdge', radius: 10,
-          lines: [g('oracle', 'Seven of them round the courier\'s car, and they are not her people. White masks. Sionis lends his men out like lawnmowers.')],
+          lines: [g('oracle', 'Seven of them round the courier\'s car, and they are not her people. Black masks. Sionis lends his men out like lawnmowers.')],
           banter: [g('alfred', 'I attended a concert at that band shell in nineteen seventy one, sir. The conductor was arrested halfway through the overture. It seems to be that sort of venue.')],
         },
         {
@@ -927,7 +927,7 @@ export default {
       id: 'm6Reprise', title: 'Home Invasion', checkpoint: 'n6Gates', rewards: ['suit:gardener', 'xp:200'],
       steps: [
         {
-          id: 'n6Home', text: 'The last of her cuttings went to Bristol. Back to the Manor gates.', site: 'n6Gates', radius: 16,
+          id: 'n6Home', text: 'The last of her cuttings went to Bristol. Back up the hill to the Manor gates.', site: 'n6Gates', radius: 16,
           lines: [g('alfred', 'Sir, the vines are at the gates. I have the garden hose and an attitude. I would welcome company.')],
           banter: [g('oracle', 'For the record, a man was just arrested on the Mile for telling a tree to stop following him. The tree has been released without charge.')],
         },
@@ -942,7 +942,7 @@ export default {
         { id: 'n6ManorQuiet', type: 'fight', fight: 'manorQuiet', text: 'Her last thorns at the gates.', lines: [v('thorn', 'Big house. Big garden. Big bat. Oh no.')] },
         {
           id: 'n6Orchids', type: 'collect', item: 'n6Orchids', site: 'n6GardenEnd', radius: 3, text: 'Check the orchids in the greenhouse.',
-          lines: [g('alfred', 'All forty-one of them. Untouched. Your mother would have liked her, sir. Up to a point.')],
+          lines: [g('alfred', 'All forty-one of them. A few snips where she took her cuttings, nothing worse. Your mother would have liked her, sir. Up to a point.')],
         },
         {
           id: 'n6End', type: 'nightEnd', scene: 'n6End', text: 'The park is quiet. The Manor is overgrown.',
