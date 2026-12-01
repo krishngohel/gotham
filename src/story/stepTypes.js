@@ -127,7 +127,7 @@ export function createStepTypes(ctx) {
           if (clock <= 0) { ctx.fail(s, s.failLines); return; }
         }
         cool = Math.max(0, cool - dt);
-        ctx.track?.(puzzleView({ lit: plates.filter((p) => seq.isLit(p.id)).length, of: s.order.length, secs: clock, wrongs: cool > 0 ? wrongs : 0 })); // [pol-clarity]
+        ctx.track?.(puzzleView({ lit: plates.filter((p) => seq.isLit(p.id)).length, of: s.order.length, secs: clock, wrongs: cool > 0 ? wrongs : 0, title: s.trackTitle ?? s.riddleTitle })); // [pol-clarity]
         const now = new Set();
         for (const h of standing()) {
           for (const p of plates) {

@@ -95,9 +95,9 @@ export function holdView({ title, done = 0, of = 1, secs = null, working = null,
 }
 
 // Plates in a riddle's order.
-export function puzzleView({ lit = 0, of = 1, secs = null, wrongs = 0 }) {
+export function puzzleView({ lit = 0, of = 1, secs = null, wrongs = 0, title = 'RIDDLE PLATES' }) {
   return {
-    title: 'RIDDLE PLATES', timer: clock(secs), timerLow: secs != null && secs <= 15, pips: [lit, of],
+    title, timer: clock(secs), timerLow: secs != null && secs <= 15, pips: [lit, of],
     text: wrongs ? 'Wrong plate: the order starts again. Read the riddle again.' : 'Step on the plates in the order the riddle gives.',
     tone: wrongs ? 'warn' : '',
   };
