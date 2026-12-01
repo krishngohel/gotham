@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { toonMaterial, addHullOutline } from '../../../render/toon.js';
 import { createRescue, captiveAt, RESCUE } from './rescueLogic.js';
+import { holdView } from '../../clarity.js'; // [pol-clarity]
 
 const PROPS = {
   // a slatted transport crate with a brass padlock
@@ -25,7 +26,7 @@ const PROPS = {
 const GOLD = 0xf2c94c;
 
 export function createRescueStep(ctx) {
-  const { markers, ui, radio, hud, events, standing, site, theGame } = ctx;
+  const { markers, radio, hud, events, standing, site, theGame } = ctx;
   const replica = () => !!ctx.isReplica?.();
   let step = null, rules = null, spots = [], marks = [], props = [], working = [], blocked = [], fightId = null, mopUp = false, told = -1;
 
@@ -108,15 +109,16 @@ export function createRescueStep(ctx) {
         for (const e of foes) if (e.alive && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < RESCUE.guardReach) { blocked[i] = true; break; }
       }
       const r = rules.step(dt, working, blocked);
-      ui.timer(rules.clock);
-      if (at >= 0 && !rules.isFree(at)) {
-        ui.meter(blocked[at] ? 'GUARDED' : (s.workLabel ?? 'BREAKING THE LOCK'), rules.fraction(at), blocked[at] ? '#c8323c' : '#f2c94c');
-        if (blocked[at] && told !== at) { told = at; hud.hint?.('A guard is standing over it. Deal with him first.', 3000); }
-      } else ui.meter(null);
-      if (r === 'timeout') { ui.timer(null); ui.meter(null); ctx.fail(step, s.failLines); return; }
+      // [pol-clarity] The tracker: how many are out, the clock, the lock being worked (and why not).
+      const workingOn = at >= 0 && !rules.isFree(at);
+      ctx.track?.(holdView({ title: s.trackTitle ?? 'GET THEM OUT', done: spots.length - rules.left, of: spots.length, secs: rules.clock,
+        working: workingOn && !blocked[at] ? (s.captives[at].label ?? s.workLabel ?? 'Breaking the lock') : null, fraction: workingOn ? rules.fraction(at) : 0,
+        blocked: workingOn && blocked[at], how: 'Stand at a gold marker to work its lock.' }));
+      if (workingOn && blocked[at] && told !== at) { told = at; hud.hint?.('A guard is standing over it. Deal with him first.', 3000); }
+      if (r === 'timeout') { ctx.track?.(null); ctx.fail(step, s.failLines, s.failWhy ?? null); return; }
       if (r === 'allFree' || (r && typeof r === 'object')) { freed(s, rules.lastFreed); hud.setObjective?.(objective(s)); }
       if (r === 'allFree') {
-        ui.timer(null); ui.meter(null);
+        ctx.track?.({ title: 'FINISH THE CREW', text: 'Everyone is out. Put the rest of the crew down.' });
         events.emit('caseSolved', { step: s.id });
         mopUp = true;
         hud.setObjective?.(objective(s));
@@ -134,7 +136,7 @@ export function createRescueStep(ctx) {
       for (const m of marks) if (m) markers.release(m);
       marks = [];
       clearProps();
-      ui.timer(null); ui.meter(null);
+      ctx.track?.(null);
       if (fightId && ctx.encounters?.id === fightId && !replica()) ctx.encounters.end();
       fightId = null; rules = null; step = null; spots = [];
     },

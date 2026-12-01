@@ -303,14 +303,14 @@ const SCENES = {
     panels: [
       'The doctor on the Stack gassed the Narrows to see what a frightened city looks like. His notebook named who paid for it.',
       { shot: { cam: [-380, 44, -420], look: [-397, 36, -445] }, caption: 'The morning train ran on time. Nobody on it knew why that mattered.' },
-      { shot: { cam: [-500, 12, 0], look: [-520, 4, -23] }, caption: 'Tonight the Yards gate froze solid. In July.' },
+      { shot: { cam: [-500, 12, 0], look: [-520, 4, -23] }, caption: 'Tonight the Yards gate froze solid, in the mildest week of the autumn.' },
     ],
   }),
   n5Twist: (stage) => [{
     layout: 'trio',
     panels: [
       { img: stage.shot({ cam: [-516, 6, 150], look: [-536, 1, 176], hero: { at: [-534, 0.1, 173], yaw: 0.6, anim: 'Interact' } }), caption: 'A ledger, under a frozen coffee cup in the roundhouse office.' },
-      { img: titleCard('PAID IN FULL', 'Sionis Cold Holdings', { bg: '#111116' }), caption: 'Coolant, trucks, the plant lease. One company paid for all of it. A company with a black mask on its letterhead.', captionPos: 'bottom' },
+      { img: titleCard('PAID IN FULL', 'Sionis Cold Holdings', { bg: '#111116' }), caption: 'Coolant, trucks, the plant lease. One company paid for all of it: the same one that paid the doctor in the Narrows.', captionPos: 'bottom' },
       { img: freezePanel('cold'), balloons: [B('I do not care whose money it is. The plant will be cold by dawn, and she will be safe for another year.', 50, 6, { w: 82 })] },
     ],
   }],
@@ -343,7 +343,7 @@ export default {
     context: { day: 5, appointments: [{ id: 'narrowsVote', at: 9, place: 'wayneTowerLobby', title: 'The board vote on the Narrows land sale' }], lead: 'A shell company bidding on the Narrows land shares a registered address with a cold-storage lease in the Yards.' },
     fallback: [
       g('alfred', 'The board voted to delay the Narrows sale, sir, chiefly because you asked a question about the buyer that nobody could answer. Well done. You were also wearing odd socks.'),
-      g('alfred', 'The weather service has issued a frost warning for the Yards. Only the Yards. In a heatwave. I mention it purely for meteorological interest.'),
+      g('alfred', 'The weather service has issued a frost warning for the Yards. Only the Yards. In the mildest week of the autumn. I mention it purely for meteorological interest.'),
     ],
   },
   sites: SITES,
@@ -360,7 +360,7 @@ export default {
           title: { text: 'NIGHT FIVE: COLD STORAGE', sub: 'The Yards, below freezing' },
           nudge: g('oracle', "South-west, past Chinatown. The Yards gate is the arch with the iron cattle on it. It's the only arch in Gotham with cattle on it, which helps."),
           lines: [
-            g('gordon', 'Gordon. Three coolant trucks hijacked tonight, and the Yards gate froze solid an hour ago. In July.'),
+            g('gordon', 'Gordon. Three coolant trucks hijacked tonight, and the Yards gate froze solid an hour ago. It was fifteen degrees at teatime.'),
             g('oracle', "Thermal imaging has the whole district six degrees colder than the river, and it's dropping. The cold is coming from somewhere in the middle."),
           ],
           banter: [
@@ -385,7 +385,7 @@ export default {
       steps: [
         {
           id: 'n5ToFurnace', text: 'His crew is at the steelworks furnace. Get there.', site: 'n5Furnace', radius: 16,
-          interrupts: [{ id: 'n5Siphon', at: 'n5SiloBase', radius: 24, fight: 'n5Siphon', xp: 80, label: "Optional: the coolant siphon is stopped", lines: [{ speaker: 'dispatch', portrait: 'radio', text: "Yards units: suspects siphoning coolant from the silo lines. Frost on the rails in July. You know who." }] }], // [balance]
+          interrupts: [{ id: 'n5Siphon', at: 'n5SiloBase', radius: 24, fight: 'n5Siphon', xp: 80, label: "Optional: the coolant siphon is stopped", lines: [{ speaker: 'dispatch', portrait: 'radio', text: "Yards units: suspects siphoning coolant from the silo lines. Frost on the rails in a warm spell. You know who." }] }], // [balance]
           nudge: g('oracle', 'The blast furnace, east of the gate. Tallest chimney in the Yards. You could warm your hands, if they stop shooting.'),
           lines: [g('oracle', "They're stealing the furnace's emergency coolant. Six of them, and a couple are carrying handguns.")],
           banter: [
@@ -557,7 +557,7 @@ export default {
             lines: [g('alfred', 'Sir, the Foundation\'s warming shelter opens at the Yards gate at one. The press is there. The scissors are there. You, I note, are up a silo.')],
             prompt: 'The warming shelter needs its ribbon cut',
             options: [
-              { id: 'send', tag: 'delegate', text: 'Send Lucius. He likes scissors.', effects: { standing: -1, threads: { lucius: 0.3 } }, lines: [v('lucius', 'I do like scissors. I will tell them you are very sorry and very busy. Both true, I assume.')] },
+              { id: 'send', tag: 'delegate', text: 'Ask Lucius to stand by with the scissors, just in case.', effects: { standing: -1, threads: { lucius: 0.3 } }, lines: [v('lucius', 'I will stand by. I do like scissors. I will tell them you are on your way, which may even be true.')] },
               { id: 'promise', tag: 'promise', text: '"Hold it. I will be there."', effects: { flags: { 'lead.the shelter is waiting for Bruce': true } }, lines: [g('alfred', 'Then I shall hold it, sir, with a smile that is costing me years.')] },
             ],
           }],
@@ -614,7 +614,7 @@ export default {
                 { id: 'glove', tag: 'cover', text: 'Pull your gloves on. "Cold hands."', effects: { suspicion: { reporter: -1 } }, lines: [v('boy', 'You have big hands for a rich man.')] },
                 { id: 'joke', tag: 'joke', text: '"Fell off a polo pony. The pony was fine."', effects: { suspicion: { reporter: 1 }, standing: 1 }, lines: [v('boy', 'Ponies are not real. Ponies are a story for babies.')] },
               ] } },
-            { id: 'ribbon', site: 'n5Shelter', text: 'The ribbon.', lines: [v('kerr', 'Mr. Wayne, Nadia Kerr, Gazette. Why open a shelter in July?'), g('bruce', 'Because somebody turned July off.'), g('alfred', 'Very good, sir. Now leave, before she asks a second question.')] },
+            { id: 'ribbon', site: 'n5Shelter', text: 'The ribbon.', lines: [v('kerr', 'Mr. Wayne, Nadia Kerr, Gazette. Why open a warming shelter in a warm spell?'), g('bruce', 'Because somebody turned the weather off.'), g('alfred', 'Very good, sir. Now leave, before she asks a second question.')] },
           ],
         },
         {
@@ -842,10 +842,10 @@ export default {
       id: 'm5Roundhouse', title: 'The Roundhouse', checkpoint: 'n5RoundhouseEntry', rewards: ['upgrade:thermalLining'],
       steps: [
         {
-          id: 'n5ToRoundhouse', text: 'The van came from the roundhouse. Get onto its roof, west side.', site: 'n5RoundhouseEntry', radius: 8,
+          id: 'n5ToRoundhouse', text: 'Back to the roundhouse, where the reefer van came from. Rask\'s schedule runs out of it too. Get onto its roof, west side.', site: 'n5RoundhouseEntry', radius: 8,
           nudge: g('oracle', 'The roundhouse is at the south-west corner of the Yards. The stalls have a roof you can stand on.'),
           lines: [
-            g('gordon', "Van's stopped, the driver's in a very cold cell. Says the boss keeps his books in the roundhouse office."),
+            g('gordon', "The reefer driver from earlier finally talked. The boss keeps his books in the roundhouse office, and Rask's schedule says the same."),
             g('oracle', 'Four in the yard: a pistol, a rifle on the turntable side, a medic and one wandering in circles. Quiet would be better. Their radios go straight to the plant.'),
           ],
           interrupts: [{ id: 'n5Jack', at: 'n5JackSpot', radius: 22, fight: 'yardsJack', xp: 80, label: 'Optional: truck jacking stopped', lines: [v('dispatch', 'Any unit in the Yards: three suspects jacking a refrigerated truck on the yard road. It is, quote, very cold in there.')] }],
@@ -874,7 +874,7 @@ export default {
           branches: { workers: 'n5WorkersFight', cores: 'n5CoresFight' },
           lines: [
             g('oracle', 'Two things at once, and he timed it that way. The night shift from the plant is locked in a reefer car on the harbour road. The last coolant cores are loading at the crusher.'),
-            g('alfred', 'I find I dislike this gentleman more by the minute.'),
+            g('alfred', 'Another refrigerator full of people, sir. He does have a type.'),
           ],
         },
         {
@@ -1071,7 +1071,7 @@ export default {
         {
           id: 'n5ToPlant', text: 'The cold-storage plant. Get to the loading door.', site: 'yardsColdStorageDoor', radius: 10,
           interrupts: [{ id: 'n5Pickets', at: 'n5Car', radius: 24, fight: 'n5Pickets', xp: 80, label: "Optional: the road to the plant is clear", lines: [{ speaker: 'oracle', portrait: 'oracle', text: "His crew put pickets on the yard road with cold packs. They will warn the plant if you walk past them." }] }], // [balance]
-          nudge: g('oracle', 'The big white block south-east of the silos. You cannot miss it. It is the only building in Gotham with icicles in July.'),
+          nudge: g('oracle', 'The big white block south-east of the silos. You cannot miss it. It is the only building in Gotham with icicles in a warm spell.'),
           lines: [
             g('oracle', "He's on the roof, running the whole plant in reverse. Every compressor in there is pushing cold out instead of in."),
             g('gordon', 'Whatever you did back there, it mattered. Everybody from the plant is accounted for, one way or another. Finish it.'),

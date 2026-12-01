@@ -2,7 +2,8 @@
 // Same approach as src/actors/kicks.js: bone axes are discovered numerically so the
 // clips don't depend on the rig's conventions.
 import * as THREE from 'three';
-import { samplePose, axisToward, track, trackMulti } from './rigTools.js';
+import { samplePose, axisToward, track } from './rigTools.js';
+import { buildFallClips } from './fallAnims.js';
 
 export function buildClimbClips(model, clips, fwd = 1) {
   const idle = clips.get('Idle_Loop');
@@ -54,17 +55,7 @@ export function buildClimbClips(model, clips, fwd = 1) {
     T('calf_r', 'kneeR', [[0, 1.2], [1, 1.2]]), T('calf_l', 'kneeL', [[0, 1.2], [1, 1.2]]),
     T('spine_02', 'spineFwd', [[0, 0.1], [1, 0.1]]),
   ]);
-  const M = (n, axes, keys) => trackMulti(n, r(n), axes.map((a) => ax[a]), keys);
-  // A long fall: arms out for balance (one higher), one knee drawn up and the other leg trailing,
-  // a slow tumble of the limbs. Short hops keep the library's Jump_Loop.
-  const fall = clip('Fall_Loop', 1.6, [
-    M('upperarm_r', ['armUpR', 'armBackR'], [[0, 1.9, 0.3], [0.8, 1.7, 0.4], [1.6, 1.9, 0.3]]),
-    M('upperarm_l', ['armUpL', 'armBackL'], [[0, 1.4, 0.35], [0.8, 1.6, 0.25], [1.6, 1.4, 0.35]]),
-    T('lowerarm_r', 'elbowR', [[0, 0.1], [1.6, 0.1]]), T('lowerarm_l', 'elbowL', [[0, 0.6], [1.6, 0.6]]),
-    T('thigh_r', 'thighFwdR', [[0, 0.95], [0.8, 0.8], [1.6, 0.95]]), T('calf_r', 'kneeR', [[0, 1.3], [1.6, 1.3]]),
-    T('thigh_l', 'thighFwdL', [[0, -0.15], [0.8, 0.05], [1.6, -0.15]]), T('calf_l', 'kneeL', [[0, 0.45], [1.6, 0.45]]),
-    T('spine_02', 'spineFwd', [[0, 0.12], [1.6, 0.12]]),
-  ]);
+  // The falling poses (Fall_Loop, Fall_Fast) are whole-body clips: src/actors/fallAnims.js.
   // Both arms straight up, legs dangling with a slight sway.
   const hang = clip('Hang_Idle', 2, [
     T('upperarm_r', 'armUpR', [[0, 2.9], [2, 2.9]]), T('upperarm_l', 'armUpL', [[0, 2.9], [2, 2.9]]),
@@ -105,5 +96,5 @@ export function buildClimbClips(model, clips, fwd = 1) {
     T('lowerarm_r', 'elbowR', [[0, -0.61], [0.25, -0.66], [0.55, 0.64], [0.9, -0.61]]), T('lowerarm_l', 'elbowL', [[0, 0.15], [0.25, 0.1], [0.55, 1.4], [0.9, 0.15]]),
     T('spine_02', 'spineFwd', [[0, 0], [0.55, 0.45], [0.9, 0]]),
   ]);
-  return [ladderHold, fall, hang, shimmy, zip, wallRun, dive, yank];
+  return [ladderHold, hang, shimmy, zip, wallRun, dive, yank, ...buildFallClips(model, clips, fwd)];
 }

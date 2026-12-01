@@ -18,6 +18,7 @@
 // of sight until the search runs down) works too. With no wanted system (a headless run) the step ends
 // after its minimum time. Online: the host sets the level; a guest draws the host's state.
 import { createEvade } from './evadeLogic.js';
+import { policeView, policeFacts } from '../../clarity.js'; // [pol-clarity]
 
 export function createEvadeStep(ctx) {
   const { markers, radio, hud, events, site, theGame } = ctx;
@@ -49,7 +50,7 @@ export function createEvadeStep(ctx) {
     },
     update(dt, s) {
       if (!rule || s !== step) return;
-      if (lead > 0) { lead -= dt; if (lead > 0) return; raise(s); }
+      if (lead > 0) { lead -= dt; ctx.track?.(policeView({ start: lead, ground: spots.length ? 'ends' : false })); if (lead > 0) return; raise(s); }
       const W = wanted();
       const level = W ? W.level : 0;
       const busy = !!(W?.custody || W?.caughtHero);
@@ -66,6 +67,7 @@ export function createEvadeStep(ctx) {
           events.emit('storyGround', { step: s.id });
         }
       }
+      ctx.track?.(policeView(policeFacts(W, { hide: spots.length ? 'ends' : false }))); // [pol-clarity]
       if (level !== shown) { shown = level; hud.setObjective?.(level > 0 ? s.text : (s.clearText ?? 'They have lost you. Stay out of sight.')); }
       if (rule.step(dt, { level, busy }) === 'clear') {
         const st = step;

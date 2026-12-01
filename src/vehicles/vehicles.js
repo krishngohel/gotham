@@ -20,6 +20,7 @@ import { stepHeat, stepMode, bikeLean } from './driveModel.js';
 import { createAutopilot, stepAutopilot } from './autopilot.js';
 import { roundFor, pickLock, fillMeter, canBarrage, salvoTargets, TURRET } from './battleMode.js';
 import { createChases } from './chases.js';
+import { chaseView, battleView } from '../story/clarity.js'; // [pol-clarity]
 import { createVehicleFx } from './vehicleFx.js';
 import { BASE_MOVES } from '../traversal/moves.js';
 import { can } from '../abilities/gate.js'; // [onboard] ability gates
@@ -106,43 +107,16 @@ function tinyToast(hudRoot) {
   };
 }
 
-// A small ink-styled meter for the chase and battle set pieces (its own DOM, so Part V1 never
-// has to touch src/ui/hud.js or style.css).
-function missionMeter(hudRoot) {
-  // [verify] a11y: font sizes here scale with --a11y-text (settings.access.textSize).
-  const el = document.createElement('div');
-  el.style.cssText = 'position:absolute;left:50%;top:86px;transform:translateX(-50%);'
-    + 'padding:8px 22px;background:#fffdf5;border:3px solid #0b0b12;box-shadow:3px 3px 0 #0b0b12;'
-    + 'color:#0b0b12;font:calc(26px * var(--a11y-text, 1)) Bangers,cursive;letter-spacing:1px;text-align:center;display:none;z-index:20;';
-  hudRoot.appendChild(el);
+// [pol-clarity] The chase and battle set pieces report through the mission tracker under every
+// view's objective caption (src/ui/missionTracker.js via deps.tracker), not a panel of their own in
+// the middle of the screen, where it sat on the HUD's centre cards. show/set(text) stay for callers
+// that only have a line of text (time trials); track(state) takes a full tracker state.
+function missionMeter(track) {
   return {
-    show(text) { el.textContent = text; el.style.display = ''; },
-    set(text) { el.textContent = text; },
-    hide() { el.style.display = 'none'; },
-  };
-}
-
-// A HUD-style armour bar for the drone battle, its own DOM (same self-contained approach as
-// missionMeter and tinyToast above: Part V1 never touches src/ui/hud.js or style.css).
-function armorBar(hudRoot) {
-  const el = document.createElement('div');
-  el.style.cssText = 'position:absolute;left:50%;top:130px;transform:translateX(-50%);'
-    + 'width:min(360px,70vw);padding:7px 16px 9px;background:#fffdf5;border:3px solid #0b0b12;'
-    + 'box-shadow:3px 3px 0 #0b0b12;display:none;z-index:20;';
-  // [verify] a11y: font sizes here scale with --a11y-text (settings.access.textSize).
-  el.innerHTML = '<div style="font:calc(16px * var(--a11y-text, 1)) Bangers,cursive;letter-spacing:1.5px;color:#0b0b12;margin-bottom:4px;">BATMOBILE ARMOUR</div>'
-    + '<div style="height:13px;background:#d8cfa8;border:2px solid #0b0b12;">'
-    + '<div class="fill" style="height:100%;width:100%;background:#c8323c;transition:width 0.12s linear;"></div></div>';
-  hudRoot.appendChild(el);
-  const fill = el.querySelector('.fill');
-  return {
-    show() { el.style.display = ''; },
-    hide() { el.style.display = 'none'; },
-    set(frac) {
-      const f = Math.max(0, Math.min(1, frac));
-      fill.style.width = `${f * 100}%`;
-      fill.style.background = f < 0.3 ? '#7a1c1c' : '#c8323c';
-    },
+    show(text) { track({ title: text }); },
+    set(text) { track({ title: text }); },
+    track(state) { track(state); },
+    hide() { track(null); },
   };
 }
 
@@ -162,8 +136,11 @@ export function createVehicles(deps) {
   const rng = createRng(7331); // own rng: never draws from ctx.rng (the city's seed)
 
   const toast = tinyToast(hudRoot);
-  const meter = missionMeter(hudRoot);
-  const armorHud = armorBar(hudRoot);
+  const meter = missionMeter((st) => deps.tracker?.(st));
+  // [pol-clarity] The drone battle's card: drones left and the car's armour (src/story/clarity.js).
+  let battleArmour = 1;
+  const battleHud = () => { if (battle?.active) meter.track(battleView({ left: battle.drones.filter((x) => !x.dead).length, of: battle.droneCount, armour: battleArmour })); };
+  const armorHud = { set(f) { battleArmour = clamp(f, 0, 1); battleHud(); }, show() { battleHud(); }, hide() {} };
   // [move] Chases and vehicle combat as building blocks (src/vehicles/chases.js).
   const chases = createChases({
     scene, collision, events, graph: STREETS, rng: createRng(4242), bridges: world?.bridges ?? null, meter, toast,
@@ -738,7 +715,7 @@ export function createVehicles(deps) {
         fx?.impact(other.group.position.clone(), 1.1);
         events.emit('word', { text: 'KRUNCH!', pos: other.group.position.clone().setY(other.group.position.y + 1.2), big: true });
         if (tracked === chase) {
-          meter.set(`${chase.label ?? 'CHASE'}  ${chase.ramCounter.hits}/${chase.hitsNeeded}`);
+          chaseHud();
           if (chase.ramCounter.done) endChase(true);
         } else {
           events.emit('sideChaseHit', { hits: tracked.ramCounter.hits, hitsNeeded: tracked.hitsNeeded });
@@ -794,14 +771,19 @@ export function createVehicles(deps) {
     van.group.position.set(path[0].x, groundY0 > -Infinity ? groundY0 : 0, path[0].z);
     van.group.rotation.y = startYaw;
     scene.add(van.group);
-    chase = { van, path, idx: 1, onDone, active: true, ramCounter: createRamCounter(3, 0.6), hitsNeeded: 3, t: 0 };
-    meter.show('CHASE  0/3');
-    toast.show('Stop the Joker\'s van. Ram it three times!', 3200);
+    // [pol-clarity] The night's own quarry: its label on the tracker and its own toast (look.toast,
+    // look.label and look.hits were in the step data and never read: every chase said "the Joker's van").
+    const need = Math.max(1, Math.round(look?.hits ?? 3));
+    chase = { van, path, idx: 1, onDone, active: true, ramCounter: createRamCounter(need, 0.6), hitsNeeded: need, t: 0, label: look?.label ?? (look?.type ? 'GETAWAY CAR' : 'JOKER VAN') };
+    chaseHud();
+    toast.show(look?.toast ?? `Stop the Joker's van. Ram it ${need === 3 ? 'three' : need} times!`, 3200);
   }
   function endChase(ok) {
     if (!chase) return;
     scene.remove(chase.van.group);
     meter.hide();
+    // [pol-clarity] Say how it ended: a timed-out chase used to vanish without a word.
+    if (!ok) toast.show(`Too slow: the ${String(chase.label).toLowerCase()} got away.`, 3600);
     events.emit('chaseDone', { ok });
     chase.onDone?.({ ok });
     chase.active = false;
@@ -829,12 +811,37 @@ export function createVehicles(deps) {
     van.group.rotation.y = van.v.yaw;
     if (van.beacon) van.beacon.rotation.y += dt * 6;
   }
+  // [pol-clarity] The chase card: rams landed, metres to the quarry, time before it gets away.
+  const CHASE_TIME = 90;
+  function chaseHud() {
+    if (!chase?.active) return;
+    const me = active ? active.group.position : hero?.pos;
+    const vp = chase.van.group.position;
+    meter.track(chaseView({ label: chase.label, hits: chase.ramCounter.hits, need: chase.hitsNeeded, dist: me ? Math.hypot(vp.x - me.x, vp.z - me.z) : null, left: CHASE_TIME - chase.t }));
+  }
+  // [pol-clarity] Where the objective marker points during a chase or battle: the quarry, or the
+  // nearest drone still flying (flow.js), not the spot the step began at.
+  function missionTarget(from) {
+    if (chase?.active) { const p = chase.van.group.position; return { x: p.x, y: p.y, z: p.z }; }
+    if (battle?.active) {
+      let best = null, bd = Infinity;
+      for (const d of battle.drones) {
+        if (d.dead) continue;
+        const p = d.group.position, dd = from ? Math.hypot(p.x - from.x, p.z - from.z) : 0;
+        if (dd < bd) { bd = dd; best = p; }
+      }
+      return best ? { x: best.x, y: best.y, z: best.z } : null;
+    }
+    return null;
+  }
   function updateChase(dt) {
     if (!chase?.active) return;
     chase.t += dt;
-    if (chase.t > 90) { endChase(false); return; } // a safety timeout so a missed chase can't hang the story
+    if (chase.t > CHASE_TIME) { endChase(false); return; } // a safety timeout so a missed chase can't hang the story
     advanceOnPath(chase, dt);
     chase.ramCounter.update(dt);
+    chase.hudT = (chase.hudT ?? 0) - dt;
+    if (chase.hudT <= 0) { chase.hudT = 0.2; chaseHud(); }
   }
 
   // ---------------- free-roam side van chase (optional, repeatable, never during a story mission)
@@ -927,9 +934,10 @@ export function createVehicles(deps) {
     bm.armor.sinceHit = 999;
     armorHud.set(1);
     armorHud.show();
-    meter.show(`DRONES  ${list.length}`);
+    battleArmour = 1;
+    battleHud();
     // [move] Drone battle v2: the car goes straight into battle mode (strafe, dodge, the turret).
-    toast.show('Battle mode: strafe with the stick, JUMP to dodge, PUNCH to fire the turret.', 3600);
+    toast.show('Battle mode: hold Block, fire with Punch at the marked drones, Jump to dodge.', 3600);
   }
   function clearBattleScene() {
     for (const d of battle.drones) { scene.remove(d.group); for (const s of d.shells) scene.remove(s); }
@@ -995,7 +1003,7 @@ export function createVehicles(deps) {
       events.emit('droneDestroyed');
       spawnDebris(d.group.position);
       const remaining = battle.drones.filter((x) => !x.dead).length;
-      meter.set(`DRONES  ${remaining}`);
+      battleHud();
       if (remaining <= 0) endBattle(true);
     }
   }
@@ -1131,7 +1139,7 @@ export function createVehicles(deps) {
         events.emit('droneDestroyed');
         spawnDebris(hitDrone.group.position);
         const remaining = battle.drones.filter((d) => !d.dead).length;
-        meter.set(`DRONES  ${remaining}`);
+        battleHud();
         if (remaining <= 0) endBattle(true);
       }
     }
@@ -1606,7 +1614,7 @@ export function createVehicles(deps) {
     // [move] With a follow camera (a co-op gunner's), the battle-mode turret aims where they look.
     fireCannon: (aimFollow = null) => (active === bm && (bm.battle || battle?.active) ? fireCannon(aimFollow) : false),
     update,
-    startChase, startBattle, debugWin,
+    startChase, startBattle, debugWin, missionTarget,
     // Free-roam side content (src/game/sideVanChase.js decides *when*; this decides *where* and
     // does the spawning/ramming/despawning, same rules as the story chase above).
     trySpawnSideChase, cancelSideChase,

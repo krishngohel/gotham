@@ -26,6 +26,7 @@ import { can } from '../abilities/gate.js'; // [onboard] ability gates at each t
 
 const GRAVITY = 26;
 const JUMP_V = 9.4;
+const FALL_FAST = 24; // m/s down: past this a drop shows Fall_Fast
 const RUN = 6.8;
 const SPRINT = 11.5;
 const CROUCH = 3.2;       // m/s crouched
@@ -219,6 +220,43 @@ export function createHero({ assets, suit, kit = null, scene, collision, events,
     if (r.done || !h.canFly() || input.pressed('crouch')) endFly();
   }
 
+  // ---- in the air ----
+  // Which clip shows while airborne (pol/fall: "the model for falling midair is wonky"):
+  // - a take-off clip (a jump, a flip, a wall kick, a boost) plays out while he still rises or
+  //   only just drops;
+  // - anything else goes to Fall_Loop, and a long drop at speed to Fall_Fast (src/actors/
+  //   fallAnims.js). Walking off a roof or a ledge used to keep the run or the idle clip for a
+  //   third of a second (a man standing on air), then a stiff hands-up Fall_Loop that only
+  //   keyed half the skeleton;
+  // - a ground clip is kept for a moment only (a kerb or a stair is not a fall).
+  // The body also leans into the way he is travelling and pitches over a little as the drop gets
+  // faster, so a fall reads as moving through the air instead of a statue sliding down.
+  const LAUNCH_CLIPS = new Set(['Jump_Start', 'NinjaJump_Start', 'Acro_FlipRun', 'Fly_Takeoff']);
+  const GROUND_CLIPS = new Set(['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Idle_Loop', 'Crouch_Fwd_Loop', 'Idle_Shield_Loop', 'Jump_Land', 'Roll']);
+  const fallV = JUMP_V * jumpK + 1; // faster than a hop on flat ground ever lands
+  let airLean = false; // airPose is leaning the body; whatever takes over next eases it upright
+  function airPose(dt) {
+    const A = bat.animator, cur = A.currentName, act = A.currentAction;
+    const launching = LAUNCH_CLIPS.has(cur) && act && !act.paused && vel.y > -fallV;
+    const fresh = GROUND_CLIPS.has(cur) && h.airT < 0.15 && vel.y > -6;
+    if (!launching && !fresh) {
+      // Hysteresis between the two fall clips, so a speed near the line doesn't flip them.
+      const fast = vel.y < -FALL_FAST || (cur === 'Fall_Fast' && vel.y < -FALL_FAST + 6);
+      const want = fast && A.has('Fall_Fast') ? 'Fall_Fast' : 'Fall_Loop';
+      if (cur !== want) A.play(want, { fade: cur === 'Fall_Loop' || cur === 'Fall_Fast' ? 0.6 : 0.3 });
+    }
+    // The lean: forward speed along the facing tips him into the travel (back a little when
+    // drifting backwards), the fall speed pitches him over to look down at the landing.
+    tiltEase = false; airLean = true;
+    const fx = Math.sin(bat.yaw), fz = Math.cos(bat.yaw);
+    const along = vel.x * fx + vel.z * fz;
+    const dropK = THREE.MathUtils.clamp((-vel.y - 8) / 30, 0, 1);
+    const lean = THREE.MathUtils.clamp(along / 14, -0.4, 1) * 0.3 + dropK * 0.3;
+    const r = bat.tilt.rotation;
+    r.x += (lean * bat.lm.fwd - r.x) * Math.min(1, dt * 4);
+    r.z += (0 - r.z) * Math.min(1, dt * 6);
+  }
+
   function land(impact) {
     h.flipsUsed = 0;
     landChain(h.chain); // [move] re-grapple charges refill on the ground
@@ -258,13 +296,22 @@ export function createHero({ assets, suit, kit = null, scene, collision, events,
     h.airT = 0;
     cape.setWings(false);
     untilt();
-    if (impact < -15) {
+    const moving = Math.hypot(vel.x, vel.z) > 5;
+    if (impact < -15 && moving) {
       setState('roll');
-      bat.animator.play('Roll', { once: true, timeScale: 1.35, fade: 0.08 });
+      bat.animator.play('Roll', { once: true, timeScale: 1.35, fade: 0.1 });
+      events.emit('land', withPlayer({ hard: true, who: 'hero' }, h.player));
+    } else if (impact < -15) {
+      // A big drop with nowhere to roll to: a deep crouch that soaks it up and stands (it was a
+      // forward dive-roll from a standstill, the body tipping head-first out of a vertical fall).
+      setState('ground');
+      vel.x *= 0.3; vel.z *= 0.3;
+      bat.animator.play('Jump_Land', { once: true, timeScale: 1.05, fade: 0.1 });
+      h.landT = 0.42;
       events.emit('land', withPlayer({ hard: true, who: 'hero' }, h.player));
     } else {
       setState('ground');
-      if (impact < -6) { bat.animator.play('Jump_Land', { once: true, timeScale: 1.5, fade: 0.06 }); h.landT = 0.18; }
+      if (impact < -6) { bat.animator.play('Jump_Land', { once: true, timeScale: 1.5, fade: 0.1 }); h.landT = 0.18; }
       events.emit('land', withPlayer({ hard: false, who: 'hero' }, h.player));
     }
   }
@@ -336,7 +383,8 @@ export function createHero({ assets, suit, kit = null, scene, collision, events,
     h.jumpBuffer = Math.max(0, h.jumpBuffer - dt);
 
     if (h.state === 'ground' || h.state === 'roll') {
-      const accel = h.state === 'roll' ? 4 : 50;
+      // A hard landing's crouch (landT past 0.2) holds him nearly in place while he soaks it up.
+      const accel = h.state === 'roll' ? 4 : h.landT > 0.2 ? 6 : 50;
       vel.x += (wish.x * max * mag - vel.x) * Math.min(1, accel * dt / Math.max(1, max));
       vel.z += (wish.z * max * mag - vel.z) * Math.min(1, accel * dt / Math.max(1, max));
       if (h.state === 'roll') {
@@ -374,9 +422,7 @@ export function createHero({ assets, suit, kit = null, scene, collision, events,
       h.coyote = Math.max(0, h.coyote - dt);
       if (mag > 0.05) faceTowards(wish.x, wish.z, 6, dt);
       if (canGlide(trav) && can(h, 'glide') && h.airT > 0.2 && vel.y < 3 && input.down('jump') && heightAboveGround() > 2.2) startGlide(); // [onboard] gate
-      // A long drop (falling fast) gets the fall pose; a hop keeps the jump loop.
-      else if (h.airT > 0.35 && vel.y < -9) { if (bat.animator.currentName !== 'Fall_Loop') bat.animator.play('Fall_Loop', { fade: 0.3 }); }
-      else if (h.airT > 0.35 && bat.animator.currentName !== 'Jump_Loop' && bat.animator.currentName !== 'Jump_Start' && bat.animator.currentName !== 'Fall_Loop') bat.animator.play('Jump_Loop', { fade: 0.2 });
+      else airPose(dt);
     } else if (h.state === 'fly') {
       flyStep(dt, input, wish, mag);
     } else if (h.state === 'glide') {
@@ -435,8 +481,9 @@ export function createHero({ assets, suit, kit = null, scene, collision, events,
         setState('air');
         h.airT = 0.5;
         cape.setWings(false);
-        untilt();
-        bat.animator.play('Jump_Loop', { fade: 0.2 });
+        // Straight from the wings into the drop (the hop's Jump_Loop hung him stiff and straight
+        // for a beat first); the body comes up out of the glide's lean in airPose.
+        bat.animator.play(vel.y < -FALL_FAST ? 'Fall_Fast' : 'Fall_Loop', { fade: 0.35 });
       }
     }
 
@@ -631,6 +678,9 @@ export function createHero({ assets, suit, kit = null, scene, collision, events,
         locomotion(dt, ctx);
       }
     }
+    // Out of the air into anything else (a control, a glide, the ground) with the lean still on:
+    // the spring stands him up unless the new state leans him itself.
+    if (airLean && (h.control || h.state !== 'air')) { airLean = false; if (h.state !== 'glide') untilt(); }
     bat.animator.update(dt);
   };
   // A control that poses limbs itself (the ladder's IK) does it on top of the animation, inside
@@ -652,11 +702,24 @@ export function createHero({ assets, suit, kit = null, scene, collision, events,
     // Air rushing past the cape.
     const ew = h.envWind; // [env] the weather's wind (world.windVec, set by game.js)
     const wind = [-vel.x * 0.8 + 0.6 + (ew ? ew[0] : 0), -vel.y * 0.5 + (h.state === 'glide' ? 6 : 0), -vel.z * 0.8 + 0.3 + (ew ? ew[1] : 0)];
+    // Falling, the rushing air pushed the cloth straight up (at -48 m/s, 24 m/s² against 9.8 of
+    // gravity) into the shoulder-line ceiling, where it lay flat across his raised arms and over
+    // his head like a board, or bunched over it. Most of that lift goes into streaming the cape
+    // out behind his back instead (a gusting push, so it ripples), and gravity keeps the hem a
+    // little below the shoulders: a cape flying out behind a falling man, his head clear of it.
+    let ceiling = 0.05;
+    if (h.state === 'air' && vel.y < -4) {
+      const over = Math.max(0, wind[1] - 7);
+      wind[1] -= over;
+      const push = (over * 0.9 + 2) * (1 + 0.3 * Math.sin(h.stateT * 11) * Math.sin(h.stateT * 4.3));
+      wind[0] -= Math.sin(bat.yaw) * push; wind[2] -= Math.cos(bat.yaw) * push;
+      ceiling = 0.12; // a little room to flutter at the shoulders
+    }
     // While the hero stands, the hem rests on whatever is within a step of the feet under each of
     // its points (a roof, a parapet) and hangs free past an edge; hanging, climbing or airborne
     // the whole cloth falls free.
     const standing = !h.control && h.grounded && (h.state === 'ground' || h.state === 'roll');
-    cape.update(dt, wind, standing ? groundUnderHem : null);
+    cape.update(dt, wind, standing ? groundUnderHem : null, ceiling);
     // A jump or a drop (out of the Batmobile, off a ledge) can leave the cape folded up on her
     // back, and it stayed that way, piling higher with every jump. Standing still with the hem
     // held up above her hips for a second means it is stuck: hang it fresh. Up at her shoulders

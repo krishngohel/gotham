@@ -4,7 +4,7 @@
 //   calls     a step field: Bruce's phone rings mid-step (a date texting, the board calling during a
 //             chase, Alfred needing a cover story). A choice wheel (keys 1-3, or click) with a timer
 //             while play carries on; no answer is an answer (`default`). The choice is saved
-//             (progress.campaign.choices['n6.date'] = 'sorry') and moves the double-life meters.
+//             (progress.campaign.choices['n7.date'] = 'sorry') and moves the double-life meters.
 //   locks     a step field: ['detective', 'gadgets', 'grapple'] are offline for the step (the
 //             strategist's gauntlet in Night Eight). Every player's input for those actions reads
 //             as not pressed; detective vision is switched off.

@@ -142,7 +142,7 @@ const ORIGINAL = [
     id: 'toNeon', text: 'Head east to the Gazette building roof in Neon Row.', site: 'gazetteRoof', radius: 16, checkpoint: 'crates',
     nudge: g('oracle', "Neon Row is east, Batman. Look for the Gazette sign. It's the loud one."),
     lines: [
-      g('gordon', "Cargo is safe. Now the airwaves. A truck full of transmitter gear went east into Neon Row, and that's where his broadcast is coming from."),
+      g('gordon', "Cargo is safe, and Oracle has the paymaster's list. Next job on it: the airwaves. A truck of transmitter gear went east into Neon Row."),
       g('oracle', 'Oracle here. Traffic cameras caught your masked friend on the Gazette roof, a crate still under his arm.'),
       g('alfred', "The Gazette building, then. Follow the lights east. Half the city's televisions are showing that dreadful grin."),
     ],
@@ -199,8 +199,8 @@ const ORIGINAL = [
     id: 'toAce', text: 'Go north to the Ace Chemicals gate.', nudge: g('gordon', 'Ace Chemicals is north. Follow the marker, or just follow the smell.'), site: 'aceGate', radius: 16, checkpoint: 'rig',
     title: { text: 'ACT TWO: ACE CHEMICALS', sub: 'Follow the smell of bitter almonds' },
     lines: [
-      g('gordon', 'Every television in the city just went to static. The engineer he was holding at gunpoint is safe, and he says thank you.'),
-      g('gordon', "Forensics found the Joker's next clue. It smells like bitter almonds and industrial solvent."),
+      g('gordon', 'The tape is in my evidence locker and the engineer is home. He says thank you. His wife says it twice.'),
+      g('gordon', "Forensics went over the tape van. The floor mats smell like bitter almonds and industrial solvent."),
       g('gordon', 'Ace Chemicals. Of course it is Ace Chemicals. Head north.'),
     ],
     banter: [
@@ -346,7 +346,7 @@ const ORIGINAL = [
     id: 'toTower', text: 'Go to the clock tower. The Joker is waiting.', site: 'arena', radius: 18, checkpoint: 'funhouse',
     nudge: g('gordon', "The clock tower, Batman. He's waited all night and he is not patient."),
     lines: [
-      g('nightwing', 'Found the news crew, tied up but still filming out of spite. Found the rest of the hostages too.'),
+      g('nightwing', 'Found the last hostages in the funhouse cellar. A TV crew among them, still filming out of spite.'),
       g('gordon', "Everyone's accounted for, Batman. Every hostage, the cargo, the transmitter, the antidote, all of it."),
       g('oracle', "One more thing before you go. The clock tower's cameras just lit up. He's waiting for you."),
       g('nightwing', "Go. We've got the hostages. The tower is yours, and so is he."),

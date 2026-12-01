@@ -13,6 +13,7 @@
 //   nightEnd  the night's last beat: summary, the night is done, the campaign moves on
 //   wait      a short beat that ends on its own (lines play over it)
 import { createSequence, createGates, fearStep, inCone, nearest, FEAR } from './stepLogic.js';
+import { scanView, gatesView, puzzleView, fearView } from './clarity.js'; // [pol-clarity]
 
 export function createStepTypes(ctx) {
   const { markers, ui, radio, hud, events, standing, site, theGame } = ctx;
@@ -37,6 +38,7 @@ export function createStepTypes(ctx) {
           if (heroes.some((h) => Math.hypot(h.pos.x - p.at.x, h.pos.z - p.at.z) < (s.radius ?? 4) && Math.abs(h.pos.y - p.at.y) < 4)) { on = p; break; }
         }
         if (on !== current) { current = on; held = 0; }
+        ctx.track?.(scanView({ found: pts.filter((p) => p.done).length, of: pts.length, holding: held / (s.hold ?? 1.2), detective: detectiveOn(), near: !!on })); // [pol-clarity]
         if (!on || !detectiveOn()) { held = Math.max(0, held - dt); return; }
         held += dt;
         if (held < (s.hold ?? 1.2)) return;
@@ -76,7 +78,6 @@ export function createStepTypes(ctx) {
         if (!run) return;
         if (clock != null) {
           clock -= dt;
-          ui.timer(clock);
           if (clock <= 0) {
             run.reset();
             clock = s.timer;
@@ -85,6 +86,7 @@ export function createStepTypes(ctx) {
             show();
           }
         }
+        ctx.track?.(gatesView({ passed: run.current, of: gates.length, secs: clock })); // [pol-clarity] rings and the clock
         const g = gates[run.current];
         if (!g) return;
         for (const h of standing()) {
@@ -122,10 +124,10 @@ export function createStepTypes(ctx) {
         if (!seq) return;
         if (clock != null) {
           clock -= dt;
-          ui.timer(clock);
-          if (clock <= 0) { ui.timer(null); ctx.fail(s, s.failLines); return; }
+          if (clock <= 0) { ctx.fail(s, s.failLines); return; }
         }
         cool = Math.max(0, cool - dt);
+        ctx.track?.(puzzleView({ lit: plates.filter((p) => seq.isLit(p.id)).length, of: s.order.length, secs: clock, wrongs: cool > 0 ? wrongs : 0, title: s.trackTitle ?? s.riddleTitle })); // [pol-clarity]
         const now = new Set();
         for (const h of standing()) {
           for (const p of plates) {
@@ -237,11 +239,12 @@ export function createStepTypes(ctx) {
           const v = fearStep(before, { inGas, seen, hits: hits.get(h) ?? 0 }, dt, rules);
           values.set(h, v);
           if (Math.floor(v / 25) > Math.floor(before / 25)) events.emit('fearRising', { value: v, player: p });
-          ctx.viewFx?.meter(p, 'FEAR', v / rules.max, v > 70 ? '#c8323c' : '#b89a62');
           ctx.viewFx?.distort(p, v / rules.max, 'fear');
           worst = Math.max(worst, v);
         }
         hits.clear();
+        // [pol-clarity] The tracker: the most frightened hero's fear (it is the one that fails the team).
+        ctx.track?.(fearView({ value: worst / rules.max, dist: goal ? Math.hypot(ctx.hero.pos.x - goal.x, ctx.hero.pos.z - goal.z) : null }));
         if (worst >= rules.max) { const st = s; this.exit(); ctx.fail(st, s.failLines); return; }
         if (goal && standing().some((h) => Math.hypot(h.pos.x - goal.x, h.pos.z - goal.z) < (s.goalRadius ?? 5) && Math.abs(h.pos.y - goal.y) < 5)) ctx.done(s);
       },
