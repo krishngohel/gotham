@@ -127,7 +127,8 @@ export function createCape(ch, color, opts = {}) {
   // Its top is a ceiling at the shoulders: a jump's take-off pulls the cloth up and the apex lets
   // it carry on, whipping the hem over the head, where it landed folded and stayed (every jump).
   const backPlane = { x: 0, z: 0, nx: 0, nz: 1, d: 0.02, top: Infinity };
-  function update(dt, wind = [0.6, 0, 0.3], floorAt = null) {
+  // ceiling: how far above the shoulder line the free cloth may rise (the backPlane's top).
+  function update(dt, wind = [0.6, 0, 0.3], floorAt = null, ceiling = 0.05) {
     ch.root.updateMatrixWorld(true);
     // Follow the torso, not the root: idle stances twist the shoulders well off the root's facing.
     b.ul.getWorldPosition(va);
@@ -183,7 +184,7 @@ export function createCape(ch, color, opts = {}) {
     if (floorAt) for (let i = 0; i < cloth.n; i++) floors[i] = floorAt(cloth.pos[i * 3], cloth.pos[i * 3 + 2]) + 0.01;
     const steps = Math.min(STEP_CAP, Math.ceil(dt / (1 / 120)));
     const back = mode === 'shoulders' && !wings ? backPlane : null;
-    if (back) { back.x = anchor.x; back.z = anchor.z; back.nx = fwd.x; back.nz = fwd.z; back.top = anchor.y + 0.05; }
+    if (back) { back.x = anchor.x; back.z = anchor.z; back.nx = fwd.x; back.nz = fwd.z; back.top = anchor.y + ceiling; }
     for (let s = 0; s < steps; s++) stepCloth(cloth, dt / steps, { wind, damping: 0.04, iterations: 8, colliders, pins, floor: floorAt ? floors : null, back });
     geo.attributes.position.needsUpdate = true;
     geo.computeVertexNormals();
