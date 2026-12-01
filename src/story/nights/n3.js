@@ -548,10 +548,10 @@ export default {
       id: 'm3CityHall', title: 'The Steps', rewards: ['xp:200', 'gadget:hack'] /* [onboard] gadget reward */,
       steps: [
         {
-          id: 'toCityHall', text: 'The last box had a card in it: City Hall, the steps.', site: 'n3CityHall', radius: 14, checkpoint: 'n3El6',
+          id: 'toCityHall', text: 'His next question is on the City Hall steps. East side of the Loop.', site: 'n3CityHall', radius: 14, checkpoint: 'n3El6',
           nudge: g('gordon', 'City Hall is the domed building on the east side of the Loop. The steps face the street.'),
           lines: [
-            g('oracle', 'Train is safe. Passengers are complaining about the delay, which is the most Gotham thing I have ever heard.'),
+            g('oracle', 'He is back on every screen in the Loop, and he has changed his tie for it.'),
             g('riddler', 'Well done! Now, a walk in the sun. City Hall steps. Mind the plates, they bite.'),
           ],
         },
@@ -576,10 +576,11 @@ export default {
       id: 'm3Studio', title: 'Studio Audience', checkpoint: 'n3StudioEntry', rewards: ['xp:250'],
       steps: [
         {
-          id: 'toStudio', text: 'He has gone live with a bonus round: three people in booths on a studio floor in the plaza off the south Loop. Get to the street on its east side.', site: 'n3StudioEntry', radius: 8,
+          id: 'toStudio', text: 'He has gone live with a new round: three people in booths on a studio floor in the plaza off the south Loop. Get to the street on its east side.', site: 'n3StudioEntry', radius: 8,
           nudge: g('oracle', 'South-west, past Marquee Row. The plaza between the blocks, the only square in the Loop with a studio audience at midnight.'),
           lines: [
-            g('riddler', 'Ladies and gentlemen, a bonus round! Three contestants, chosen at random from the Gazette\'s quiz page. Each one in a booth, each booth on a timer. Their questions are about you, Detective. Let us hope you are a better subject than you are a guest.'),
+            g('oracle', 'The plates spelled out a street address: a depot in an alley on the west side. It will have to wait.'),
+            g('riddler', 'Ladies and gentlemen, audience participation! Three contestants, chosen at random from the Gazette\'s quiz page. Each one in a booth, each booth on a timer. Their questions are about you, Detective. Let us hope you are a better subject than you are a guest.'),
             g('oracle', 'The plaza south of Marquee Row. Six of his crew on the floor, cameras on dollies, and three booths. He is broadcasting the booths on every screen in the Loop.'),
             g('alfred', 'The plates\' address will keep, sir. Those people will not.'),
           ],
@@ -782,7 +783,7 @@ export default {
           points: [
             { site: 'n3LotVan', lines: [g('oracle', 'The controls for the drones, and a pager. It went off ten minutes ago with one word: "lobby".')] },
             { site: 'n3LotCase', lines: [g('oracle', 'An armoured case, empty. The same make as the one on the Lower Gotham deck. Whatever was in it went to the tower.')] },
-            { site: 'n3LotMap', lines: [g('oracle', 'And the map. Every route marked, every route ending at Wayne Tower. The delivery went to the lobby.')] },
+            { site: 'n3LotMap', lines: [g('oracle', 'And the map. Every route marked, every route ending at Wayne Tower. No more errands: the tower is next.')] },
           ],
           lines: [g('oracle', 'Before the police tow it: three things in the van.')],
         },
@@ -974,7 +975,7 @@ export default {
           id: 'toTheatre', text: 'The relay\'s log names its source: the producer, Ada Lark, on the roof of the Marquee Theatre. Get onto the roof across the street, west of it.', site: 'n3TheatreEntry', radius: 7,
           nudge: g('oracle', 'Marquee Row. The theatre is the block with the sign frame on the roof. The lower roof across the street to the west looks straight onto it.'),
           lines: [
-            g('oracle', 'The relay core kept a log. Every sighting it passed to the nest came from one transmitter, signed off "A.L.". The producer. She is still transmitting, from the roof of the Marquee Theatre.'),
+            g('oracle', 'The relay core kept a log. Every sighting it passed to the nest came from one transmitter, signed off "A.L.". The producer. She left the Gazette by the back stairs and she is still transmitting, from the roof of the Marquee Theatre.'),
             g('gordon', 'Lark. I have a Gazette visitor log with her name on it every night this month, and a night editor who says she brought very good pastries.'),
           ],
           banter: [g('riddler', 'Static, static, static. You cannot imagine how dull it is not knowing where you are. Is this how everyone else lives?')],

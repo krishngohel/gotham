@@ -9,7 +9,7 @@ export const NIGHT_HEADLINES = {
   n2: [{ head: 'ICEBERG LOUNGE RAIDED', sub: 'Club owner arrested in a tuxedo. Insists the umbrella "was for the rain."' },
     { head: 'DIAMOND ROW REOPENS', sub: 'Every stone accounted for, if a little smaller. A retired cutter says the flat facet is "a signature, not a flaw."' }],
   n3: [{ head: 'THE LOOP SOLVES ITSELF', sub: 'Puzzle bombs defused across downtown. Commuters report "unusually smug" graffiti.' },
-    { head: 'QUIZ NIGHT CANCELLED', sub: 'City Hall suspends its charity trivia evening "for obvious reasons."' }],
+    { head: 'QUIZ NIGHT CANCELLED', sub: 'A riddle show that took over every screen in the Loop is off the air. Its host is in custody and still talking.' }],
   n4: [{ head: 'NARROWS WAKES FROM A BAD DREAM', sub: 'Hospitals treat dozens for "panic" after a green fog. Doctors prescribe sleep and a day off.' }],
   n5: [{ head: 'THE YARDS THAW', sub: 'Frost warning lifted. A forklift driver describes the night as "very, very cold, and then fine."' }],
   n6: [{ head: 'ROBINSON PARK REGROWS OVERNIGHT', sub: 'Gardeners baffled by roses on the lamp posts. Commuters baffled by their own memories of last night.' },
