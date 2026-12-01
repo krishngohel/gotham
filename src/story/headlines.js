@@ -18,7 +18,7 @@ export const NIGHT_HEADLINES = {
     { head: 'PLANETARIUM SAFE', sub: 'The dome stands. The Foundation\'s gala raises a record sum, or most of one, depending who you ask.' }],
   n8: [{ head: 'WOLF POINT TOWER FALLS SILENT', sub: 'Sionis empire collapses in one night. Investors ask where the money went. So does the DA.' }],
   n9: [{ head: 'ARKHAM SECURE', sub: 'The island is quiet. The pier will reopen after "a deep clean and a long hard look."' },
-    { head: 'GOTHAM SLEEPS', sub: 'For the first time in a fortnight, the signal stays dark until dawn.' }],
+    { head: 'GOTHAM SLEEPS', sub: 'For the first time in nine nights, the signal stays dark until dawn.' }],
 };
 
 // Stories that come from what the player chose (choice key -> value -> headline).
