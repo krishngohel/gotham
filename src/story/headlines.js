@@ -14,7 +14,7 @@ export const NIGHT_HEADLINES = {
   n5: [{ head: 'THE YARDS THAW', sub: 'Frost warning lifted. A forklift driver describes the night as "very, very cold, and then fine."' }],
   n6: [{ head: 'ROBINSON PARK REGROWS OVERNIGHT', sub: 'Gardeners baffled by roses on the lamp posts. Commuters baffled by their own memories of last night.' },
     { head: 'NOBODY HURT IN PARK RIOT', sub: 'Police praise "unusual restraint" by whoever was there. Nobody was there, says police.' }],
-  n7: [{ head: 'CONVOY OF FIRE STOPPED ON LAKESHORE', sub: 'Eleven fuel trucks, zero explosions. The drive reopens with new scorch marks and a tow bill.' },
+  n7: [{ head: 'CONVOY OF FIRE STOPPED ON LAKESHORE', sub: 'Seven fuel tankers, zero explosions. The drive reopens with new scorch marks and a tow bill.' },
     { head: 'PLANETARIUM SAFE', sub: 'The dome stands. The Foundation\'s gala raises a record sum, or most of one, depending who you ask.' }],
   n8: [{ head: 'WOLF POINT TOWER FALLS SILENT', sub: 'Sionis empire collapses in one night. Investors ask where the money went. So does the DA.' }],
   n9: [{ head: 'ARKHAM SECURE', sub: 'The island is quiet. The pier will reopen after "a deep clean and a long hard look."' },
@@ -33,7 +33,7 @@ const CHOICE_HEADLINES = {
     bruce: { kind: 'city', head: 'FIRE ON THE LOWER DECK', sub: 'Lower Gotham closed after a tanker blaze. Crews say it could have been "very much worse."' } },
   'n8.vote': { batman: { kind: 'wayne', head: 'WAYNE ABSENT AS BOARD SELLS WOLF POINT DEBT', sub: 'Shareholders approve the sale. One asks if Mr. Wayne still works here.' },
     bruce: { kind: 'city', head: 'CHINATOWN BLOCK ON FIRE', sub: 'Residents out safely. They would like a word with whoever was supposed to be watching.' } },
-  'n6.date': { stood: { kind: 'gossip', head: 'BILLIONAIRE STANDS UP DATE AT CONSERVATORY', sub: 'She waited forty minutes. The orchids, she says, were good company.' } },
+  'n7.date': { stood: { kind: 'gossip', head: 'BILLIONAIRE STANDS UP DATE ON GALA NIGHT', sub: 'She waited forty minutes by candlelight. The candles, she says, were lovely.' } },
   'n4.ostrow': { bruce: { kind: 'city', head: 'DETECTIVE: "I MET THE BAT"', sub: 'Det. Ostrow says the vigilante answered her questions, "mostly not the ones I asked."' } },
 };
 
