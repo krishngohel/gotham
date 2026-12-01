@@ -34,7 +34,7 @@ const CHOICE_HEADLINES = {
   'n8.vote': { batman: { kind: 'wayne', head: 'WAYNE ABSENT AS BOARD SELLS WOLF POINT DEBT', sub: 'Shareholders approve the sale. One asks if Mr. Wayne still works here.' },
     bruce: { kind: 'city', head: 'CHINATOWN BLOCK ON FIRE', sub: 'Residents out safely. They would like a word with whoever was supposed to be watching.' } },
   'n6.date': { stood: { kind: 'gossip', head: 'BILLIONAIRE STANDS UP DATE AT CONSERVATORY', sub: 'She waited forty minutes. The orchids, she says, were good company.' } },
-  'n4.ostrow': { brazen: { kind: 'gossip', head: 'WAYNE SPOTTED AT NARROWS CRIME SCENE', sub: '"I was lost," says the billionaire. Detective Ostrow writes that down.' } },
+  'n4.ostrow': { bruce: { kind: 'city', head: 'DETECTIVE: "I MET THE BAT"', sub: 'Det. Ostrow says the vigilante answered her questions, "mostly not the ones I asked."' } },
 };
 
 export function storyHeadlines(campaign = {}, life = null) {

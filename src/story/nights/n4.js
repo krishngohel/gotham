@@ -323,7 +323,7 @@ export default {
     hook: 'day.n4',
     context: { day: 4, appointments: [{ id: 'clinicOpening', at: 15, place: 'parkRowMission', title: 'The Park Row clinic opening' }], lead: 'The clinic nurse mentions patients from the Narrows screaming at things nobody else can see.' },
     fallback: [
-      g('alfred', 'The clinic opened without you, sir. I cut the ribbon. It was a very nice ribbon. I have kept the scissors as evidence.'),
+      g('alfred', 'The clinic is open, sir, ribbon and all. I have kept the scissors as evidence.'),
       g('alfred', 'The nurse asked after you. Also after six patients from the Narrows who arrived terrified of their own coats. That one seemed more your department.'),
     ],
   },
@@ -898,7 +898,7 @@ export default {
           id: 'n4ClinicVisit', type: 'civvy', outfit: 'suit', text: 'The clinic. You promised.', next: 'n4Ostrow',
           card: 'Bruce Wayne at the clinic he paid for. The man in bed four is a goon Batman put there. His sister is the nurse.',
           beats: [
-            { id: 'nurse', site: 'n4ClinicNurse', text: 'Ines Barro, the night nurse.', lines: [v('ines', 'Mr. Wayne. You came. My brother is in bed four. Someone broke his jaw on Gotham Mile. He will not say who. He does not need to.')],
+            { id: 'nurse', site: 'n4ClinicNurse', text: 'Ines Barro, the night nurse.', lines: [v('ines', 'Mr. Wayne. You came back. Tommy is still in bed four, still not saying who broke his jaw on Gotham Mile. He does not need to.')],
               choice: { key: 'n4.ines', prompt: 'She is watching your face', default: 'listen', options: [
                 { id: 'listen', tag: 'honest', text: 'Listen. Ask what the clinic needs.', effects: { threads: { alfred: 0.2 }, standing: 2, city: 1 }, lines: [v('ines', 'Beds. Nights. People who do not hit my brother. Two out of three, maybe.')] },
                 { id: 'defend', tag: 'risky', text: 'Say the man who did it was probably stopping something worse.', effects: { suspicion: { reporter: 2 }, city: -1 }, lines: [v('ines', 'Probably. Everyone in this city is probably stopping something worse.')] },
@@ -911,10 +911,10 @@ export default {
           lines: [v('hollow man', 'Tell him what you are afraid of, officer. Tell the Bat.'), v('officer', 'Honestly? My performance review.')],
         },
         {
-          id: 'n4Ostrow', type: 'dilemma', key: 'n4.ostrow', text: 'Detective Ostrow is walking up the street to the market scene. Get on the roof, or face her.',
+          id: 'n4Ostrow', type: 'dilemma', key: 'n4.ostrow', text: 'Detective Ostrow, Major Crimes, is walking up to the Narrows market. She has been asking Gordon about you. Get on the roof, or face her.',
           timer: 14, heading: 'COMPANY',
-          card: 'Detective Ostrow is coming up the street. Get onto the roof before she sees you, or wait for her by the stalls (gold) and brazen it out.',
-          bruce: { site: 'n4Ostrow', radius: 4, label: 'Brazen it out', lines: [v('ostrow', 'Detective Ostrow, GCPD. And you are the man who is not supposed to exist.'), g('batman', 'The toxin is in the market. The doctor is on the Stack.'), v('ostrow', 'I know where the doctor is. I would like to know where you go in the daytime.')] },
+          card: 'Detective Ostrow of Major Crimes is coming up the street, and she has been asking Gordon about you. Get onto the roof before she sees you, or wait for her by the stalls (gold) and brazen it out.',
+          bruce: { site: 'n4Ostrow', radius: 4, label: 'Brazen it out', lines: [v('ostrow', 'Detective Ostrow, GCPD. And you are the man who is not supposed to exist.'), g('batman', 'The toxin is cooked in Park Row and carried in from Chinatown. Start with the broker, Pike.'), v('ostrow', 'I have Pike in a cell already. I would like to know where you go in the daytime.')] },
           batman: { site: 'n4Roof', radius: 6, label: 'Up on the roof', lines: [v('ostrow', 'Bootprints. Fresh. Climbing gear marks on the drainpipe. Somebody very large left in a hurry.')],
             miss: { effects: { suspicion: { detective: 5 }, threads: { detective: 0.5 } } } },
           timeoutBranch: 'bruce',
@@ -1117,7 +1117,7 @@ export default {
       id: 'm4Stack', title: 'The Stack', checkpoint: 'n4StackBase', rewards: ['xp:250'],
       steps: [
         {
-          id: 'n4ToStack', text: 'Back to the Narrows. The Stack, the tall tenement in the middle of the island.', site: 'n4StackBase', radius: 10,
+          id: 'n4ToStack', text: 'North up the island to the Stack, the tall tenement in the middle of the Narrows.', site: 'n4StackBase', radius: 10,
           interrupts: [{ id: 'n4Carriers', at: 'n4Car', radius: 24, fight: 'n4Carriers', xp: 80, label: "Optional: the canister crew is down", lines: [{ speaker: 'oracle', portrait: 'oracle', text: "Six of his carriers moving canisters on foot, two streets from the Stack. Take them now and there is less in the air later." }] }], // [balance]
           nudge: g('nightwing', 'Tallest junk pile on the island, B. It has a satellite dish growing out of a shed growing out of a bathroom.'),
           lines: [
