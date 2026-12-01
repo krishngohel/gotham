@@ -321,7 +321,7 @@ export default {
   start: 'narrowsFastTravel',
   day: {
     hook: 'day.n4',
-    context: { day: 4, appointments: [{ id: 'clinicOpening', at: 15, place: 'parkRowMission', title: 'The Park Row clinic opening' }], lead: 'The clinic nurse mentions patients from the Narrows screaming at things nobody else can see.' },
+    context: { day: 4, appointments: [{ id: 'clinicOpening', at: 15, place: 'parkRowMission', title: 'The Narrows clinic opening' }], lead: 'The clinic nurse mentions patients from the Narrows screaming at things nobody else can see.' },
     fallback: [
       g('alfred', 'The clinic is open, sir, ribbon and all. I have kept the scissors as evidence.'),
       g('alfred', 'The nurse asked after you. Also after six patients from the Narrows who arrived terrified of their own coats. That one seemed more your department.'),
