@@ -96,7 +96,21 @@ const ENTRIES = [
   ['grapplePull', (k) => `Aim at a goon or a loose crate and press ${k('grapple')} to yank it to you.`],
   ['callCar', (k) => `Away from the car? Press ${k('vehicle')} anywhere near a street and the Batmobile drives itself to you.`],
   ['eject', (k) => `Driving fast? Press ${k('vehicle')} to eject straight up out of the car, then hold ${k('jump')} to glide.`],
-  ['battleMode', (k) => `Hold ${k('block')} while driving to switch the Batmobile to battle mode: strafe, dodge with ${k('jump')}, fire with ${k('punch')}.`],
+  // [pol-clarity] The first step of each mission kind (src/story/clarity.js TYPE_TIPS), once per save.
+  ['stepChase', (k) => `Chase: drive into the marked car to ram it. ${k('sprint')} boosts, ${k('jump')} drifts round corners. The card under your objective counts the rams and shows how far ahead it is.`],
+  ['stepBattle', (k) => `Vehicle battle: hold ${k('block')} for battle mode, ${k('punch')} fires the turret at the marked drones and ${k('jump')} dodges their shells. Your armour is under the objective.`],
+  ['stepTail', () => `Tail: keep the marked car inside the green band on the distance meter under your objective. Too close and he notices you; too far for a few seconds and he is gone.`],
+  ['stepPolice', (k) => `The police: never fight them. Break their line of sight (grapple ${k('grapple')} onto a roof, cut through an alley) and stay hidden until the search runs out. The blue marker is a good place to hide.`],
+  ['stepHold', () => `Stand next to each gold marker until its meter fills. Any order you like; in co-op, split up and take one each.`],
+  ['stepRescue', () => `Stand at each lock until it opens. A guard still on his feet beside it stops you, so put him down first. Watch the clock.`],
+  ['stepHack', (k) => `Stand at a blue terminal until the override fills, or crack it from range with the hacking device (equip it, aim, ${k('batarang')}).`],
+  ['stepScan', (k) => `Clue: stand in the blue column and turn on detective vision ${k('detective')}. Hold still until it is read.`],
+  ['stepCase', (k) => `Case: find every piece of evidence in detective vision ${k('detective')}, then put the events in order on the case board.`],
+  ['stepPuzzle', () => `Riddle plates: step on the green plates in the order the riddle gives. A wrong plate starts the order again and costs time.`],
+  ['stepTraverse', (k) => `Go through the yellow rings in order: glide, grapple ${k('grapple')} and boost. Only the next ring and the one after it show.`],
+  ['stepFear', (k) => `Fear toxin: reach the marker before your fear meter fills. The phantoms are not real, and hitting one makes it worse. Crouch ${k('crouch')} past the watchers.`],
+  ['stepFork', () => `A choice: more than one place is marked. Whichever you reach first decides how this goes.`],
+  ['battleMode', (k) =>`Hold ${k('block')} while driving to switch the Batmobile to battle mode: strafe, dodge with ${k('jump')}, fire with ${k('punch')}.`],
 ];
 
 export const PROMPT_IDS = ENTRIES.map(([id]) => id);

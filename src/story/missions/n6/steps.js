@@ -26,13 +26,14 @@ import { registerMissionStep } from '../stepRegistry.js';
 import { createHoldPoints, createEscape, createDeduction } from '../logic.js';
 import { nearest } from '../../stepLogic.js';
 import { isReplica } from '../../../net/mode.js';
+import { holdView, policeView, policeFacts, scanView } from '../../clarity.js'; // [pol-clarity]
 
 const GOLD = 0xf2d24b, CYAN = 0x7fd8ff;
 const up = (p, dy = 2) => ({ x: p.x, y: (p.y ?? 0) + dy, z: p.z });
 
 // ---------------------------------------------------------------- shared: hold points in the world
 function holdStep(ctx, { kind, color, defaults }) {
-  const { markers, ui, radio, hud, events, standing, site } = ctx;
+  const { markers, radio, hud, events, standing, site } = ctx;
   const pos = (p) => (typeof p === 'string' ? site(p) : p);
   let pts = [], marks = [], run = null, occupied = [], unhack = [], ordered = false;
   const listOf = (s) => s.points ?? s.terminals ?? [];
@@ -74,17 +75,19 @@ function holdStep(ctx, { kind, color, defaults }) {
       }
       const out = run.tick(dt, occupied);
       for (const i of out.finished) finished(s, i);
-      if (run.clock != null) ui.timer(run.clock);
       const a = run.active();
-      ui.meter(a >= 0 ? `${s.verb ?? defaults.verb}: ${pts[a].label ?? defaults.noun}` : null, a >= 0 ? run.fraction(a) : 0, kind === 'hack' ? '#7fd8ff' : '#f2d24b');
+      // [pol-clarity] The tracker: how many are done, the clock, the one being worked.
+      ctx.track?.(holdView({ title: s.trackTitle ?? defaults.title, done: pts.length - run.left, of: pts.length, secs: run.clock ?? null,
+        working: a >= 0 ? `${s.verb ?? defaults.verb}: ${pts[a].label ?? defaults.noun}` : null, fraction: a >= 0 ? run.fraction(a) : 0,
+        how: ordered ? `Next: ${pts[run.next]?.label ?? defaults.noun}. ${defaults.how}` : defaults.how }));
       if (out.state === 'done') {
-        ui.timer(null); ui.meter(null);
+        ctx.track?.(null);
         if (s.doneLines?.length) radio?.say(s.doneLines);
         events.emit('caseSolved', { step: s.id });
         ctx.done(s);
       } else if (out.state === 'fail') {
-        ui.timer(null); ui.meter(null);
-        ctx.fail(s, s.failLines);
+        ctx.track?.(null);
+        ctx.fail(s, s.failLines, s.failWhy ?? null);
       }
     },
     marker() {
@@ -96,7 +99,7 @@ function holdStep(ctx, { kind, color, defaults }) {
       for (const m of marks) markers.release(m);
       for (const off of unhack) off?.();
       marks = []; pts = []; unhack = []; run = null;
-      ui.timer(null); ui.meter(null);
+      ctx.track?.(null);
     },
     onRespawn(s) { if (run) { for (const m of marks) markers.release(m); run.reset(); marks = pts.map((p) => (p.at ? markers.place('scan', p.at, { color }) : null)); void s; } },
     debugSolve(s) { return listOf(s).map((p) => ({ at: pos(p.site ?? p.at), hold: (s.hold ?? defaults.hold) + 0.8 })); },
@@ -106,8 +109,8 @@ function holdStep(ctx, { kind, color, defaults }) {
   };
 }
 
-registerMissionStep('freeing', (ctx) => holdStep(ctx, { kind: 'rescue', color: GOLD, defaults: { hold: 2.5, radius: 3.5, verb: 'FREEING', noun: 'Civilian', word: 'SAFE!', tick: 'safe' } }));
-registerMissionStep('hack', (ctx) => holdStep(ctx, { kind: 'hack', color: CYAN, defaults: { hold: 5, radius: 3, verb: 'OVERRIDE', noun: 'Terminal', word: 'CLICK', tick: 'done' } }));
+registerMissionStep('freeing', (ctx) => holdStep(ctx, { kind: 'rescue', color: GOLD, defaults: { hold: 2.5, radius: 3.5, verb: 'FREEING', noun: 'Civilian', word: 'SAFE!', tick: 'safe', title: 'GET THEM FREE', how: 'Stand by a gold marker until its meter fills.' } }));
+registerMissionStep('hack', (ctx) => holdStep(ctx, { kind: 'hack', color: CYAN, defaults: { hold: 5, radius: 3, verb: 'OVERRIDE', noun: 'Terminal', word: 'CLICK', tick: 'done', title: 'CRACK THE TERMINALS', how: 'Stand at a blue terminal, or hack it from range.' } }));
 
 // ---------------------------------------------------------------- escape
 // Being caught during a story pursuit would normally end in the GCPD holding cell, half a city from
@@ -146,18 +149,20 @@ registerMissionStep('escape', (ctx) => {
       const W = wanted();
       // Surrounded: the struggle window, then a retry instead of the cell.
       if (W?.caughtHero && !isReplica()) {
+        ctx.track?.(policeView({ level: W.level ?? 1, state: 'caught' }));
         surrounded = surrounded < 0 ? 0 : surrounded + dt;
         if (surrounded >= STRUGGLE_S) {
           failing = true;
           spent.set(s.id, (spent.get(s.id) ?? 0) + esc.t);
           W.clear?.(reason(s));
-          ctx.fail(s, s.caughtLines);
+          ctx.fail(s, s.caughtLines, 'They had you surrounded.');
         }
         return;
       }
       surrounded = -1;
       // In a cell (the window was missed by a frame): the pursuit is not over.
       const level = W?.custody ? Math.max(1, W.level ?? 0) : W?.level ?? 0;
+      ctx.track?.(policeView(policeFacts(W, { hide: !!hide })));
       const r = esc.tick(dt, { present: !!W?.set, level });
       // Half way to the mercy call with the level still up: say how the city loses you.
       if (!hinted && esc.t > (s.mercy ?? 150) * 0.45 && r === 'run') { hinted = true; if (s.hintLines?.length) radio?.say(s.hintLines); }
@@ -172,7 +177,7 @@ registerMissionStep('escape', (ctx) => {
       ctx.done(s);
     },
     marker() { return hide; },
-    exit() { markers.release(mark); mark = null; esc = null; },
+    exit() { markers.release(mark); mark = null; esc = null; ctx.track?.(null); },
     onRespawn(s) { failing = false; surrounded = -1; raise(s); },
     // Where the scripted player goes to ground (the step ends when the city has lost it, or at mercy).
     debugSolve(s) { const h = pos(s.hide); return [{ at: h ?? null, hold: 1, wait: true }]; },
@@ -241,6 +246,7 @@ registerMissionStep('caseboard', (ctx) => {
         if (heroes.some((h) => Math.hypot(h.pos.x - at.x, h.pos.z - at.z) < (s.radius ?? 4) && Math.abs(h.pos.y - at.y) < 4)) { on = i; break; }
       }
       if (ded.ready) {
+        ctx.track?.({ title: 'CASE BOARD', pips: [pts.length, pts.length], text: 'All the evidence is in. Put the events in order on the board.' });
         // All in: the board opens once the last find's line has had a beat (and again, if it was
         // closed unanswered, when a hero comes back to the evidence).
         if (on < 0) needAway = false;
@@ -248,6 +254,7 @@ registerMissionStep('caseboard', (ctx) => {
         if (held > (s.boardDelay ?? 2.4) && (!shown || (on >= 0 && !needAway))) { shown = true; held = 0; openBoard(); }
         return;
       }
+      ctx.track?.(scanView({ found: ded.run.foundCount, of: pts.length, holding: held / (s.hold ?? 1.2), detective: detectiveOn(), near: on >= 0 && !ded.run.evidence[on].found }));
       if (on >= 0 && ded.run.evidence[on].found) on = -1;
       if (on !== current) { current = on; held = 0; }
       if (on < 0 || !detectiveOn()) { held = Math.max(0, held - dt); return; }

@@ -119,6 +119,20 @@ of `{ x, z }` on drivable streets), `battle`, `armada`, `courier` (`at`, `to`), 
 Fail and retry: the step's mission jumps back to its `retry` step (or first step), the heroes go
 to that step's checkpoint, a "MISSION FAILED" card shows. Deaths use the normal checkpoint respawn.
 
+[pol-clarity] Every mission step type keeps a player told three things (src/story/clarity.js):
+- **What to do**: the step's `text` in the caption, as always.
+- **How it is going**: the mission tracker, a card under the caption in every player's view
+  (src/ui/missionTracker.js, `ctx.track(state)` from a step type, `hud.tracker(state)` elsewhere):
+  a chase's rams, metres and clock; a tail's distance band and how much he has noticed; the police
+  state and the search running down; people freed, terminals cracked, plates lit, rings passed,
+  clues read, fear. The runtime clears it when a step ends. During `chase` and `battle` the
+  objective marker follows the quarry (the nearest drone), not the step's `site`.
+- **Why it failed**: the MISSION FAILED card says why (`ctx.fail(step, lines, why)`; a step's own
+  `failText` wins, then `why`, then the type's default in `FAIL_WHY`).
+The first step of each kind also shows a one-time tip card with its keys (`TYPE_TIPS`; the save
+remembers them in `progress.typeTips`). Optional step fields: `failText`, `failWhy` (rescue,
+freeing, hack), `trackTitle` (the tracker's title for rescue, freeing, hack).
+
 ## 4. Fights
 
 ```js
