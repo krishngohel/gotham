@@ -7,7 +7,7 @@
 export const NIGHT_HEADLINES = {
   n1: [{ head: 'CLOWN IN CUSTODY AFTER NIGHT OF TERROR', sub: 'Hostages home. Clock tower "structurally sound, emotionally scarred," say engineers.' }],
   n2: [{ head: 'ICEBERG LOUNGE RAIDED', sub: 'Club owner arrested in a tuxedo. Insists the umbrella "was for the rain."' },
-    { head: 'DIAMOND ROW REOPENS', sub: 'Jewellers report every stone accounted for, plus one opera glass case nobody can explain.' }],
+    { head: 'DIAMOND ROW REOPENS', sub: 'Every stone accounted for, if a little smaller. A retired cutter says the flat facet is "a signature, not a flaw."' }],
   n3: [{ head: 'THE LOOP SOLVES ITSELF', sub: 'Puzzle bombs defused across downtown. Commuters report "unusually smug" graffiti.' },
     { head: 'QUIZ NIGHT CANCELLED', sub: 'City Hall suspends its charity trivia evening "for obvious reasons."' }],
   n4: [{ head: 'NARROWS WAKES FROM A BAD DREAM', sub: 'Hospitals treat dozens for "panic" after a green fog. Doctors prescribe sleep and a day off.' }],
