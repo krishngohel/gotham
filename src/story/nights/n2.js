@@ -335,7 +335,7 @@ export default {
     hook: 'day.n2',
     context: {
       after: 'n1', mood: 'morning after',
-      appointments: [{ at: '09:00', what: 'Wayne Enterprises board: the Narrows redevelopment vote', place: 'wayneTowerLobby' }, { at: '20:00', what: 'Charity auction at the Grand Kane Hotel', place: 'grandKaneDoorman' }],
+      appointments: [{ at: '09:00', what: 'Wayne Enterprises board: the Narrows redevelopment vote', place: 'wayneTowerLobby' }, { at: '20:00', what: 'The Foundation gala at the Manor: the planetarium dome appeal', place: 'wayneManorTerrace' }, { at: '22:00', what: 'Charity auction at the Grand Kane Hotel (bidding by telephone)', place: 'grandKaneDoorman' }],
       news: 'The Joker is back in Arkham. Gotham Mile has a new nightclub.',
     },
     fallback: [
@@ -489,8 +489,8 @@ export default {
           id: 'shellPhone', type: 'collect', item: 'paddle', site: 'n2ShellPhone', radius: 3, text: 'The paymaster dropped his briefcase on the stage. Take it.',
           nudge: g('alfred', 'On the stage, sir, centre. Where the conductor stands.'),
           lines: [
-            g('oracle', 'A briefcase of envelopes and an auction paddle. Lot fourteen, the Narrows clinic. He was bidding against you by telephone, with stolen money, to keep the clinic off the map.'),
-            g('alfred', 'Then I am glad of the watercolour of the duck, sir. Whichever way it went.'),
+            g('oracle', 'A briefcase of envelopes and an auction paddle. Lot fourteen, the Narrows clinic. He is bidding on it tonight by telephone, with stolen money, to keep the clinic off the map.'),
+            g('alfred', 'The auction house has your number too, sir. I gave it to them. Do answer when it rings.'),
           ],
         },
         {
@@ -769,7 +769,7 @@ export default {
       steps: [
         {
           id: 'n2GuestIn', type: 'civvy', outfit: 'tux', text: 'Bruce Wayne has an invitation. Use it.', site: 'n2Doorman',
-          card: 'The Lounge will not let Batman in the front door. It will let Bruce Wayne in. Be charming, be foolish, look at everything.',
+          card: 'The ledger\'s buyers are Wayne shareholders, and they drink at the Lounge. It will not let Batman in the front door. It will let Bruce Wayne in. Be charming, be foolish, look at everything.',
           beats: [
             { id: 'door', site: 'n2Doorman', text: 'The doorman, by the ice-blue door.', lines: [v('doorman', 'Mr. Wayne. You are on the list. You are at the top of the list. Your coat, sir? And your, er, bruise?')],
               choice: { key: 'n2.bruise', prompt: 'The doorman is looking at your cheek', default: 'polo', options: [
@@ -916,6 +916,7 @@ export default {
           lines: [
             g('oracle', 'A trade card in the folder: "O. Vass, gem cutting, by appointment", with the conservatory\'s address. Ottoline Vass cut stones for every jeweller on the Mile until she retired.'),
             g('oracle', 'She did not retire. He moved her into the glasshouse with the Diamond Row stones. Recut, nobody in Gotham could swear to them, and that is what he is paying the shareholders with.'),
+            g('oracle', 'The pumping station will keep for an hour. Vass is seventy, and his men are not patient.'),
             g('alfred', 'She made your mother\'s engagement ring smaller, sir. After you swallowed the stone. She was very understanding.'),
           ],
           banter: [v('dispatch', 'Park units: lights on in the conservatory after hours. Night staff say it is the orchids. Orchids do not need lights at one in the morning.')],

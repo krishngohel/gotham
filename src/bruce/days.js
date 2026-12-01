@@ -27,11 +27,11 @@ import { nightStart, createDoubleLife, applyNight } from './doubleLife.js';
 export const BRUCE_DAY_SLOTS = Object.freeze({
   day1: { id: 'day1', after: 1, act: 2, title: 'The morning after the Long Night', scene: 'gala', alternates: ['pressConference'], morning: 'manor' },
   day2: { id: 'day2', after: 2, act: 2, title: 'The vote', scene: 'boardVote', alternates: ['luciusBriefing'], morning: 'manor' },
-  day3: { id: 'day3', after: 3, act: 2, title: 'Knuckles', scene: 'pressConference', alternates: ['clinic'], morning: 'manor' },
-  day4: { id: 'day4', after: 4, act: 3, title: 'The Narrows clinic', scene: 'clinic', alternates: ['pressConference'], morning: 'manor' },
+  day3: { id: 'day3', after: 3, act: 2, title: 'The Narrows clinic', scene: 'clinic', alternates: ['pressConference'], morning: 'manor' },
+  day4: { id: 'day4', after: 4, act: 3, title: 'Knuckles', scene: 'pressConference', alternates: ['clinic'], morning: 'manor' },
   day5: { id: 'day5', after: 5, act: 3, title: 'Prototypes', scene: 'luciusBriefing', alternates: ['boardVote'], morning: 'cave' },
   day6: { id: 'day6', after: 6, act: 4, title: 'A detective calls', scene: 'detectiveCalls', alternates: ['gala'], morning: 'manor' },
-  day7: { id: 'day7', after: 7, act: 4, title: 'The last gala', scene: 'gala', alternates: ['detectiveCalls'], morning: 'manor' },
+  day7: { id: 'day7', after: 7, act: 4, title: 'Where was Wayne?', scene: 'pressConference', alternates: ['detectiveCalls'], morning: 'manor' },
 });
 export const SLOT_IDS = Object.keys(BRUCE_DAY_SLOTS);
 

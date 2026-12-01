@@ -532,7 +532,7 @@ export default {
                 { id: 'charm', tag: 'charm', text: 'I left my umbrella in the annex in March. It has sentimental value.', effects: { suspicion: { reporter: -1 }, standing: -1 }, lines: [v('clerk', 'In March. And you came back for it in a dinner jacket, at night, in the snow. Rich people are a mystery to me, sir. Go on up.')] },
                 { id: 'warn', tag: 'honest', text: 'There is no boiler inspection. Call the fire brigade, then go home.', effects: { city: 2, suspicion: { detective: 3 } }, lines: [v('clerk', 'No inspection? But they had a clipboard. Oh. Oh, they had a clipboard.')] },
               ] } },
-            { id: 'pryce', site: 'n7HallSouth', text: 'Councillor Pryce is working late under the colonnade.', lines: [v('pryce', 'Wayne? You skipped your own gala to visit the Hall of Records. Either you are finally taking an interest, or you are lost.')],
+            { id: 'pryce', site: 'n7HallSouth', text: 'Councillor Pryce is working late under the colonnade.', lines: [v('pryce', 'Wayne? You left your own gala early to visit the Hall of Records. Either you are finally taking an interest, or you are lost.')],
               choice: { key: 'n7.pryce', prompt: 'The councillor wants to know why you are here', default: 'interest', options: [
                 { id: 'interest', tag: 'act', text: 'An interest. The Foundation is thinking of funding the archive.', effects: { standing: 2 }, lines: [v('pryce', 'Funding the archive. Nobody funds the archive. Sit down, I have a list.')] },
                 { id: 'sionis', tag: 'honest', text: 'I am looking for a company called Sionis Cold Holdings.', effects: { standing: 1, suspicion: { detective: 2 }, threads: { gordon: 0.2 } }, lines: [v('pryce', 'So am I. Its file was requested this afternoon by a boiler inspector. Does that strike you as normal? It did not strike me as normal.')] },
@@ -701,7 +701,7 @@ export default {
         {
           id: 'n7ToLounge', text: 'The Iceberg Lounge, on the Mile. Closed by court order for a month. The lights are on.', site: 'n7LoungeFront', radius: 16,
           nudge: g('oracle', 'Gotham Mile, north of the Loop. The Iceberg Lounge. You have been before. You broke most of it.'),
-          lines: [g('oracle', 'The Penguin made bail on Thursday. A man with a cold storage business, a shipping licence and no scruples: of course he is the one selling jet fuel.')],
+          lines: [g('oracle', 'The Penguin made bail on Thursday. A man with a refrigerated fleet, a shipping licence and no scruples: of course he is the one selling jet fuel.')],
           banter: [g('alfred', 'I did say he would be out by Thursday, sir. I take no pleasure in it. A little, perhaps.')],
         },
         {
@@ -726,8 +726,8 @@ export default {
       id: 'm7Convoy', title: 'The Convoy', checkpoint: 'n7Car', rewards: ['xp:300'],
       steps: [
         {
-          id: 'n7Board', type: 'board', text: 'The Batmobile at the west bridge. The convoy is on Lakeshore Drive.', site: 'n7Car', talk: 'over',
-          lines: [g('alfred', 'The car has the new lining fitted. Lucius asked me to tell you it is fireproof, not foolproof.')],
+          id: 'n7Board', type: 'board', text: 'Alfred has the fireproof lining waiting at the west bridge. Drive there and get back in, then the convoy.', site: 'n7Car', talk: 'over',
+          lines: [g('alfred', 'The west bridge, sir. Two minutes with a spanner and the car has the new lining fitted. Lucius asked me to tell you it is fireproof, not foolproof.')],
         },
         {
           id: 'n7Convoy', type: 'battle', text: 'His armoured convoy on Lakeshore Drive. Shock cannon: take out the escort drones.', site: 'n7ConvoySite', drones: 6,

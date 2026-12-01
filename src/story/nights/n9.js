@@ -310,7 +310,7 @@ const SCENES = {
     layout: 'trio',
     panels: [
       { img: stage.shot({ cam: [-370, 26, -730], look: [-383, 19, -745] }), caption: 'Wayne Manor. A knock at the door. Detective Ostrow, with two cups of tea she brought herself.' },
-      { img: face('gordon', 'DET. OSTROW'), balloons: [B('I know, Mr. Wayne. I have known for three weeks. I am not here to arrest you. I am here to tell you how sloppy you have been.', 50, 6, { w: 86 })] },
+      { img: face('gordon', 'DET. OSTROW'), balloons: [B('I know, Mr. Wayne. I have known since the night they shot at my car. I am not here to arrest you. I am here to tell you how sloppy you have been.', 50, 6, { w: 86 })] },
       { img: face('alfred', 'ALFRED'), balloons: [B('Biscuit, Detective? I find it helps with the lecturing.', 50, 6, { w: 76 })] },
     ],
   }],
@@ -648,7 +648,7 @@ const NIGHT = {
       id: 'm9Gate', title: 'The Island Gate', checkpoint: 'n9Causeway', rewards: ['xp:200'],
       steps: [
         {
-          id: 'n9ToGate', text: 'Across the causeway to the Arkham gate.', site: 'n9Gate', radius: 14,
+          id: 'n9ToGate', text: 'Round the wall to the Arkham gate, where Gordon\'s people are holding the causeway end.', site: 'n9Gate', radius: 14,
           interrupts: [{ id: 'n9Escapees', at: 'n9Causeway', radius: 24, fight: 'n9Escapees', xp: 80, label: "Optional: the escapees are back in custody", lines: [{ speaker: 'oracle', portrait: 'oracle', text: "Inmates on the causeway in orderly whites, hitchhiking toward the city. They are waving. Some of them are waving knives." }] }], // [balance]
           lines: [g('gordon', 'Gordon. Half my people are on the causeway. The other half are wondering why the inmates are wearing party hats.')],
         },

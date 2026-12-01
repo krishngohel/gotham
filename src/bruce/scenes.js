@@ -120,7 +120,7 @@ const boardVote = {
     ], next: 'papers' },
     papers: { type: 'inspect', prompt: 'Read the papers on the table (look closely)', need: 1, seconds: 60, next: 'argue', late: 'argue', spots: [
       { id: 'survey', label: 'the land survey', clue: 'The surveyor\'s stamp is dated a Sunday. The city survey office does not open on Sundays.', effects: { flags: { 'lead.forgedSurvey': true } } },
-      { id: 'letterhead', label: 'Arkwright\'s letterhead', clue: 'Registered to a laundromat on Park Row. I closed down a smuggling ring in its back room last spring.', effects: { flags: { 'lead.arkwright': true } } },
+      { id: 'letterhead', label: 'Arkwright\'s letterhead', clue: 'Registered care of a cold-storage firm in the Yards. Somebody likes his money kept chilled.', effects: { flags: { 'lead.arkwright': true } } },
       { id: 'cufflinks', label: 'Stone\'s cufflinks', clue: 'Little silver birds in top hats. Either a joke, or a gift.' },
     ] },
     argue: { type: 'choice', who: 'board', prompt: 'Stone calls the vote.', options: [
