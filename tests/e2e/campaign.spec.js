@@ -55,14 +55,14 @@ test("Night One's credits lead into Night Two, with free roam kept", async ({ pa
 });
 
 test('Night Two plays start to finish with a scripted player and a co-op bot', async ({ page }) => {
-  test.setTimeout(1800000); // [m23] the night is three times as long as it was
+  test.setTimeout(3000000); // [m23] the night is three times as long as it was; [fin] and longer again at an hour
   const errors = await collectErrors(page);
   await page.goto('/?new=1&night=n2&god=1&p2=bot&p2kit=robin');
   await page.waitForFunction(ready, null, { timeout: 90000 });
   await page.waitForFunction(() => window.__game.flow?.story?.night?.id === 'n2', null, { timeout: 30000 });
   const seen = new Set();
   const since = new Map(); // [m23] when each step was first seen (an escape's last resort)
-  for (let guard = 0; guard < 2600; guard++) {
+  for (let guard = 0; guard < 4400; guard++) {
     await page.waitForTimeout(350);
     const s = await page.evaluate(() => {
       const G = window.__game; const st = G.flow.objectives.step;
@@ -74,7 +74,7 @@ test('Night Two plays start to finish with a scripted player and a co-op bot', a
     if (s.night !== 'n2') break;
     if (!s.id) break;
     seen.add(s.id);
-    if (!since.has(s.id)) since.set(s.id, Date.now());
+    if (!since.has(s.id)) { since.set(s.id, Date.now()); if (process.env.TRACE) console.log('STEP', s.id, s.type, s.mode, new Date().toISOString().slice(11, 19)); }
     s.age = Date.now() - since.get(s.id);
     if (s.mode !== 'play') continue;
     if (s.type === 'nightEnd') { await page.waitForTimeout(1500); continue; }
@@ -116,6 +116,12 @@ test('Night Two plays start to finish with a scripted player and a co-op bot', a
         }
       }
     }, s);
+    // [fin] A case board (the length round put them in Night Two): once its evidence is in, the board
+    // opens and is answered the way scripts/playthrough.mjs does it, by typing the order.
+    if (s.type === 'caseboard' && (await page.locator('.case-board .cb-card').count())) {
+      const order = await page.evaluate(() => { const G = window.__game, st = G.flow.objectives.step; return G.flow.story.stepTypes[st.type]?.debugOrder?.(st) ?? null; });
+      if (order) { for (const n of order) await page.keyboard.press(String(n)); await page.keyboard.press('Enter'); }
+    }
   }
   const end = await page.evaluate(() => ({ night: window.__game.flow.story.night.id, done: window.__game.progress.campaign.nightsDone, missions: window.__game.progress.campaign.missionsDone }));
   expect(end.done).toContain('n2');
