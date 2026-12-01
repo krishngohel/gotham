@@ -88,6 +88,7 @@ free roam after the last night runs the clock free. All of it is a no-op without
 | `music` | `{ context, villain }` override while the step runs |
 | `time`, `weather` | pin the hour / weather while this step runs (`world.clock.pin`, `world.weather.pin`, id `story:step`; `weatherSnap` to jump straight to the look) |
 | `onFoot`, `face`, `placeAt` | as Night One uses them (see `src/game/flow.js`) |
+| `cast` | `[{ id, look, at: { x, y, z }, yaw, clips? }]`: people standing in the world while the step runs (`src/story/stepCast.js`; `look` from `src/actors/civilians/looks.js`). Kept while the next steps name the same id, removed at the first that does not |
 
 Pacing rules (research doc 6.4) the tests enforce for campaign nights: no stand-alone `radio` step
 without `talk: 'over'` or a cinematic, every travel step has `lines` or `banter`, comics are short.

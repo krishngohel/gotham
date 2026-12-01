@@ -23,9 +23,14 @@ const NEW = {
   n8: ['m8Paper', 'm8Routes', 'm8Laundry', 'm8Copies'],
   n9: ['m9Date', 'm9Air', 'm9Parade', 'm9Breach'],
 };
+// [fin8] [fin9] The length round's missions (tests/unit/missionsFinN6N9.test.js) sit between these.
+const FIN = {
+  n8: ['m8Lantern', 'm8Garage', 'm8OstrowCopy'],
+  n9: ['m9Ace', 'm9Signal', 'm9Bus', 'm9Bill'],
+};
 const ORDER = {
-  n8: ['m8Vote', 'm8Market', 'm8Paper', 'm8Routes', 'm8Gauntlet', 'm8Laundry', 'm8Mask', 'm8Copies', 'm8Breakout'],
-  n9: ['m9Pier', 'm9Wheel', 'm9Date', 'm9Air', 'm9Funhouse', 'm9Van', 'm9Parade', 'm9Gate', 'm9Breach', 'm9Wings', 'm9Yard', 'm9Dawn'],
+  n8: ['m8Vote', 'm8Market', 'm8Lantern', 'm8Paper', 'm8Routes', 'm8Garage', 'm8Gauntlet', 'm8Laundry', 'm8Mask', 'm8Copies', 'm8OstrowCopy', 'm8Breakout'],
+  n9: ['m9Pier', 'm9Wheel', 'm9Date', 'm9Air', 'm9Funhouse', 'm9Van', 'm9Ace', 'm9Signal', 'm9Bus', 'm9Parade', 'm9Gate', 'm9Breach', 'm9Bill', 'm9Wings', 'm9Yard', 'm9Dawn'],
 };
 const siteOf = (n, id) => (typeof id === 'object' ? id : n.sites?.[id] ?? SITES[id] ?? REGION_SITES[id]);
 const finish = (s) => {
@@ -74,7 +79,7 @@ describe.each(['n8', 'n9'])('%s: the missions round', (id) => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const mid of BEFORE_MISSIONS[id]) expect(night.missions.some((m) => m.id === mid), mid).toBe(true);
     // New steps sit only in the new missions: no old mission gained or lost a step.
-    for (const m of night.missions.filter((x) => !NEW[id].includes(x.id))) expect(m.steps.every((s) => BEFORE[id].includes(s.id)), m.id).toBe(true);
+    for (const m of night.missions.filter((x) => !NEW[id].includes(x.id) && !FIN[id].includes(x.id))) expect(m.steps.every((s) => BEFORE[id].includes(s.id)), m.id).toBe(true);
     for (const m of night.missions.filter((x) => NEW[id].includes(x.id))) expect(m.steps.some((s) => BEFORE[id].includes(s.id)), m.id).toBe(false);
   });
 
@@ -134,7 +139,9 @@ describe('n8: the new missions', () => {
     expect(tip.ground.map((g) => siteOf(night, g)).every(Boolean), 'a place to go to ground that resolves').toBe(true);
     expect(tip.delay, 'a head start while the warning plays').toBeGreaterThan(0);
     expect(tip.clearLines.length).toBeGreaterThan(0);
-    for (const k of ['bruce', 'batman']) expect(walk(night, 'n8Ostrow', { n8Ostrow: k })[1]).toBe('n8ToTower');
+    // [fin8] Garage B2 comes between Ostrow on the quay and the tower; it ends at the tower.
+    for (const k of ['bruce', 'batman']) expect(walk(night, 'n8Ostrow', { n8Ostrow: k })[1]).toBe('n8ToGarage');
+    expect(walk(night, 'n8ToGarage')).toContain('n8ToTower');
   });
   it('the vote still matters at the locks, either way', () => {
     for (const k of ['yes', 'no']) expect(walk(night, 'n8StoneVote', { n8StoneVote: k })[1]).toBe('n8Tip');
@@ -143,7 +150,9 @@ describe('n8: the new missions', () => {
     const ids = stepsOf(night).map((s) => s.id);
     expect(ids[ids.indexOf('n8Boss') - 1]).toBe('n8Riot');
     expect(ids[ids.indexOf('n8Boss') + 1]).toBe('n8CopiesBoard');
-    expect(ids[ids.indexOf('n8Breakout') - 1]).toBe('n8Delivered');
+    // [fin8] Ostrow's Copy comes between the delivered copies and the breakout.
+    expect(ids[ids.indexOf('n8ToMonarch') - 1]).toBe('n8Delivered');
+    expect(ids[ids.indexOf('n8Breakout') - 1]).toBe('n8CarBomb');
     const chase = stepsOf(night).find((s) => s.id === 'n8Trucks');
     expect(chase.path.length).toBeGreaterThanOrEqual(2);
     // The chase runs on the causeway (x 84 to 90) and the core's street lines (30, 90, 150).
@@ -211,6 +220,6 @@ describe.each(['n8', 'n9'])('%s: no new set piece is left dark', (id) => {
 
 describe.each(['n8', 'n9'])('%s: the new steps are quiet', (id) => {
   it('no open-world predator encounter may start under a new mission step; the old steps are as they were', () => {
-    for (const m of nightById(id).missions) for (const s of m.steps) expect(!!s.quiet, s.id).toBe(NEW[id].includes(m.id));
+    for (const m of nightById(id).missions) for (const s of m.steps) expect(!!s.quiet, s.id).toBe(NEW[id].includes(m.id) || FIN[id].includes(m.id));
   });
 });

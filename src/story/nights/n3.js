@@ -19,6 +19,17 @@ import { titleCard } from '../../ui/comicArt.js';
 import { villainCard } from '../../bosses/defs/penguinRiddlerArt.js';
 import { W, route } from '../rooms.js';
 import { v, recap } from './common.js'; // [story2]
+import '../missions/n6/steps.js'; // [fin] step types: freeing, hack, escape, caseboard
+// [fin] Three more missions, so the night runs past an hour (scripts/night-length.mjs):
+//   m3Studio    the bank's answer is a studio address: his live audience, three contestants in
+//               booths in a plaza off the south Loop. A predator floor, the booths against a clock,
+//               the cameras cut in the order a riddle gives, a case on how he picked them, and a
+//               tail on the floor manager who got away with the tape.
+//   m3Lightning the couriers' map marks a lot by the canal road: his question-mark drones guard the
+//               getaway for the tower delivery. Battle mode, the control van, its crew.
+//   m3Leak      the relay's log names who fed the watchers: Ada Lark, his producer, on the roof of
+//               the Marquee Theatre. A predator roof, her minders, the case on her rig, and the tip
+//               line she calls on you.
 
 const g = (speaker, text) => ({ speaker, portrait: speaker, text });
 const SOUTH = 0, NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2;
@@ -102,6 +113,34 @@ const sites = {
   n3ExchLedge: { x: -174, y: 56, z: -566 },
   n3Clear: { x: -240, y: 28, z: -568 },
   n3RelayCore: { x: -228, y: 28, z: -576 },
+  // [fin] m3Studio: the plaza between the south Loop blocks, its booths and cameras, the car
+  n3StudioEntry: { x: -28, y: 0, z: -592 },
+  n3Studio: { x: -60, y: 0, z: -614 },
+  n3BoothA: { x: -80, y: 0, z: -628 },
+  n3BoothB: { x: -38, y: 0, z: -630 },
+  n3BoothC: { x: -60, y: 0, z: -600 },
+  n3CamA: { x: -70, y: 0, z: -602 },
+  n3CamB: { x: -44, y: 0, z: -610 },
+  n3CamC: { x: -66, y: 0, z: -627 },
+  n3StudioA: { x: -64, y: 0, z: -604 },
+  n3StudioB: { x: -54, y: 0, z: -618 },
+  n3StudioC: { x: -76, y: 0, z: -614 },
+  n3StudioD: { x: -46, y: 0, z: -602 },
+  n3StudioCar: { x: -30, y: 0, z: -620, yaw: NORTH },
+  n3StudioFrom: { x: -30, y: 0, z: -566 },
+  // [fin] m3Lightning: the car on the street north of the canal, the lot on the canal road
+  n3LightCar: { x: -150, y: 0, z: -380, yaw: SOUTH },
+  n3Lot: { x: -150, y: 1, z: -606 },
+  n3LotVan: { x: -146, y: 1, z: -602 },
+  n3LotCase: { x: -156, y: 1, z: -610 },
+  n3LotMap: { x: -142, y: 1, z: -612 },
+  // [fin] m3Leak: the Marquee Theatre roof (30 m, flat) and the roof across the street (24 m)
+  n3TheatreEntry: { x: -44, y: 24, z: -566 },
+  n3Theatre: { x: 0, y: 30, z: -566 },
+  n3LarkA: { x: -2, y: 30, z: -570 },
+  n3LarkB: { x: 12, y: 30, z: -572 },
+  n3LarkC: { x: -10, y: 30, z: -578 },
+  n3LarkD: { x: 6, y: 30, z: -556 },
 };
 
 const fights = {
@@ -122,6 +161,11 @@ const fights = {
   // [story2]
   bombCrew: { site: 'n3Bomb', radius: 12, gang: 'riddler', act: 2, district: 'loop', waves: [{ budget: 5, ring: 6, lead: 'baton' }] },
   exchangeBig: { site: 'n3Exchange', radius: 14, gang: 'riddler', act: 2, district: 'loop', waves: [{ budget: 7, ring: 6, lead: 'baton' }, { budget: 9, ring: 7, add: [{ type: 'brute', dx: 0, dz: 6 }] }, { budget: 8, ring: 7, lead: 'shield' }] },
+  // [fin]
+  studio: { stealth: 'studioFloor' },
+  lotCrew: { site: 'n3Lot', radius: 14, gang: 'riddler', act: 2, district: 'loop', waves: [{ budget: 6, ring: 6, lead: 'baton' }, { budget: 7, ring: 7, lead: 'shield' }] },
+  theatre: { stealth: 'theatreRoof' },
+  larkGuard: { site: 'n3Theatre', radius: 14, gang: 'riddler', act: 2, district: 'loop', waves: [{ budget: 6, ring: 6, lead: 'shield' }, { budget: 8, ring: 7, add: [{ type: 'brute', dx: 0, dz: -6 }] }] },
 };
 
 // The Question Mark Delivery depot: a 5 m alley between a 26 m and a 40 m block, riflemen on both
@@ -205,6 +249,42 @@ const rooms = {
       { type: 'shield', route: route('pingpong', W(-248, 28, -572, 5, EAST), W(-232, 28, -572, 5, WEST)) },
     ],
   },
+  // [fin] His studio floor: the plaza between the south Loop blocks, dressed with camera dollies
+  // (the crates) and three booms of light. Six of his crew. In from the street on the east side.
+  studioFloor: {
+    id: 'studioFloor', site: 'n3Studio', entry: 'n3StudioEntry', radius: 26, gang: 'riddler',
+    bounds: { minX: -84, maxX: -36, minY: -1, maxY: 12, minZ: -631, maxZ: -598 },
+    lights: [{ x: -72, y: 4, z: -620, r: 5, post: true, fill: true, base: 0 }, { x: -48, y: 4, z: -606, r: 5, post: true, fill: true, base: 0 }, { x: -52, y: 4, z: -624, r: 4.5, post: true, fill: true, base: 0 }],
+    fill: [{ x: -60, y: 9, z: -614, ground: 0, color: 0xd8f0c8, pool: 10 }],
+    cover: [{ x: -66, y: 0, z: -611, w: 1.6, d: 1.6, h: 1.4 }, { x: -74, y: 0, z: -622, w: 2, d: 1.4, h: 1.4 }, { x: -45, y: 0, z: -618, w: 1.6, d: 2, h: 1.4 }, { x: -60, y: 0, z: -623, w: 2, d: 1.4, h: 1.4 }],
+    huddle: { x: -60, y: 0, z: -614 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(-40, 0, -603, 3, SOUTH), W(-40, 0, -628, 3, NORTH)) },
+      { type: 'shield', route: route('pingpong', W(-79, 0, -600, 3, EAST), W(-54, 0, -600, 3, WEST)) },
+      { type: 'baton', route: route('loop', W(-70, 0, -606), W(-60, 0, -606, 1.5, SOUTH), W(-60, 0, -616), W(-70, 0, -616, 1.5, NORTH)) },
+      { type: 'knife', route: route('pingpong', W(-51, 0, -610, 3, SOUTH), W(-51, 0, -624, 3, NORTH)) },
+      { type: 'grunt', route: route('pingpong', W(-76, 0, -628, 2, EAST), W(-46, 0, -628, 2, WEST)) },
+      { type: 'brute', route: route('pingpong', W(-78, 0, -604, 4, EAST), W(-78, 0, -608, 4, EAST)) },
+    ],
+  },
+  // [fin] The Marquee Theatre roof: 36 by 30 m, flat at 30 m, the sign's frame along the street
+  // edge. His producer's transmitter and six minders. Glide in from the 24 m roof to the west.
+  theatreRoof: {
+    id: 'theatreRoof', site: 'n3Theatre', entry: 'n3TheatreEntry', radius: 24, gang: 'riddler',
+    bounds: { minX: -20, maxX: 20, minY: 28, maxY: 42, minZ: -583, maxZ: -549 },
+    lights: [{ x: -10, y: 33, z: -574, r: 4.5, post: true, fill: true, base: 30 }, { x: 10, y: 33, z: -560, r: 4.5, post: true, fill: true, base: 30 }, { x: 8, y: 33, z: -577, r: 4, post: true, fill: true, base: 30 }],
+    fill: [{ x: 0, y: 38, z: -566, ground: 30, color: 0xd8f0c8, pool: 9, reach: 22 }],
+    cover: [{ x: -1, y: 30, z: -567, w: 1.6, d: 1.6, h: 1.4 }, { x: 8, y: 30, z: -568, w: 1.6, d: 2, h: 1.4 }, { x: -1, y: 30, z: -576, w: 1.6, d: 1.4, h: 1.4 }, { x: 3, y: 30, z: -579, w: 2, d: 1.4, h: 1.4 }],
+    huddle: { x: 0, y: 30, z: -566 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(15, 30, -580, 3, SOUTH), W(15, 30, -553, 3, NORTH)) },
+      { type: 'shield', route: route('pingpong', W(-16, 30, -580, 3, EAST), W(-4, 30, -580, 3, WEST)) },
+      { type: 'baton', route: route('loop', W(-6, 30, -572), W(5, 30, -572, 1.5, SOUTH), W(5, 30, -562), W(-6, 30, -562, 1.5, NORTH)) },
+      { type: 'knife', route: route('pingpong', W(-17, 30, -571, 3, SOUTH), W(-17, 30, -562, 3, NORTH)) },
+      { type: 'grunt', route: route('pingpong', W(-4, 30, -553, 2, EAST), W(9, 30, -553, 2, WEST)) },
+      { type: 'brute', route: route('pingpong', W(8, 30, -563, 4, EAST), W(11, 30, -563, 4, WEST)) },
+    ],
+  },
 };
 
 const scenes = {
@@ -280,6 +360,9 @@ export default {
     { id: 'riverArch', x: -90, y: -4.5, z: -271, r: 46, height: 4, intensity: 34 },
     { id: 'clearingRoof', x: -240, y: 28, z: -566, r: 26 },
     { id: 'darkroom', x: 181, y: 26, z: -448, r: 22 },
+    { id: 'studio', x: -60, y: 0, z: -614, r: 26 }, // [fin]
+    { id: 'lot', x: -150, y: 1, z: -606, r: 20 },
+    { id: 'theatre', x: 0, y: 30, z: -566, r: 22 },
   ],
   missions: [
     {
@@ -487,6 +570,98 @@ export default {
         },
       ],
     },
+    // [fin] Before you can read the plates' address he goes live with a bonus round: three
+    // contestants, three booths, a studio floor in the plaza off the south Loop.
+    {
+      id: 'm3Studio', title: 'Studio Audience', checkpoint: 'n3StudioEntry', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'toStudio', text: 'He has gone live with a bonus round: three people in booths on a studio floor in the plaza off the south Loop. Get to the street on its east side.', site: 'n3StudioEntry', radius: 8,
+          nudge: g('oracle', 'South-west, past Marquee Row. The plaza between the blocks, the only square in the Loop with a studio audience at midnight.'),
+          lines: [
+            g('riddler', 'Ladies and gentlemen, a bonus round! Three contestants, chosen at random from the Gazette\'s quiz page. Each one in a booth, each booth on a timer. Their questions are about you, Detective. Let us hope you are a better subject than you are a guest.'),
+            g('oracle', 'The plaza south of Marquee Row. Six of his crew on the floor, cameras on dollies, and three booths. He is broadcasting the booths on every screen in the Loop.'),
+            g('alfred', 'The plates\' address will keep, sir. Those people will not.'),
+          ],
+          banter: [
+            v('dispatch', 'Units in the south Loop: a game show is being filmed in the plaza without a permit. Do not, repeat, do not phone in your answers.'),
+            g('riddler', 'Contestant one, a dentist. Question: how many bones in the average bat? Tick tock.'),
+          ],
+        },
+        {
+          id: 'studioRoom', type: 'fight', fight: 'studio', text: 'The studio floor. Six of his crew among the camera dollies. Take them without anyone reaching the booths\' buttons.', checkpoint: 'n3StudioEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('floorCrew', 'Places, everyone. We are back in thirty.'),
+            v('floorCrew', 'Who is on camera two? Camera two is pointing at the sky.'),
+          ],
+        },
+        {
+          id: 'studioBooths', type: 'freeing', text: 'Three booths, three clocks. Get each contestant out before their time runs out.', checkpoint: 'n3StudioEntry', retry: true,
+          timer: 70, bonus: 12, hold: 2.5, verb: 'UNLOCKING',
+          points: [
+            { site: 'n3BoothA', label: 'Booth one: the dentist', lines: [v('dentist', 'Two hundred and something! I said two hundred and something! Is that a pass?')] },
+            { site: 'n3BoothB', label: 'Booth two: the bus driver', lines: [v('driver', 'He asked me your shoe size. I guessed eleven. Was I close? Do not tell me.')] },
+            { site: 'n3BoothC', label: 'Booth three: the student', lines: [v('student', 'I knew every answer. Every one. He kept saying I was wrong anyway.')] },
+          ],
+          failTitle: 'TIME', failText: 'A booth\'s clock ran out and the lock jammed. Gordon\'s people cut it open and he reset the others. Again.',
+          failLines: [g('riddler', 'Oh dear, oh dear. Let us go again from the top. Audiences love a second chance.')],
+          lines: [g('oracle', 'The booths lock from outside. Stand at each one and I will pick the lock through your gauntlet. The clocks are real.')],
+          doneLines: [g('gordon', 'Three contestants, safe, and all three asking whether they won anything. I have given them a police mug each.')],
+        },
+        {
+          id: 'studioCameras', type: 'hack', text: 'Cut his cameras in the order a story goes, or he loops the feed: the opening, the interval, the finale. Use the hacking device, or pull each by hand.', checkpoint: 'n3StudioEntry', retry: true,
+          terminals: [
+            { site: 'n3CamA', label: 'Camera: "The Opening"', lines: [g('oracle', 'Opening camera dark.')] },
+            { site: 'n3CamB', label: 'Camera: "The Interval"', lines: [g('oracle', 'Interval. One left.')] },
+            { site: 'n3CamC', label: 'Camera: "The Finale"', lines: [g('oracle', 'And the finale. Every screen in the Loop just went to a test card. He hates test cards.')] },
+          ],
+          ordered: true, hold: 5, timer: 70,
+          failTitle: 'FEED LOOPED', failText: 'Out of order: the feed rolled back to the opening titles. Again, beginning to end.',
+          failLines: [g('riddler', 'Out of order! You cannot have a finale before an interval. What are you, a critic?')],
+          lines: [
+            g('riddler', 'Tamper with my cameras and I will run the whole show again. Unless you know how a story goes. Beginning, middle, end. Even a bat knows that.'),
+            g('oracle', 'Each camera has its name on a card. And the new device Lucius sent you cracks them from range, if you would rather not walk.'),
+          ],
+        },
+        {
+          id: 'studioCase', type: 'caseboard', text: 'The floor manager ran with the master tape. Before you go after her: how did he pick his contestants? Four pieces, then the board.', checkpoint: 'n3StudioEntry',
+          caseTitle: 'Chosen at Random', blurb: 'Three strangers, a quiz page and a show that knew their names before they did.',
+          prompt: 'How did he choose tonight\'s contestants? In order.',
+          evidence: [
+            { id: 'page', site: 'n3StudioA', glyph: 'print', label: 'The Gazette quiz page', text: 'Last Sunday\'s puzzle page, with a prize draw. Three entries pinned to a board, circled.', lines: [g('oracle', 'The Gazette\'s Sunday quiz, with a prize draw. Three entries pinned up and circled. Our contestants.')] },
+            { id: 'list', site: 'n3StudioB', glyph: 'object', label: 'A route list', text: 'Each contestant\'s address, beside the Batman sighting nearest to it this month.', lines: [g('oracle', 'Each address has a Batman sighting next to it. He did not pick them at random. He picked people who had seen you.')] },
+            { id: 'van', site: 'n3StudioC', glyph: 'mark', label: 'Van tracks', text: 'A florist\'s van, three stops on its log tonight: a surgery, a bus depot, a student hall.', lines: [g('oracle', 'A florist\'s van, three stops tonight. He sent flowers. They opened the door.')] },
+            { id: 'badge', site: 'n3StudioD', glyph: 'drop', label: 'A dropped lanyard', text: '"A. Lark, Producer." A Gazette visitor pass clipped behind it, dated every night this week.', lines: [g('oracle', 'A lanyard. A. Lark, producer. With a Gazette visitor pass behind it, used every night this week.'), g('alfred', 'Somebody at the newspaper has been very hospitable, sir.')] },
+          ],
+          cards: [
+            { id: 'quiz', text: 'Readers enter the Gazette\'s Sunday quiz.' },
+            { id: 'match', text: 'The entries are matched against the month\'s Batman sightings.' },
+            { id: 'flowers', text: 'A florist\'s van knocks on three doors tonight.' },
+            { id: 'booths', text: 'The three who saw Batman are locked in booths on air.' },
+          ],
+          order: ['quiz', 'match', 'flowers', 'booths'],
+          lines: [g('oracle', 'His floor manager left in a hurry and left things behind. Detective vision, quickly. Then we chase.')],
+          readyLines: [g('oracle', 'Board is up.')],
+          solvedLines: [g('oracle', 'He is collecting witnesses to you. And the producer has a pass to the Gazette. She is in a car leaving the plaza now, with the tape. Do not stop her. Follow her.')],
+        },
+        {
+          id: 'studioCar', type: 'board', text: 'The producer is driving off with the master tape. The Batmobile is on the street east of the plaza.', site: 'n3StudioCar', talk: 'over', checkpoint: 'n3StudioEntry',
+          nudge: g('alfred', 'The car is on the street on the east side of the plaza, sir. It is not in the shot. I checked.'),
+          lines: [g('oracle', 'Small grey car, north up the street. She is the one who knows who has been watching you. Let her lead.')],
+        },
+        {
+          id: 'studioTail', type: 'carTail', text: 'Tail the producer\'s car. Hang back: if she sees you, the tape goes in the river.', from: 'n3StudioFrom', model: 'sedan_deco', nodes: 6, checkpoint: 'n3StudioEntry',
+          lines: [g('oracle', 'There she goes. Three car lengths, more at the lights.')],
+          spottedLines: [g('oracle', 'She has seen you. She is going round the block. Drop back, I have her on the cameras he has not painted yet.')],
+          lostLines: [g('oracle', 'Lost her behind a bus. Picking her up again on the next corner. Closer, but not much.')],
+          arrivedLines: [
+            g('oracle', 'She parked by the Gazette loading bay and went in with a visitor pass. The tape is in the building. Gordon can have a warrant by breakfast.'),
+            g('oracle', 'And the plates\' address is still waiting. West side of the Loop, an alley depot.'),
+          ],
+        },
+      ],
+    },
     {
       id: 'm3Alley', title: 'Question Mark Delivery', rewards: ['gadget:cryptographicSequencer'], checkpoint: 'n3AlleyEntry',
       steps: [
@@ -572,6 +747,44 @@ export default {
             g('oracle', 'A street map of the Loop with one block ringed in green. Wayne Tower. And a note: "He will go there last. He always does."'),
             g('alfred', 'I should not take that personally, sir. I do, but you should not.'),
           ],
+        },
+      ],
+    },
+    // [fin] The couriers' map has a second mark: a lot on the canal road where his question-mark
+    // drones sit guarding the getaway for the tower delivery. Battle mode, then the control van.
+    {
+      id: 'm3Lightning', title: 'Lightning Round', checkpoint: 'n3LightCar', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'lightBoard', type: 'board', text: 'The map has a second mark: a lot on the canal road, south of the Loop. The Batmobile is on the street north of the Exchange.', site: 'n3LightCar', talk: 'over',
+          nudge: g('alfred', 'The car is on the north-south street above the Exchange, sir. I parked it facing the right way for once.'),
+          lines: [
+            g('oracle', 'Look at the map again. One more ring, small, on the canal road south of the Loop, with a lightning bolt drawn in it. Traffic cameras there show six remote tanks parked in a lot. Painted green. With question marks.'),
+            g('riddler', 'You found the lightning round! Six of my little quizmasters. Each one asks one question, very loudly, with a cannon.'),
+          ],
+        },
+        {
+          id: 'lightBattle', type: 'battle', text: 'Six question-mark drone tanks in the canal lot. Battle mode: break them all.', site: 'n3Lot', drones: 6, checkpoint: 'n3LightCar',
+          lines: [g('oracle', 'They are guarding the road out of the Loop: the way his crew means to leave the tower tonight. Break them and that road is closed.')],
+        },
+        {
+          id: 'lightChase', type: 'chase', text: 'The drones were driven from a van, and it is running north. Ram it three times.', site: 'n3Lot', checkpoint: 'n3LightCar',
+          path: [{ x: -150, z: -600 }, { x: -150, z: -539 }, { x: -30, z: -539 }, { x: -30, z: -593 }, { x: -90, z: -593 }],
+          van: { type: 'van_delivery', color: 0x2f7a3a, toast: 'Stop the quiz van. Ram it three times!', label: 'QUIZ VAN' },
+          lines: [g('oracle', 'A green van with a dish on the roof just pulled out of the lot. That is the remote. Stop it before it finds six more.')],
+        },
+        {
+          id: 'lightFight', type: 'fight', fight: 'lotCrew', text: 'The van\'s crew has bailed out at the lot. Clear them.', checkpoint: 'n3LightCar',
+          lines: [v('quizCrew', 'He broke all six! Do we get paid for six?'), v('quizCrew', 'We get paid for winning. Which is a no.')],
+        },
+        {
+          id: 'lightScan', type: 'scan', text: 'Detective vision: the van, its case and the map on its dashboard.', checkpoint: 'n3LightCar', radius: 4,
+          points: [
+            { site: 'n3LotVan', lines: [g('oracle', 'The controls for the drones, and a pager. It went off ten minutes ago with one word: "lobby".')] },
+            { site: 'n3LotCase', lines: [g('oracle', 'An armoured case, empty. The same make as the one on the Lower Gotham deck. Whatever was in it went to the tower.')] },
+            { site: 'n3LotMap', lines: [g('oracle', 'And the map. Every route marked, every route ending at Wayne Tower. The delivery went to the lobby.')] },
+          ],
+          lines: [g('oracle', 'Before the police tow it: three things in the van.')],
         },
       ],
     },
@@ -749,6 +962,69 @@ export default {
             g('oracle', 'Relay is down. Every screen in the Loop just went to static, and for the first time tonight he does not know where you are.'),
             g('riddler', 'Hello? Hello! That was MY relay! Do you know how long it takes to train a pigeon? ...Fine. The Exchange steps. Come and be wrong in person.'),
           ],
+        },
+      ],
+    },
+    // [fin] The relay kept a log of every sighting it passed on, and who sent it: the producer with
+    // the Gazette pass, Ada Lark, transmitting from the roof of the Marquee Theatre.
+    {
+      id: 'm3Leak', title: 'The Producer', checkpoint: 'n3TheatreEntry', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'toTheatre', text: 'The relay\'s log names its source: the producer, Ada Lark, on the roof of the Marquee Theatre. Get onto the roof across the street, west of it.', site: 'n3TheatreEntry', radius: 7,
+          nudge: g('oracle', 'Marquee Row. The theatre is the block with the sign frame on the roof. The lower roof across the street to the west looks straight onto it.'),
+          lines: [
+            g('oracle', 'The relay core kept a log. Every sighting it passed to the nest came from one transmitter, signed off "A.L.". The producer. She is still transmitting, from the roof of the Marquee Theatre.'),
+            g('gordon', 'Lark. I have a Gazette visitor log with her name on it every night this month, and a night editor who says she brought very good pastries.'),
+          ],
+          banter: [g('riddler', 'Static, static, static. You cannot imagine how dull it is not knowing where you are. Is this how everyone else lives?')],
+        },
+        {
+          id: 'theatreRoom', type: 'fight', fight: 'theatre', text: 'The theatre roof. Six of Lark\'s minders round her transmitter. Glide across and take them silently, before she can broadcast where you are.', checkpoint: 'n3TheatreEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('lark', 'Positions. If he comes, he comes from the west, he always comes from the west. It is on page four.'),
+            v('quizCrew', 'What if he has read page four?'),
+          ],
+        },
+        {
+          id: 'larkFight', type: 'fight', fight: 'larkGuard', text: 'Lark has called up her doorman and his friends. Shields first, then the big one.', checkpoint: 'n3TheatreEntry',
+          lines: [v('lark', 'Front of house! Front of house to the roof!'), v('doorman', 'I am a doorman. This is a roof. I want that noted.')],
+        },
+        {
+          id: 'larkCase', type: 'caseboard', text: 'Lark\'s transmitter and her desk. Work out how the watchers got your routes: four pieces, then the board.', checkpoint: 'n3TheatreEntry',
+          caseTitle: 'Sources', blurb: 'A month of sightings, a producer with a press pass, and a city full of people who would rather talk to a newspaper than the police.',
+          prompt: 'How did the watchers learn every route you take? In order.',
+          evidence: [
+            { id: 'ads', site: 'n3LarkA', glyph: 'print', label: 'A classified advert', text: '"Seen the Bat? Tell us where. Cash for every sighting." Run every day for a month on the Gazette\'s back page.', lines: [g('oracle', 'A small advert in the Gazette, every day for a month. Cash for every Batman sighting. People wrote in.')] },
+            { id: 'cards', site: 'n3LarkB', glyph: 'object', label: 'Index cards', text: 'Hundreds of reply cards, each one a time and a rooftop, sorted by Lark into routes.', lines: [g('oracle', 'Hundreds of reply cards. A rooftop and a time on each. She sorted them into routes by hand.')] },
+            { id: 'set', site: 'n3LarkC', glyph: 'wave', label: 'The transmitter', text: 'Tuned to the nest across from Wayne Tower. Its log matches the relay\'s, sighting for sighting.', lines: [g('oracle', 'Her transmitter, tuned to the nest. Its log matches the relay\'s exactly.')] },
+            { id: 'cheque', site: 'n3LarkD', glyph: 'drop', label: 'A cheque stub', text: 'Payment for the adverts, from the same shell company that bought the Narrows land options.', lines: [g('oracle', 'And who paid for the adverts. The same shell company that bought up the Narrows land. That is where his money comes from.')] },
+          ],
+          cards: [
+            { id: 'advert', text: 'A shell company pays for an advert asking readers for Batman sightings.' },
+            { id: 'replies', text: 'Readers send in times and rooftops for cash.' },
+            { id: 'sort', text: 'Lark sorts the replies into routes.' },
+            { id: 'send', text: 'She transmits the routes to the watchers on the nest.' },
+          ],
+          order: ['advert', 'replies', 'sort', 'send'],
+          lines: [g('oracle', 'Her desk is on the roof, under the sign. Four things, detective vision.')],
+          readyLines: [g('oracle', 'Board is up.')],
+          solvedLines: [
+            g('oracle', 'Not surveillance. Gossip, bought by the inch. And Lark has just done the one thing she can still do: she has phoned the police tip line and told them exactly where you are.'),
+            v('dispatch', 'All Loop units: a reliable caller places Batman on the Marquee Theatre roof. Detain on sight.'),
+          ],
+        },
+        {
+          id: 'larkHeat', type: 'escape', level: 2, at: 'n3Theatre', hide: 'n3Lookout', mercy: 120, text: 'Lark gave the police your position. Lose them: off the roof, out of sight, and up somewhere they will not look.', checkpoint: 'n3TheatreEntry',
+          lines: [
+            g('oracle', 'Two cars on Marquee Row and a third coming. Gordon cannot call them off without saying why. Get out of their sight. The tall block north of the canyon has a quiet roof.'),
+            g('gordon', 'I am on my way to arrest a producer. Do not make me arrest a bat on the way.'),
+          ],
+          hintLines: [g('oracle', 'They are searching the theatre. Put a building between you and them and stay off the street.')],
+          doneLines: [g('oracle', 'They have lost you. Gordon has Lark, her cards and her pastries. Now the Exchange.')],
+          mercyLines: [g('gordon', 'I have told them the tip was a prank. They believe me, mostly. Go.')],
+          caughtLines: [g('oracle', 'They had you cornered. Gordon talked them down. Again, and higher.')],
         },
       ],
     },

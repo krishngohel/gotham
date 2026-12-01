@@ -18,6 +18,8 @@ const BEFORE = {
   n4: ['n4Recap', 'n4Start', 'n4Scan', 'n4MarketFight', 'n4Highway', 'n4RookeryRoom', 'n4Canister', 'n4Board', 'n4Chase', 'n4Dilemma', 'n4ClinicVisit', 'n4GymFight', 'n4Ostrow', 'n4Twist', 'n4ToAlley', 'n4Fear', 'n4AlleyFight', 'n4ToStack', 'n4IfHurt', 'n4StackGuard', 'n4Climb', 'n4Boss', 'n4Sample', 'n4End'],
   n5: ['n5Recap', 'n5Start', 'n5Scan', 'n5ToFurnace', 'n5FurnaceFight', 'n5Silos', 'n5Vista', 'n5Board', 'n5Chase', 'n5Dilemma', 'n5Ribbon', 'n5CrusherFight', 'n5ToRoundhouse', 'n5RoundhouseRoom', 'n5Ledger', 'n5Twist', 'n5Choice', 'n5WorkersFight', 'n5CoresFight', 'n5ToPlant', 'n5IfCold', 'n5PlantGuard', 'n5Roof', 'n5Boss', 'n5Core', 'n5End'],
 };
+// [fin] Missions a later round added (tests/unit/missionsFinN2N5.test.js checks them): left out of this round's counts.
+const FIN = ['m4Orphanage', 'm4Lab', 'm4Sexton', 'm5Brownout', 'm5Rime', 'm5Main', 'm5Sionis'];
 const ADDED = {
   n4: { m4Case: ['n4ToChinatown', 'n4CaseScan', 'n4Deduce', 'n4WrongFireworks', 'n4WrongTemple', 'n4BackToKettle', 'n4KettleYard', 'n4Runner', 'n4Satchel', 'n4KettleDoor'], m4Broker: ['n4Kettle', 'n4ToQuay', 'n4QuayRoom', 'n4Stabiliser', 'n4Cranes', 'n4CranesDone', 'n4DockRoom', 'n4Book'], m4Cordon: ['n4ToCordon', 'n4Hunted', 'n4Strays', 'n4ElRescue', 'n4HuntedAgain', 'n4Doses'], m4Balloons: ['n4ToWingRoof', 'n4BalloonsUp', 'n4LaunchFight', 'n4Manifest', 'n4BalloonsEast', 'n4HeliumBoard', 'n4HeliumChase'] },
   n5: { m5Pressure: ['n5ToCabin', 'n5Valves', 'n5Gantry', 'n5CapShut', 'n5Hatch'], m5Odessa: ['n5ToOdessa', 'n5TruckScan', 'n5Bearings', 'n5ToClub', 'n5Club', 'n5ToBathRoof', 'n5BathRoom', 'n5Codes'], m5Freight: ['n5ViaductRun', 'n5PensRoom', 'n5Reefer', 'n5PensHold'], m5Ice: ['n5Board2', 'n5IceBattle', 'n5ControlChase'] },
@@ -60,7 +62,7 @@ describe('[m45] Nights Four and Five: the step graphs', () => {
         for (const s of list) expect(BEFORE[id]).not.toContain(s);
         expect(m.title.length).toBeGreaterThan(3);
       }
-      expect(night.missions).toHaveLength(id === 'n4' ? 13 : 13);
+      expect(night.missions.filter((m) => !FIN.includes(m.id))).toHaveLength(13); // [fin] the later round's missions are checked in missionsFinN2N5.test.js
     });
     it(`${id}: a save parked on any old step still walks to the night's end`, () => {
       for (const from of BEFORE[id].slice(0, -1)) walk(steps, from);
@@ -112,7 +114,7 @@ describe('[m45] Nights Four and Five: the step graphs', () => {
     expect(night.sites[steps[i].site].y).toBeGreaterThan(40);
   });
   it('n4: the new missions sit where the plot needs them', () => {
-    const order = nightById('n4').missions.map((m) => m.id);
+    const order = nightById('n4').missions.map((m) => m.id).filter((m) => !FIN.includes(m)); // [fin]
     expect(order).toEqual(['m4Fog', 'm4Market', 'm4Highway', 'm4Rookery', 'm4Case', 'm4Broker', 'm4Ambulance', 'm4Cordon', 'm4Clinic', 'm4Alley', 'm4Balloons', 'm4Stack', 'm4After']);
   });
   it('n4: the hunt is an hunted step with a place to hide, a retry and every line it can say', () => {
@@ -165,7 +167,7 @@ describe('[m45] Nights Four and Five: the step graphs', () => {
     // Either side of the shelter dilemma plays the Odessa missions; either side of the fork plays Black Ice.
     for (const side of ['bruce', 'batman']) expect(walk(steps, 'n5Dilemma', (s) => (s.id === 'n5Dilemma' ? side : null))).toEqual(expect.arrayContaining(['n5ToOdessa', 'n5PensRoom', 'n5ToRoundhouse']));
     for (const opt of ['workers', 'cores']) expect(walk(steps, 'n5Choice', (s) => (s.id === 'n5Choice' ? opt : null))).toEqual(expect.arrayContaining(['n5Board2', 'n5IceBattle', 'n5ToPlant']));
-    expect(nightById('n5').missions.map((m) => m.id)).toEqual(['m5Frost', 'm5Steel', 'm5Pressure', 'm5Silos', 'm5Reefer', 'm5Shelter', 'm5Odessa', 'm5Freight', 'm5Roundhouse', 'm5Choice', 'm5Ice', 'm5Plant', 'm5After']);
+    expect(nightById('n5').missions.map((m) => m.id).filter((m) => !FIN.includes(m))).toEqual(['m5Frost', 'm5Steel', 'm5Pressure', 'm5Silos', 'm5Reefer', 'm5Shelter', 'm5Odessa', 'm5Freight', 'm5Roundhouse', 'm5Choice', 'm5Ice', 'm5Plant', 'm5After']);
   });
   it('n5: the viaduct run goes one way, south, along the deck', () => {
     const night = nightById('n5');

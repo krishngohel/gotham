@@ -21,6 +21,13 @@ import { W, route } from '../rooms.js';
 //              wall emitters, the honest shift locked in the blocks on a clock, the Penguin in Cell 1
 //   m8Copies   the file was copied: a laundry truck over the causeway, its drone escort on the
 //              docks road, and two copies already delivered (one to Ostrow, one to Arkham)
+// [fin8] Three more for the hour (tests/unit/missionsFinN6N9.test.js, scripts/night-length.mjs):
+//   m8Lantern     the burnt block was a kidnapping: a case by the gate, a tyre trail to the Yards
+//                 pens (a predator room) and the stallholders' padlocks against the pen hands
+//   m8Garage      Garrick Stone leaves Wayne Tower: a tail to the Narrows rookery (a predator room)
+//                 and a case board on how a board member came to work for Sionis
+//   m8OstrowCopy  Ostrow's car pinned under the Monarch balcony (a predator room on Night One's
+//                 balcony), her officers pulled clear, and the charge under her car
 
 const SITES = {
   n8Lobby: { x: 0, y: 0, z: -433 },
@@ -66,6 +73,29 @@ const SITES = {
   n8DoorB: { x: 142, y: 2.2, z: 386 },
   n8CarGate: { x: 104, y: 2.2, z: 343, yaw: -Math.PI / 2 },
   n8DocksRoad: { x: 90, y: 0, z: 148 },
+  // [fin8] Lantern Street (the burnt block by the gate, then the Yards livestock pens)
+  n8PensEdge: { x: -514, y: 0.15, z: 2 },
+  n8Pens: { x: -514, y: 0.15, z: 27 },
+  n8PensPerch: { x: -546.5, y: 6.2, z: 28 },
+  n8PenA: { x: -528, y: 0.15, z: 20 },
+  n8PenB: { x: -500, y: 0.15, z: 20 },
+  n8PenC: { x: -514, y: 0.15, z: 36 },
+  // [fin8] Garage B2 (Wayne Tower, the Loop streets, the Narrows rookery)
+  n8TowerGarage: { x: 0, y: 0.2, z: -433 },
+  n8GarageCar: { x: -90, y: 0, z: -359, yaw: Math.PI / 2 },
+  n8StoneFrom: { x: -30, y: 0, z: -359 },
+  n8Rookery: { x: -340, y: 0, z: -448 },
+  n8RookeryEntry: { x: -350, y: 20.4, z: -454 },
+  n8Briefcase: { x: -338, y: 0, z: -446 },
+  n8Diary: { x: -346, y: 0, z: -452 },
+  n8StoneKeys: { x: -332, y: 0, z: -444 },
+  n8Ticket: { x: -340, y: 0, z: -462 },
+  // [fin8] Ostrow's Copy (the Monarch Theatre: its balcony and the street below it)
+  n8OstrowCar: { x: 216, y: 0, z: -60 },
+  n8OstrowSeat: { x: 222, y: 0, z: -52 },
+  n8OstrowCuff: { x: 222, y: 0, z: -68 },
+  n8BombA: { x: 212, y: 0, z: -64 },
+  n8BombB: { x: 220, y: 0, z: -56 },
 };
 
 const ROOMS = {
@@ -145,6 +175,56 @@ const ROOMS = {
       { type: 'knife', route: route('pingpong', W(164, 2.2, 345, 2, Math.PI / 2), W(176, 2.2, 345, 2, -Math.PI / 2)) },
     ],
   },
+  // [fin8] The Yards livestock pens (Night Five's room geometry, checked there): the stallholders
+  // the False Faces took off Lantern Street, held in the pens until their families pay.
+  pensRoom: {
+    id: 'pensRoom', site: 'n8Pens', entry: 'n8PensPerch', radius: 28, gang: 'blackMask',
+    lights: [{ x: -522, y: 3.6, z: 31, r: 5, post: true }, { x: -499, y: 3.6, z: 23.5, r: 4.5, post: true }, { x: -534, y: 3.6, z: 15.5, r: 4, post: true }],
+    fill: [{ x: -514, y: 9, z: 26, ground: 0.15, color: 0xffd9a0 }],
+    cover: [{ x: -526, y: 0.15, z: 26, w: 1.6, d: 2.6, h: 1.5 }, { x: -505, y: 0.15, z: 30.5, w: 2.6, d: 1.4, h: 1.5 }, { x: -516, y: 0.15, z: 15.5, w: 2.4, d: 1.4, h: 1.4 }, { x: -494, y: 0.15, z: 28, w: 1.4, d: 1.4, h: 1.2 }],
+    huddle: { x: -514, y: 0.15, z: 27 },
+    squad: [
+      { type: 'pistol', route: route('pingpong', W(-534, 0.15, 24, 2, Math.PI / 2), W(-492, 0.15, 24, 2.5, -Math.PI / 2)) },
+      { type: 'lieutenant', route: route('pingpong', W(-496, 0.15, 33, 2.5, -Math.PI / 2), W(-530, 0.15, 33, 2.5, Math.PI / 2)) },
+      { type: 'medic', route: route('pingpong', W(-519, 0.15, 28.5, 3, Math.PI / 2), W(-508, 0.15, 28.5, 3, -Math.PI / 2)) },
+      { type: 'knife', route: route('loop', W(-536, 0.15, 14), W(-502, 0.15, 14, 1.5, 0), W(-502, 0.15, 17), W(-536, 0.15, 17, 1.5, Math.PI)) },
+      { type: 'sniper', route: route('pingpong', W(-490, 0.15, 14, 3, -Math.PI / 2), W(-490, 0.15, 34, 3, -Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(-512, 0.15, 32, 2, 0), W(-512, 0.15, 23, 2, Math.PI)) },
+    ],
+  },
+  // [fin8] The Narrows rookery yard (Night Four's room geometry): where Garrick Stone's chauffeur
+  // meets the False Faces who carry for Sionis. A rifleman on the roof, the rest in the yard.
+  rookeryRoom: {
+    id: 'rookeryRoom', site: 'n8Rookery', entry: 'n8RookeryEntry', radius: 18, gang: 'blackMask',
+    lights: [{ x: -340, y: 3.2, z: -446, r: 5, post: true }, { x: -340, y: 3.2, z: -461, r: 3.5, post: true }, { x: -332, y: 3.2, z: -454, r: 3.5, post: true }],
+    fill: [{ x: -340, y: 9, z: -452, ground: 0, color: 0xffd9a0, pool: 6 }],
+    cover: [{ x: -346, y: 0, z: -449.6, w: 1.4, d: 1.2, h: 1.3 }, { x: -333, y: 0, z: -449.6, w: 1.4, d: 1.2, h: 1.3 }, { x: -336, y: 0, z: -447.6, w: 1.2, d: 1.0, h: 1.1 }, { x: -344, y: 0, z: -458, w: 1.4, d: 1.2, h: 1.3 }],
+    huddle: { x: -340, y: 0, z: -446 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(-330, 13.6, -464, 2.5, -Math.PI / 2), W(-330, 13.6, -453, 2.5, -Math.PI / 2)) },
+      { type: 'grunt', route: route('pingpong', W(-348, 0, -446, 2, 0), W(-330, 0, -446, 2, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(-340, 0, -466, 2, Math.PI), W(-340, 0, -452, 3, 0)) },
+      { type: 'pistol', route: route('pingpong', W(-332, 0, -444, 1.5, Math.PI), W(-346, 0, -444, 1.5, 0)) },
+      { type: 'lieutenant', route: route('pingpong', W(-346, 0, -462, 2.5, Math.PI / 2), W(-334, 0, -462, 2.5, -Math.PI / 2)) },
+      { type: 'knife', route: route('pingpong', W(-336, 0, -456, 3, Math.PI), W(-344, 0, -452, 3, 0)) },
+    ],
+  },
+  // [fin8] The Monarch Theatre balcony (Night One's balcony deck, 13 m up over the street): the
+  // riflemen pinning Detective Ostrow's car below. All on the deck, walking its length.
+  balconyRoom: {
+    id: 'balconyRoom', site: 'monarchBalcony', entry: 'monarchBalconyEntry', radius: 22, gang: 'blackMask',
+    lights: [{ x: 200.6, y: 15.6, z: -70, r: 3.5 }, { x: 200.6, y: 15.6, z: -60, r: 3.5 }, { x: 200.6, y: 15.6, z: -50, r: 3.5 }],
+    fill: [{ x: 210, y: 18, z: -60, ground: 13, color: 0xffd9a0, pool: 5 }],
+    cover: [{ x: 203, y: 13, z: -74, w: 1.4, d: 1.4, h: 1.1 }], // and the balcony's own two planters (src/world/stealthSets.js)
+    huddle: { x: 203, y: 13, z: -60 },
+    squad: [
+      { type: 'sniper', route: route('pingpong', W(204.8, 13, -76, 3, Math.PI / 2), W(204.8, 13, -64, 3, Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(201.2, 13, -76, 2, Math.PI), W(201.2, 13, -44, 2, 0)) },
+      { type: 'rifle', route: route('pingpong', W(204.8, 13, -58, 1.5, Math.PI / 2), W(204.8, 13, -44, 1.5, Math.PI / 2)) },
+      { type: 'pistol', route: route('pingpong', W(202.8, 13, -47, 4, Math.PI / 2), W(202.8, 13, -52, 4, Math.PI / 2)) },
+      { type: 'lieutenant', route: route('pingpong', W(203, 13, -70, 3, Math.PI / 2), W(203, 13, -62, 3, Math.PI / 2)) },
+    ],
+  },
 };
 
 // [missions] Fill light for the new open-air fights (src/story/rooms.js `night.lit`): no set piece
@@ -152,6 +232,8 @@ const ROOMS = {
 const LIT = [
   { id: 'n8LitBank', fill: [{ x: -314, y: 9, z: 168, ground: 0, color: 0xffd9a0, pool: 12 }] },
   { id: 'n8LitYard', fill: [{ x: 165, y: 11, z: 381, ground: 2.2, color: 0xdfe8ff, pool: 6.5, reach: 18 }] },
+  // [fin8] the street under the Monarch balcony (Ostrow's car)
+  { id: 'n8LitMonarch', fill: [{ x: 218, y: 10, z: -60, ground: 0, color: 0xffd9a0, pool: 9, reach: 20 }] },
 ];
 
 const FIGHTS = {
@@ -171,6 +253,14 @@ const FIGHTS = {
   fork: { site: 'n8Fork', radius: 15, gang: 'blackMask', act: 5, district: 'chinatown', waves: [{ budget: 9, ring: 8, lead: 'shield' }, { budget: 10, ring: 9, lead: 'sniper' }] },
   walk: { site: 'n8Walk', radius: 13, gang: 'blackMask', act: 5, district: 'chinatown', waves: [{ budget: 9, ring: 7, lead: 'rifle' }, { budget: 11, ring: 8, lead: 'baton' }] },
   bath: { site: 'n8Bath', radius: 11, gang: 'blackMask', act: 4, district: 'chinatown', waves: [{ budget: 4, ring: 5 }] },
+  // [fin8]
+  pens: { stealth: 'pensRoom' },
+  rookery: { stealth: 'rookeryRoom' },
+  balcony: { stealth: 'balconyRoom' },
+  // The pen hands, back from the gate with the ransom list, while the locks are being broken.
+  pensGuard: { site: 'n8Pens', radius: 20, gang: 'blackMask', act: 5, district: 'yards', waves: [{ budget: 9, spots: [[-14, -6], [12, -8], [-10, 10], [14, 8], [0, -12], [-4, 4]], lead: 'lieutenant' }, { budget: 10, ring: 8, lead: 'heavy' }] },
+  // The ambush crew round Ostrow's car, once the balcony is quiet.
+  ambush: { site: 'n8OstrowCar', radius: 13, gang: 'blackMask', act: 5, district: 'core', waves: [{ budget: 9, spots: [[-8, -6], [8, -8], [-6, 9], [9, 7], [0, -11], [3, 2]], lead: 'shield' }, { budget: 10, ring: 7, lead: 'baton' }] },
 };
 
 const SCENES = {
@@ -298,6 +388,63 @@ const NIGHT = {
         },
       ],
     },
+    // [fin8] ------------------------------------------------------------ Lantern Street
+    {
+      id: 'm8Lantern', title: 'Lantern Street', checkpoint: 'n8Gate', rewards: ['xp:300'],
+      steps: [
+        {
+          id: 'n8Arson', type: 'case', text: 'The block by the gate: who lit it, and where did the stallholders go?', checkpoint: 'n8Gate',
+          lines: [
+            v('stallholder', 'They took Mrs. Leung and her sons, and the man who sells the lanterns. Masks, a van, no words. They said the families would get a telephone call.'),
+            g('oracle', 'Kidnap for ransom, on the night he needs money most. Detective vision on the block before the brigade washes it away.'),
+          ],
+          case: {
+            title: 'Lantern Street', scene: 'chinatownGate',
+            blurb: 'A fire to empty the street, a van to fill, and a ransom list in the post by morning.',
+            evidence: [
+              { id: 'cans', at: { site: 'chinatownGate', dx: -6, dz: 4 }, glyph: 'object', label: 'Jerrycans, the Burners\' make', text: 'The same cans as on the lower deck last night. Firefly\'s crews were paid off yesterday. Some of them found new work by morning.', lines: [g('oracle', 'Burner cans. His arsonists went freelance the moment Firefly went in the van. Sionis hired them by the hour.')] },
+              { id: 'mask', at: { site: 'chinatownGate', dx: 5, dz: 2 }, glyph: 'mark', label: 'A melted white mask', text: 'A False Face mask, dropped in the fire. Inside the brim, in marker: a shift number and "PENS 3".', lines: [g('oracle', '"Pens three." That is not a Chinatown address. The livestock pens in the Yards are numbered.')] },
+              { id: 'van', at: { site: 'chinatownGate', dx: 2, dz: -6 }, glyph: 'print', label: 'Van tracks through the ash', text: 'A heavy van, backed up to the lantern shop after the fire started, and away west before the brigade arrived.', lines: [g('batman', 'They backed in after the fire took. The fire was the cover. The van was the job.')] },
+              { id: 'list', at: { site: 'chinatownGate', dx: -3, dz: -4 }, glyph: 'drop', label: 'A typed ransom list', text: 'Six names, six prices, six family telephone numbers. A total at the bottom, circled, in the same hand as the Wolf Point debt papers.', lines: [g('oracle', 'Six names, a price on each. The total is exactly the instalment Stone was carrying in that case. He is making up the money we took off him.')] },
+            ],
+            reconstruct: {
+              prompt: 'How was Lantern Street emptied, in order?',
+              lines: [g('oracle', 'Four things, one plan. Put them in order.')],
+              cards: [
+                { id: 'van', text: 'A van backed up to the lantern shop and took the stallholders west.' },
+                { id: 'list', text: 'A ransom list was typed: six names, one total.' },
+                { id: 'hire', text: 'Sionis hired Firefly\'s out of work Burners by the hour.' },
+                { id: 'fire', text: 'The block was set alight to clear the street.' },
+              ],
+              order: ['hire', 'list', 'fire', 'van'],
+            },
+            trail: { kind: 'tyre', text: 'The van\'s tracks, west out of Chinatown toward the Yards', points: ['odessaClubDoor', 'yardsGate', 'n8PensEdge'] },
+            trailLines: [g('oracle', 'They planned the ransom before they lit the match. Follow the van: west, through Odessa, into the Yards.')],
+            solvedLines: [g('oracle', 'Pens three. Six of them on the pen walkways and the stallholders in the end pens, sitting on straw. A lieutenant with a telephone, making the calls.')],
+          },
+        },
+        {
+          id: 'n8PensRoom', type: 'fight', fight: 'pens', text: 'The livestock pens: six False Faces and a lieutenant making ransom calls. Quietly: the families are on the telephone.', tutorial: ['crouch', 'silent'],
+          lines: [v('falseFace', 'Hello, is that the Leung family? We have your mother. She says to tell you she is fine and we are idiots.'), v('falseFace', 'Do not repeat what she says!')],
+        },
+        {
+          id: 'n8PensRescue', type: 'rescue', text: 'Three pens padlocked, and the pen hands are coming back. Break the locks before they move the hostages.', checkpoint: 'n8PensEdge', retry: true,
+          timer: 140, hold: 2.4, guard: 'pensGuard', prop: 'crate', workLabel: 'BREAKING THE LOCK',
+          captives: [
+            { id: 'leung', site: 'n8PenA', label: 'Mrs. Leung', lines: [v('mrsLeung', 'Forty years on that street. Two fires, one flood, and now this. Help my boys first.')] },
+            { id: 'sons', site: 'n8PenB', label: 'The Leung brothers', lines: [v('stallholder', 'They asked our mother for her bank details and she gave them a lecture on manners. It took twenty minutes.')] },
+            { id: 'lanterns', site: 'n8PenC', label: 'The lantern maker', lines: [v('stallholder', 'They burned my shop. Every lantern. Do you know how long a paper lantern takes? Neither do they.')] },
+          ],
+          lines: [g('oracle', 'Three pens, three padlocks, and the pen hands are coming back from the gate. A guard standing over a lock stops you opening it.'), v('falseFace', 'Lights are out in pens three. Somebody check on the lieutenant. Somebody check on the money.')],
+          mopUpLines: [g('gordon', 'Patrol cars at the Yards gate. Whoever is still standing in there is yours.')],
+          failLines: [g('oracle', 'They moved them into a van before you got the last lock. It is circling the Yards. Again, from the edge of the pens.')],
+          doneLines: [
+            v('mrsLeung', 'You tell the man in the black mask that I do not pay ransoms. I pay rent, and I pay it on time.'),
+            g('alfred', 'Six people home before the dumplings go cold, sir. I believe that is the Chinatown standard for a rescue.'),
+          ],
+        },
+      ],
+    },
     // [missions] ------------------------------------------------------------ Paper Trail
     {
       id: 'm8Paper', title: 'Paper Trail', checkpoint: 'quayDock', rewards: ['xp:300'],
@@ -418,7 +565,68 @@ const NIGHT = {
           batman: { site: 'quayCraneNorth', radius: 5, label: 'Back up the crane', lines: [v('ostrow', 'A scanner. A map. Five men asleep in a row. And nobody here.'), v('ostrow', 'I said one day I would look up.'), v('ostrow', 'Goodnight, whoever you are. Mind the jib.')],
             miss: { effects: { suspicion: { detective: -3 }, threads: { detective: 0.6 } }, lines: [] } },
           timeoutBranch: 'bruce',
-          branches: { bruce: 'n8ToTower', batman: 'n8ToTower' },
+          branches: { bruce: 'n8ToGarage', batman: 'n8ToGarage' }, // [fin8] was n8ToTower: Garage B2 comes first
+        },
+      ],
+    },
+    // [fin8] ------------------------------------------------------------ Garage B2
+    {
+      id: 'm8Garage', title: 'Garage B2', checkpoint: 'n8TowerGarage', rewards: ['xp:300'],
+      steps: [
+        {
+          id: 'n8ToGarage', text: 'The bagman\'s pass was for Wayne Tower, garage level B2. Stone\'s car is still there. Back to the Loop.', site: 'n8TowerGarage', radius: 10,
+          nudge: g('oracle', 'East over the river into the Loop. Wayne Tower: you may have heard of it. The garage ramp is on the street side.'),
+          lines: [
+            g('oracle', 'Stone\'s chauffeur ran from the locks with nothing. Building security says Stone\'s car came back into B2 twenty minutes ago and the engine is still running.'),
+            v('lucius', 'Bruce, Garrick has just left the board room with his coat on, at midnight, telling everyone he is going home. Garrick lives in the building.'),
+          ],
+          banter: [g('alfred', 'Your own garage, sir. I do hope you remember which floor you keep the car you do not drive.')],
+        },
+        {
+          id: 'n8GarageBoard', type: 'board', text: 'The Batmobile is on the street below the El. Stone\'s car is coming up the ramp.', site: 'n8GarageCar', talk: 'over',
+          lines: [g('oracle', 'Black saloon out of the B2 ramp, Stone in the back, the chauffeur at the wheel. They did not go home. Get to the car.')],
+        },
+        {
+          id: 'n8StoneTail', type: 'tail', text: 'Tail Garrick Stone\'s car: three lengths back. He has to lead you to whoever he really works for.', from: 'n8StoneFrom', model: 'sedan_deco', nodes: 10,
+          boardText: 'Back in the Batmobile: Garrick Stone is on the move.',
+          lines: [g('oracle', 'Stay back. If he sees a tank in his mirror he goes straight to a police station and makes a speech about it.')],
+          spottedLines: [g('oracle', 'He made you. He has told the chauffeur to go round the block, slowly. Pick him up again, further back.'), g('alfred', 'He used to borrow the car you are in for the Foundation dinner, sir. He knows its shape.')],
+          lostLines: [g('oracle', 'Lost him under the El. Traffic camera has him a block on. Go.')],
+          doneLines: [g('oracle', 'He has stopped in the Narrows, by the old rookery yard. Masks on the gate. He is getting out with a briefcase.')],
+        },
+        {
+          id: 'n8ToRookery', text: 'The rookery yard in the Narrows. In over the roofs, before he hands over the case.', site: 'n8RookeryEntry', radius: 8,
+          lines: [g('oracle', 'Six False Faces in the yard and one on the roof. Stone is inside the ring, talking with his hands. Whatever is in that case, he wants the masks to have it.')],
+          banter: [g('alfred', 'A man on the Wayne board, in the Narrows, at midnight, in a camel coat. I shall be writing to the nominations committee.')],
+        },
+        {
+          id: 'n8RookeryRoom', type: 'fight', fight: 'rookery', text: 'The rookery yard: six False Faces round Garrick Stone, a lieutenant and a rifle on the roof. Silently: Stone must not get away.', tutorial: ['crouch', 'silent'],
+          lines: [v('stone', 'Tell him the board is a formality. Tell him the debt is his by Friday.'), v('falseFace', 'He wants to know why you are early.'), v('stone', 'Because there is a bat loose in my company!')],
+        },
+        {
+          id: 'n8StoneBoard', type: 'caseboard', text: 'Stone is cuffed to the rookery gate. Search the yard: four pieces of evidence, then the case board.',
+          caseTitle: 'The Inside Man', blurb: 'A board member does not sell his own company to a gangster for money alone.',
+          prompt: 'How did Garrick Stone come to work for Sionis? Put it in order.',
+          evidence: [
+            { id: 'case', site: 'n8Briefcase', glyph: 'object', label: 'Stone\'s briefcase', text: 'The Wolf Point debt papers, already signed by Stone as acting chairman, waiting only for a second signature.', lines: [g('oracle', 'He signed as acting chairman. Acting. He was expecting the chair to be empty.')] },
+            { id: 'diary', site: 'n8Diary', glyph: 'print', label: 'A pocket diary', text: 'Lunches with "R.S." every month for a year. The first one is the week Stone lost a fortune on the commodities desk.', lines: [g('oracle', 'Lunch with R.S., monthly, for a year. Roman Sionis. The first lunch is the week Stone lost eleven million dollars that were not his.')] },
+            { id: 'keys', site: 'n8StoneKeys', glyph: 'mark', label: 'A key card', text: 'A Wayne Tower master card, issued to Stone. The access log on it shows the R and D floor, every night of the last month.', lines: [g('batman', 'Research and Development. Every night.'), g('oracle', 'He was not only selling the debt. He was walking Sionis\'s people through Lucius\'s lab.')] },
+            { id: 'ticket', site: 'n8Ticket', glyph: 'drop', label: 'A one way ticket', text: 'A flight out of Gotham at six in the morning, booked tonight, in Stone\'s name. First class.', lines: [g('alfred', 'First class, sir. One does like to be comfortable while fleeing.')] },
+          ],
+          cards: [
+            { id: 'lab', text: 'Stone walks Sionis\'s people through the R and D floor at night.' },
+            { id: 'loss', text: 'Stone loses eleven million dollars that are not his.' },
+            { id: 'run', text: 'The vote fails or the money is stopped, and Stone books a flight out.' },
+            { id: 'lunch', text: 'Sionis covers the loss over lunch, and Stone owes him.' },
+          ],
+          order: ['loss', 'lunch', 'lab', 'run'],
+          lines: [g('oracle', 'Stone is cuffed to the gate and saying "lawyer" on a loop. His case, his diary, and the yard is full of the rest.')],
+          readyLines: [g('oracle', 'That is the lot. Board is up.')],
+          solvedLines: [
+            g('oracle', 'A loss, a loan, a year of favours. Every gadget in that file, he had Stone walk them past the lab to see it.'),
+            v('lucius', 'I am locking the R and D floor and changing every card in the building. Bruce, I am so sorry. I sat next to him for nine years.'),
+            g('batman', 'So did I.'),
+          ],
         },
       ],
     },
@@ -538,6 +746,53 @@ const NIGHT = {
         },
       ],
     },
+    // [fin8] ------------------------------------------------------------ Ostrow's Copy
+    {
+      id: 'm8OstrowCopy', title: 'Ostrow\'s Copy', checkpoint: 'n8DocksRoad', rewards: ['xp:300'],
+      steps: [
+        {
+          id: 'n8ToMonarch', text: 'Ostrow picked up her copy of the file and drove off with it. Her radio just went quiet outside the Monarch Theatre.', site: 'n8OstrowCar', radius: 26,
+          nudge: g('oracle', 'North from the docks road into the old town. The Monarch is the theatre with the long balcony over the street.'),
+          lines: [
+            g('gordon', 'Gordon. Ostrow signed her copy out of the front desk and went to read it somewhere quiet. Her car stopped outside the Monarch four minutes ago. She called in shots fired, then nothing.'),
+            g('oracle', 'Riflemen on the theatre balcony, pinning her car to the kerb. He would rather nobody read page one than have the wrong person read it.'),
+          ],
+          banter: [g('alfred', 'She has accused you of being sloppy, sir, to your face, twice. I find I would like her to go on doing it.')],
+        },
+        {
+          id: 'n8BalconyRoom', type: 'fight', fight: 'balcony', text: 'Five riflemen on the Monarch balcony, a lieutenant calling the shots. Take them quietly, from the roof: one shout and they fire into the car.', tutorial: ['crouch', 'silent'],
+          lines: [v('falseFace', 'She is reading it! She is reading it in the car!'), v('falseFace', 'Then shoot the car!'), v('falseFace', 'Boss said do not shoot a detective, it is bad for business. Shoot near the detective.')],
+        },
+        {
+          id: 'n8Ambush', type: 'rescue', text: 'Ostrow and two officers are pinned behind her car, and the ambush crew is coming in on foot. Get them out.', checkpoint: 'n8OstrowCar', retry: true,
+          timer: 130, hold: 2.4, guard: 'ambush', prop: 'lever', workLabel: 'PULLING THEM CLEAR', freedSuffix: 'clear',
+          captives: [
+            { id: 'ostrow', site: 'n8OstrowCar', label: 'Detective Ostrow', lines: [v('ostrow', 'Of course it is you. Do not say anything. I am still deciding whether to arrest you or thank you, and I do not want to do either out loud.')] },
+            { id: 'driver', site: 'n8OstrowSeat', label: 'Her driver', lines: [v('officer', 'I have been in the force eleven years. I have never once been shot at by a theatre.')] },
+            { id: 'rookie', site: 'n8OstrowCuff', label: 'The rookie', lines: [v('officer', 'They cuffed me to my own door with my own cuffs. I would like that left out of the report.')] },
+          ],
+          lines: [g('oracle', 'Balcony is quiet. The ambush crew are coming in on foot to finish it: shields first. A guard standing over one of them stops you getting them clear.')],
+          mopUpLines: [g('gordon', 'Units two minutes out. Whoever is still swinging on that street is yours.')],
+          failLines: [g('oracle', 'They dragged her into a van. Gordon\'s people boxed it in two streets on. Again, from the car, faster.')],
+          doneLines: [v('ostrow', 'There is something ticking under my car. I am going to stand over here and let you deal with that, because I have read your file, and apparently that is the sort of thing you do.')],
+        },
+        {
+          id: 'n8CarBomb', type: 'hack', text: 'A charge under Ostrow\'s car, wired to two receivers. Kill them both: hack them, or pull each by hand.', checkpoint: 'n8OstrowCar', retry: true,
+          terminals: [
+            { site: 'n8BombA', label: 'The rear receiver', lines: [g('oracle', 'One dead. The other is still listening.')] },
+            { site: 'n8BombB', label: 'The front receiver' },
+          ],
+          hold: 4, timer: 40,
+          lines: [g('oracle', 'Two receivers, one each end of the car. If the balcony crew had a trigger, it is in an evidence bag now. If they had a timer, you have forty seconds.')],
+          failLines: [g('oracle', 'It went. Nobody was near it: you saw to that. Gordon has a spare car for her and a very long form for you. The bomb squad have rigged a dummy: again.')],
+          doneLines: [
+            v('ostrow', 'Forty pages. I read them in the car while they shot at me. Routes, gadgets, habits. And a list of six names, people he thought might be you.'),
+            v('ostrow', 'One of them is Bruce Wayne. I have an appointment with him tonight. I think I will keep it.'),
+            g('alfred', 'Sir. I believe that is what is known as a hint.'),
+          ],
+        },
+      ],
+    },
     {
       id: 'm8Breakout', title: 'Two Calls', checkpoint: 'n8Dock', rewards: ['xp:200'],
       steps: [
@@ -564,6 +819,6 @@ const NIGHT = {
 
 // [missions] The new missions' steps are `quiet` (docs/design/story-format.md 11): no open-world
 // predator encounter starts under them and holds the story.
-for (const m of NIGHT.missions) if (['m8Paper', 'm8Routes', 'm8Laundry', 'm8Copies'].includes(m.id)) m.steps = m.steps.map((s) => ({ ...s, quiet: true }));
+for (const m of NIGHT.missions) if (['m8Paper', 'm8Routes', 'm8Laundry', 'm8Copies', 'm8Lantern', 'm8Garage', 'm8OstrowCopy'].includes(m.id)) m.steps = m.steps.map((s) => ({ ...s, quiet: true }));
 
 export default NIGHT;

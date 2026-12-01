@@ -44,19 +44,21 @@ describe('Night One with the added missions', () => {
   });
   it('each mission is one block straight after the step it follows', () => {
     for (const m of N1_MISSIONS) {
-      const at = idx(m.after);
+      // [fin-c] Two missions after the same step: the second starts where the first one ends.
+      const before = N1_MISSIONS.slice(0, N1_MISSIONS.indexOf(m)).filter((x) => x.after === m.after).reduce((a, x) => a + x.steps.length, 0);
+      const at = idx(m.after) + before;
       expect(at, m.id).toBeGreaterThanOrEqual(0);
       expect(STEPS.slice(at + 1, at + 1 + m.steps.length), m.id).toEqual(m.steps);
       expect(m.steps.length, m.id).toBeGreaterThanOrEqual(5);
       for (const s of m.steps) expect(s.mission).toBe(m.id);
     }
   });
-  it('mission select lists ten missions in play order, the new ones between the old', () => {
+  it('mission select lists fourteen missions in play order, the new ones between the old', () => {
     const n = nightById('n1');
-    expect(n.missions.map((m) => m.id)).toEqual(['m1Signal', 'm1Docks', 'm1Short', 'm1Neon', 'm1Booth', 'm1Ace', 'm1Encore', 'm1Clock', 'm1Clocks', 'm1Tower']);
+    expect(n.missions.map((m) => m.id)).toEqual(['m1Signal', 'm1Docks', 'm1Short', 'm1Watch', 'm1Neon', 'm1Booth', 'm1Tape', 'm1Ace', 'm1Encore', 'm1River', 'm1Clock', 'm1Clocks', 'm1Market', 'm1Tower']);
     expect(n.missions.flatMap((m) => m.steps)).toEqual(STEPS);
     for (const m of n.missions) { expect(typeof m.title).toBe('string'); expect(m.title.length).toBeGreaterThan(3); expect(STEP_ID.test(m.id)).toBe(true); }
-    expect(missionSelect({ night: 'n1' }).filter((m) => m.night === 'n1')).toHaveLength(10);
+    expect(missionSelect({ night: 'n1' }).filter((m) => m.night === 'n1')).toHaveLength(14);
     // The original missions still start on the steps they always did.
     for (const [mission, first] of [['m1Docks', 'toDocks'], ['m1Neon', 'toNeon'], ['m1Ace', 'toAce'], ['m1Clock', 'nightwingTagRadio'], ['m1Tower', 'toTower']]) {
       expect(n.missions.find((m) => m.id === mission).steps[0].id).toBe(first);
@@ -108,9 +110,11 @@ describe('the added missions keep the teaching order', () => {
       }
     }
   });
-  it('at most one plain brawl among the additions, and no two missions are the same kind', () => {
+  // [fin-c] The length pass (2026-11-29) added a brawl to the Docks (grunts, dive bomb opener, like
+  // the furnace) and one to the Clock chapter (the full roster the night has taught by then).
+  it('few plain brawls among the additions, and no two missions are the same kind', () => {
     const brawls = added.filter((s) => s.type === 'fight' && !N1_FIGHTS[s.fight]?.stealth);
-    expect(brawls.map((s) => s.id)).toEqual(['furnaceFight']);
+    expect(brawls.map((s) => s.id)).toEqual(['furnaceFight', 'quayCrew', 'marketCrew']);
     const kinds = N1_MISSIONS.map((m) => [...new Set(m.steps.map((s) => (s.type === 'fight' ? (N1_FIGHTS[s.fight].stealth ? 'room' : 'brawl') : s.type ?? 'reach')))].sort().join(','));
     expect(new Set(kinds).size).toBe(N1_MISSIONS.length);
   });
@@ -177,7 +181,14 @@ describe('the added missions are well formed', () => {
   });
   it('every set piece has a fill light (no scene too dark)', () => {
     const near = (p, d) => N1_FILLS.some((l) => Math.hypot(l.x - p.x, l.z - p.z) < d && l.intensity > 0 && l.distance > 10);
-    for (const id of ['n1DomeRoom', 'n1BoothDoor', 'n1QuayRoom', 'n1ClockA', 'n1ClockB', 'n1Furnace', 'n1Fountain']) expect(near(N1_SITES[id], 30), id).toBe(true);
+    for (const id of ['n1DomeRoom', 'n1BoothDoor', 'n1QuayRoom', 'n1ClockA', 'n1ClockB', 'n1Furnace', 'n1Fountain', 'n1SouthQuay', 'n1QuayStrip']) expect(near(N1_SITES[id], 30), id).toBe(true);
+    // [fin-c] The length pass's rooms carry their own fill (spots and ground pools, Potato included).
+    for (const id of ['n1Shell', 'n1River', 'n1Market']) {
+      const r = N1_ROOMS[id];
+      expect(r.fill?.length, id).toBeGreaterThanOrEqual(2);
+      const at = N1_SITES[r.site];
+      expect(r.fill.some((f) => Math.hypot(f.x - at.x, f.z - at.z) < 30 && f.intensity > 0 && f.distance > 10 && f.pool > 0), id).toBe(true);
+    }
     expect(nightById('n1').fills).toBe(N1_FILLS);
   });
   it('player text: no dashes, real speakers, a nudge on every travel step, a reason after every fight', () => {
@@ -226,5 +237,26 @@ describe('the step graph', () => {
     const out = withMissions(base, [{ id: 'mX', after: 'a', steps: [{ id: 'x' }] }, { id: 'mY', after: 'gone', steps: [{ id: 'y' }] }]);
     expect(out.map((s) => s.id)).toEqual(['a', 'x', 'b']);
     expect(base.map((s) => s.id)).toEqual(['a', 'b']);
+  });
+});
+
+// [fin-c] The people a step stands in the world (src/story/stepCast.js): the engineer the booth
+// mission frees is a figure by the booth, not only a voice on the radio.
+describe('Night One step cast', () => {
+  it('the engineer stands by the booth from the moment he is freed until she leaves for the bandshell', async () => {
+    const { castOf } = await import('../../src/story/stepCast.js');
+    const { LOOKS } = await import('../../src/actors/civilians/looks.js');
+    const at = (id) => castOf(STEPS[idx(id)]);
+    expect(at('freeEngineer').size).toBe(0); // still locked in
+    for (const id of ['relayKill', 'toShell']) {
+      const c = at(id).get('engineer');
+      expect(c, id).toBeDefined();
+      expect(LOOKS[c.look], id).toBeDefined();
+      expect(Math.hypot(c.at.x - N1_SITES.n1BoothDoor.x, c.at.z - N1_SITES.n1BoothDoor.z), id).toBeLessThan(4);
+    }
+    // The same spec object on both steps: he is not rebuilt or moved between them.
+    expect(at('relayKill').get('engineer')).toBe(at('toShell').get('engineer'));
+    expect(at('shellWatch').size).toBe(0);
+    expect(castOf({ cast: [{ id: 'x', look: 'nobody', at: { x: 0, y: 0, z: 0 } }] }).size).toBe(0);
   });
 });

@@ -102,6 +102,50 @@ const SITES = {
   n4ElBridge: { x: -283, y: 7.26, z: -479 },
   n4Sky2: { x: -380, y: 66, z: -330 },
   n4HeliumCar: { x: -460, y: 0.15, z: -350, yaw: 0 },
+  // [fin] m4Orphanage: the Park Row orphanage (a flat 14 m roof), its gate, yard and the lane
+  n4OrphanYard: { x: -490.5, y: 0, z: -488 },
+  n4Orphan: { x: -490, y: 14, z: -511 },
+  n4AirA: { x: -500, y: 14, z: -521 },
+  n4AirB: { x: -480, y: 14, z: -521 },
+  n4AirC: { x: -480, y: 14, z: -501 },
+  n4KidsA: { x: -516, y: 0, z: -492 },
+  n4KidsB: { x: -465, y: 0, z: -492 },
+  n4KidsC: { x: -480, y: 0, z: -472 },
+  n4KidsD: { x: -498, y: 0, z: -472 },
+  n4FilterA: { x: -512, y: 0, z: -488 },
+  n4FilterB: { x: -470, y: 0, z: -487 },
+  n4FilterC: { x: -496, y: 0, z: -493 },
+  n4FilterD: { x: -484, y: 0, z: -493 },
+  n4PorterLane: { x: -490, y: 0, z: -486 },
+  // [fin] m4Lab: Gordon's cordon at the bridge, the strip of yards at the south end of Park Row
+  n4CanA: { x: -314, y: 0, z: -423 },
+  n4CanB: { x: -298, y: 0, z: -415 },
+  n4CanC: { x: -310, y: 0, z: -411 },
+  n4CanD: { x: -302, y: 0, z: -427 },
+  n4LabEntry: { x: -512, y: 0, z: -546 },
+  n4Lab: { x: -546, y: 0, z: -546 },
+  n4VatA: { x: -570, y: 0, z: -550 },
+  n4VatB: { x: -550, y: 0, z: -541 },
+  n4VatC: { x: -530, y: 0, z: -552 },
+  n4Formula: { x: -546, y: 0, z: -547 },
+  // [fin] m4Sexton: the old burial ground at the south tip of the Narrows, by the river
+  n4FieldEntry: { x: -311, y: 0, z: -528 },
+  n4FieldGoal: { x: -311, y: 0, z: -556 },
+  n4Field: { x: -316, y: 0, z: -578 },
+  n4CageA: { x: -332, y: 0, z: -580 },
+  n4CageB: { x: -304, y: 0, z: -586 },
+  n4CageC: { x: -310, y: 0, z: -563 },
+  n4SextonKey: { x: -316, y: 0, z: -581 },
+  n4Ledger1: { x: -320, y: 0, z: -586 },
+  n4VanA: { x: -570, y: 0, z: -540 },
+  n4VanB: { x: -542, y: 0, z: -556 },
+  n4VanC: { x: -524, y: 0, z: -546 },
+  n4RackA: { x: -328, y: 0, z: -574 },
+  n4RackB: { x: -302, y: 0, z: -576 },
+  n4RackC: { x: -318, y: 0, z: -562 },
+  n4Trail1: { x: -312, y: 0, z: -520 },
+  n4Trail2: { x: -340, y: 0, z: -490 },
+  n4Trail3: { x: -366, y: 0, z: -456 },
 };
 
 const ROOMS = {
@@ -148,6 +192,58 @@ const ROOMS = {
       { type: 'brute', route: route('pingpong', W(-259.5, 0, -78, 4, Math.PI), W(-259.5, 0, -74, 3, 0)) },
     ],
   },
+  // [fin] The orphanage roof: 24 m square, flat at 14 m, one chimney stack in the middle and the
+  // air handlers at the corners. Five of his crew fitting the filters. Up from the gate below.
+  orphanRoom: {
+    id: 'orphanRoom', site: 'n4Orphan', entry: 'n4OrphanYard', radius: 20, gang: 'scarecrow',
+    bounds: { minX: -504, maxX: -476, minY: 12, maxY: 24, minZ: -525, maxZ: -497 },
+    lights: [{ x: -498, y: 17, z: -518, r: 4, post: true, fill: true, base: 14 }, { x: -482, y: 17, z: -510, r: 4, post: true, fill: true, base: 14 }, { x: -494, y: 17, z: -502, r: 4, post: true, fill: true, base: 14 }],
+    fill: [{ x: -490, y: 22, z: -511, ground: 14, color: 0xd8e4c8, pool: 8, reach: 20 }],
+    cover: [{ x: -496, y: 14, z: -510, w: 1.6, d: 1.6, h: 1.4 }, { x: -484, y: 14, z: -512, w: 1.6, d: 1.6, h: 1.4 }, { x: -500, y: 14, z: -508, w: 1.4, d: 2, h: 1.4 }, { x: -488, y: 14, z: -506, w: 1.6, d: 1.4, h: 1.3 }],
+    huddle: { x: -490, y: 14, z: -505 },
+    squad: [
+      { type: 'pistol', route: route('pingpong', W(-500, 14, -520, 2, Math.PI / 2), W(-483, 14, -520, 2, -Math.PI / 2)) },
+      { type: 'medic', route: route('pingpong', W(-481, 14, -515, 3, Math.PI), W(-481, 14, -503, 3, 0)) },
+      { type: 'grunt', route: route('loop', W(-498, 14, -515), W(-494, 14, -515, 1.5, 0), W(-494, 14, -504), W(-498, 14, -504, 1.5, Math.PI)) },
+      { type: 'rifle', route: route('pingpong', W(-492, 14, -501, 3, 0), W(-485, 14, -501, 3, 0)) },
+      { type: 'grunt', route: route('pingpong', W(-486, 14, -517, 2, 0), W(-486, 14, -508, 2, Math.PI)) },
+    ],
+  },
+  // [fin] The kitchen: a strip of yards at the south end of Park Row where the cooks have parked
+  // vans and drums. Six of them, a rifle by the drums at the east end. In from the east.
+  labRoom: {
+    id: 'labRoom', site: 'n4Lab', entry: 'n4LabEntry', radius: 30, gang: 'scarecrow',
+    bounds: { minX: -578, maxX: -514, minY: -1, maxY: 12, minZ: -560, maxZ: -532 },
+    lights: [{ x: -562, y: 4, z: -552, r: 5, post: true, fill: true }, { x: -538, y: 4, z: -542, r: 5, post: true, fill: true }, { x: -527, y: 4, z: -555, r: 4.5, post: true, fill: true }],
+    fill: [{ x: -546, y: 9, z: -546, ground: 0, color: 0xd8e4c8, pool: 11 }],
+    cover: [{ x: -566, y: 0, z: -540, w: 1.6, d: 2.4, h: 1.6 }, { x: -550, y: 0, z: -554, w: 2.4, d: 1.6, h: 1.6 }, { x: -533, y: 0, z: -547, w: 1.6, d: 1.6, h: 1.4 }, { x: -555, y: 0, z: -543, w: 1.6, d: 1.6, h: 1.4 }],
+    huddle: { x: -546, y: 0, z: -546 },
+    squad: [
+      { type: 'pistol', route: route('pingpong', W(-574, 0, -536, 2, Math.PI / 2), W(-534, 0, -536, 2, -Math.PI / 2)) },
+      { type: 'rifle', route: route('pingpong', W(-528, 0, -538, 2.5, 0), W(-528, 0, -556, 2.5, Math.PI)) },
+      { type: 'medic', route: route('pingpong', W(-560, 0, -548, 3, Math.PI / 2), W(-540, 0, -548, 3, -Math.PI / 2)) },
+      { type: 'grunt', route: route('loop', W(-572, 0, -545), W(-562, 0, -545, 1.5, 0), W(-562, 0, -556), W(-572, 0, -556, 1.5, Math.PI)) },
+      { type: 'grunt', route: route('pingpong', W(-546, 0, -558, 2, Math.PI / 2), W(-534, 0, -558, 2, -Math.PI / 2)) },
+      { type: 'pistol', route: route('pingpong', W(-546, 0, -540, 2, Math.PI / 2), W(-538, 0, -539, 2, -Math.PI / 2)) },
+    ],
+  },
+  // [fin] The burial ground's south end, between the river wall and the tenements: low stones
+  // (the crates), three lamps, the Sexton's five. In from the gas at the north end.
+  fieldRoom: {
+    id: 'fieldRoom', site: 'n4Field', entry: 'n4FieldGoal', radius: 20, gang: 'scarecrow',
+    bounds: { minX: -336, maxX: -300, minY: -1, maxY: 12, minZ: -590, maxZ: -558 },
+    lights: [{ x: -326, y: 4, z: -582, r: 4.5, post: true, fill: true }, { x: -306, y: 4, z: -578, r: 4.5, post: true, fill: true }, { x: -313, y: 4, z: -567, r: 4, post: true, fill: true }],
+    fill: [{ x: -316, y: 9, z: -576, ground: 0, color: 0xd8e4c8, pool: 9 }],
+    cover: [{ x: -320, y: 0, z: -579, w: 1.6, d: 1.6, h: 1.2 }, { x: -329, y: 0, z: -585, w: 1.6, d: 1.2, h: 1.2 }, { x: -308, y: 0, z: -584, w: 1.6, d: 1.6, h: 1.2 }, { x: -315, y: 0, z: -570, w: 1.6, d: 1.4, h: 1.2 }],
+    huddle: { x: -316, y: 0, z: -578 },
+    squad: [
+      { type: 'pistol', route: route('pingpong', W(-332, 0, -575, 2, Math.PI / 2), W(-304, 0, -575, 2, -Math.PI / 2)) },
+      { type: 'medic', route: route('pingpong', W(-324, 0, -587, 3, Math.PI / 2), W(-313, 0, -587, 3, -Math.PI / 2)) },
+      { type: 'grunt', route: route('loop', W(-312, 0, -581), W(-304, 0, -581, 1.5, 0), W(-304, 0, -571), W(-312, 0, -571, 1.5, Math.PI)) },
+      { type: 'rifle', route: route('pingpong', W(-333, 0, -582, 3, Math.PI / 2), W(-333, 0, -577, 3, Math.PI / 2)) },
+      { type: 'grunt', route: route('pingpong', W(-319, 0, -568, 2, Math.PI / 2), W(-307, 0, -567, 2, -Math.PI / 2)) },
+    ],
+  },
 };
 
 const FIGHTS = {
@@ -170,6 +266,15 @@ const FIGHTS = {
   // [m45] The Orpheum's roof is 17 m wide and 36 long: the crew stands along it (the helium rack
   // at the south end), a rifle first, then the medic who keeps the pumps going.
   launchCrew: { site: 'n4LaunchRoof', radius: 14, gang: 'scarecrow', act: 3, district: 'parkRow', waves: [{ budget: 6, lead: 'rifle', spots: [[0, -9], [3, -6], [-3, -6], [0, -13], [4, -11], [-4, -11]] }, { budget: 7, lead: 'medic', spots: [[0, 9], [3, 6], [-3, 6], [0, 13], [4, 11], [-4, 11]] }] },
+  // [fin]
+  orphanage: { stealth: 'orphanRoom' },
+  // The lane in front of the orphanage is four metres wide: they come along it from both ends.
+  porterCrew: { site: 'n4PorterLane', radius: 16, gang: 'scarecrow', act: 3, district: 'parkRow', waves: [{ budget: 6, lead: 'medic', spots: [[-9, 0], [9, 0], [-13, 1], [13, -1], [-6, 1], [6, -1]] }, { budget: 7, lead: 'pistol', spots: [[12, 0], [-12, 0], [8, 1], [-8, -1], [16, 0], [-16, 0]] }] },
+  lab: { stealth: 'labRoom' },
+  cooks: { site: 'n4Lab', radius: 14, gang: 'scarecrow', act: 3, district: 'parkRow', waves: [{ budget: 6, ring: 6, lead: 'medic' }, { budget: 7, ring: 7, lead: 'pistol' }] },
+  field: { stealth: 'fieldRoom' },
+  // The Sexton and his carriers: a brute first (he keeps the heavy lifting close), then pistols.
+  sexton: { site: 'n4Field', radius: 14, gang: 'scarecrow', act: 3, district: 'narrows', waves: [{ budget: 7, ring: 6, add: [{ type: 'brute', dx: 0, dz: -5 }] }, { budget: 7, ring: 7, lead: 'pistol' }] },
 };
 
 const SCENES = {
@@ -489,6 +594,92 @@ export default {
         },
       ],
     },
+    // [fin] The shipping book has one delivery that is not drums: "air filters, forty, Park Row
+    // orphanage, fitted free of charge". A control group, in his own words. The stabiliser makes
+    // the doses.
+    {
+      id: 'm4Orphanage', title: 'Lights Out', checkpoint: 'n4OrphanYard', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'n4ToOrphanage', text: 'The shipping book lists air filters for the Park Row orphanage, fitted free. Get to its front gate.', site: 'n4OrphanYard', radius: 6,
+          nudge: g('oracle', 'Park Row, south of the Orpheum. The orphanage is the long brick block with the bell. The gate is on the lane in front.'),
+          lines: [
+            g('oracle', 'One line in that book is not drums. "Air filters, forty, Park Row orphanage, fitted free of charge." And in the margin, in his hand: "control group".'),
+            g('alfred', 'Sir. There are sixty children in that building.'),
+            g('oracle', 'Five of his crew on the roof, swapping the filters in the air handlers right now. The stabiliser you took makes doses. Bring them.'),
+          ],
+          banter: [
+            v('dispatch', 'Park Row units: the orphanage reports a gas smell. The gas company says it is not theirs. The gas company is very sure.'),
+            g('oracle', 'If the handlers are already running the toxin, the children will be waking up frightened. Do not let them see the mask until the dose has worked.'),
+          ],
+        },
+        {
+          id: 'n4OrphanRoom', type: 'fight', fight: 'orphanage', text: 'The orphanage roof. Five of his crew among the air handlers. Up from the gate, and silently: there are children under that roof.', checkpoint: 'n4OrphanYard',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('hollowMan', 'He said the small ones breathe faster. He said it like it was good news.'),
+            v('hollowMan', 'Stop talking and fit the filter.'),
+          ],
+        },
+        {
+          id: 'n4AirHandlers', type: 'hack', text: 'Three air handlers are pumping his filters into the dormitories. Hack them, or shut each one down by hand.', checkpoint: 'n4OrphanYard', retry: true,
+          terminals: [
+            { site: 'n4AirA', label: 'West dormitory handler', lines: [g('oracle', 'West dormitory, off. Fresh air in on the old filters.')] },
+            { site: 'n4AirB', label: 'East dormitory handler', lines: [g('oracle', 'East dormitory. Two to go. One.')] },
+            { site: 'n4AirC', label: 'Chapel handler', lines: [g('oracle', 'The chapel. That is the last of them. The air in that building is just air again.')] },
+          ],
+          hold: 5, timer: 75,
+          failTitle: 'THE DOSE WENT IN', failText: 'The handlers ran a full cycle. The nuns have the windows open. Shut them down, again, faster.',
+          failLines: [g('oracle', 'They cycle every minute and a quarter. Do not let them finish another one.')],
+          lines: [g('oracle', 'Three handlers, all on timers. Each cycle pushes more of it into the rooms. Shut them down.')],
+        },
+        {
+          id: 'n4Kids', type: 'freeing', text: 'Some of the children got out into the yard and they are frightened of everything. Dose each group before they run into the street.', checkpoint: 'n4OrphanYard', retry: true,
+          timer: 80, bonus: 10, hold: 2.5, verb: 'DOSING',
+          points: [
+            { site: 'n4KidsA', label: 'The west yard', lines: [v('child', 'There was a man made of crows. Is he gone? You look like the man made of crows. But less.')] },
+            { site: 'n4KidsB', label: 'The east yard', lines: [v('nun', 'Sister Agata. I saw spiders. I do not mind spiders. I minded these.')] },
+            { site: 'n4KidsC', label: 'By the bins', lines: [v('child', 'I am not scared. Teo is scared. I am just holding his hand for him.')] },
+            { site: 'n4KidsD', label: 'The bike shed', lines: [v('child', 'Are you a bat or a man? Can you be both? Can I?')] },
+          ],
+          failTitle: 'THEY RAN', failText: 'A group bolted for the street and Gordon\'s officers caught them at the corner. Back to the yard, all four.',
+          failLines: [g('alfred', 'They are frightened, sir, not fast. Nearest first, and kneel. It helps.')],
+          lines: [g('oracle', 'Four groups in the yard, all breathing too fast. One dose each from the stabiliser. Kneel down to them.')],
+          doneLines: [g('gordon', 'Every child accounted for. The nuns want to give you tea. I told them you do not drink tea. Do you drink tea?')],
+        },
+        {
+          id: 'n4FilterCase', type: 'caseboard', text: 'Somebody let his crew in. Work out who, from the yard: four pieces, then the board.', checkpoint: 'n4OrphanYard',
+          caseTitle: 'Free of Charge', blurb: 'Forty filters, a free fitting, and a night porter who never asked why a pest-control van brought them.',
+          prompt: 'How did the toxin get into the orphanage? In order.',
+          evidence: [
+            { id: 'invoice', site: 'n4FilterA', glyph: 'print', label: 'An invoice, unpaid', text: 'Lucky Cricket Pest Control: "air filters, forty, fitted free as a goodwill gesture to the parish". Dated last Monday.', lines: [g('oracle', 'Lucky Cricket, again. The same company as the canister label. A goodwill gesture, they called it.')] },
+            { id: 'keys', site: 'n4FilterB', glyph: 'object', label: 'The porter\'s keys', text: 'A night porter\'s ring, the roof key worn bright. Left in the gate, not dropped.', lines: [g('oracle', 'The porter\'s keys, left in the gate. The roof key is the shiny one. Somebody uses it a lot.')] },
+            { id: 'cart', site: 'n4FilterC', glyph: 'mark', label: 'Toxin on the step', text: 'A ring of the doctor\'s compound where a filter box stood. It was carried in through the front door.', lines: [g('oracle', 'A ring of his compound on the step. The boxes came through the front door, not over the roof.')] },
+            { id: 'note', site: 'n4FilterD', glyph: 'drop', label: 'A note in the porter\'s coat', text: '"Mr. Penhale: let the fitters in after lights out, and you never saw them. Your debt is forgiven." No signature, a burlap thread in the fold.', lines: [g('oracle', 'Hollis Penhale, the night porter. Somebody forgave him a gambling debt to open a door after lights out.'), g('alfred', 'A small man, sir, made smaller.')] },
+          ],
+          cards: [
+            { id: 'debt', text: 'The night porter, Hollis Penhale, has his gambling debt forgiven.' },
+            { id: 'offer', text: 'Lucky Cricket offers the parish forty air filters, fitted free.' },
+            { id: 'door', text: 'After lights out, Penhale lets the fitters in through the front door.' },
+            { id: 'roof', text: 'The crew carries the boxes up to the air handlers on the roof.' },
+          ],
+          order: ['debt', 'offer', 'door', 'roof'],
+          lines: [g('oracle', 'Before Gordon\'s people trample it: the yard, the gate and the step. Detective vision.')],
+          readyLines: [g('oracle', 'That is all of it. Board is up.')],
+          solvedLines: [
+            g('oracle', 'Penhale let them in. He is in the lane right now trying to get to his car, and the crew that was paying him has come to make sure he never testifies.'),
+            v('penhale', 'I did not know it was gas! They said filters! Please! Somebody!'),
+          ],
+        },
+        {
+          id: 'n4PorterFight', type: 'fight', fight: 'porterCrew', text: 'His crew came back to shut the porter up. Keep them off him. They are coming down the lane from both ends.', checkpoint: 'n4OrphanYard',
+          lines: [
+            v('hollowMan', 'Doctor says the porter has served his purpose.'),
+            v('penhale', 'I have not served it! I have barely started serving it!'),
+          ],
+        },
+      ],
+    },
     {
       id: 'm4Ambulance', title: 'Wrong Ambulance', checkpoint: 'n4Car', rewards: ['xp:250'],
       steps: [
@@ -591,6 +782,104 @@ export default {
     },
     // [story2] Same block, different coat: the Narrows clinic's donor dinner wants Bruce Wayne at the
     // same hour a hostage is taken at the boxing gym. And Detective Ostrow walks into the scene.
+    // [fin] The canisters that gassed the cordon were cooked tonight, and still warm. Somebody is
+    // cooking near enough to deliver by hand: follow the delivery to the kitchen.
+    {
+      id: 'm4Lab', title: 'Second Kitchen', checkpoint: 'n4Bridge', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'n4CordonCase', type: 'caseboard', text: 'The canisters that gassed the cordon are still at the bridge. Work out where they came from: four pieces, then the board.', checkpoint: 'n4Bridge',
+          caseTitle: 'Still Warm', blurb: 'Four empty canisters at a police cordon. One of them is warmer than the night.',
+          prompt: 'Where were tonight\'s canisters made, and how did they get here? In order.',
+          evidence: [
+            { id: 'warm', site: 'n4CanA', glyph: 'object', label: 'A warm canister', text: 'Still above air temperature. The compound was mixed within the last hour, nearby.', lines: [g('oracle', 'This one is still warm. Mixed within the hour. The kitchen is close.')] },
+            { id: 'label', site: 'n4CanB', glyph: 'print', label: 'A batch label', text: 'Hand written: "Batch 9. PR yards. Collect at 1." Not the depot\'s printed labels.', lines: [g('oracle', 'Batch nine, PR yards, collect at one. Hand written. PR is Park Row.')] },
+            { id: 'soot', site: 'n4CanC', glyph: 'drop', label: 'Soot on the valve', text: 'Coal-stove soot. Whoever cooks this does it on an old range, not lab burners.', lines: [g('oracle', 'Stove soot on the valve. He is cooking on a range somewhere, like soup.')] },
+            { id: 'van', site: 'n4CanD', glyph: 'mark', label: 'Laundry van tracks', text: 'A light van stopped here and left fast, heading back over the bridge into the Narrows. A laundry van was seen on every corner of the cordon tonight.', lines: [g('oracle', 'A light van stopped here and left fast. Gordon\'s people saw a laundry van on every corner of the cordon. Nobody washes sheets at midnight.')] },
+          ],
+          cards: [
+            { id: 'cook', text: 'A batch is cooked on an old stove in the yards at the south end of Park Row.' },
+            { id: 'load', text: 'It is decanted into canisters and labelled by hand for collection.' },
+            { id: 'drive', text: 'A laundry van carries the canisters to the cordon.' },
+            { id: 'gas', text: 'The canisters are opened at the cordon and the officers breathe it.' },
+          ],
+          order: ['cook', 'load', 'drive', 'gas'],
+          lines: [
+            g('gordon', 'Before you go. My people found four empty canisters by the barricade. Nobody has touched them. That is the only order I gave tonight that anybody obeyed.'),
+            g('oracle', 'Detective vision on all four. Then the board.'),
+          ],
+          readyLines: [g('oracle', 'That is the lot. Board is up.')],
+          solvedLines: [
+            g('oracle', 'A kitchen in the Park Row yards, and a laundry van running deliveries. And the van just went past Gordon\'s barricade again, empty, going back for more.'),
+            g('gordon', 'It is the white one with the cartoon sheep on the side. My officers have been waving at it all night.'),
+          ],
+        },
+        {
+          id: 'n4LabBoard', type: 'board', text: 'The laundry van is going back to the kitchen for the next batch. The Batmobile is on the channel street.', site: 'n4Car', talk: 'over', checkpoint: 'n4Bridge',
+          nudge: g('alfred', 'The car is where you left it on the channel street, sir. Nobody has stolen it. It is the Narrows, so I checked twice.'),
+          lines: [g('oracle', 'Do not ram it. If the van does not come back, the kitchen moves. Follow it home.')],
+        },
+        {
+          id: 'n4LabTail', type: 'carTail', text: 'Tail the laundry van. Hang back: it is a long way to Park Row and he checks his mirrors at every light.', from: 'narrowsFastTravel', model: 'van_delivery', nodes: 6, checkpoint: 'n4Car',
+          lines: [g('oracle', 'White van, cartoon sheep, pulling out by the El station. Three car lengths. More if he slows.')],
+          spottedLines: [g('oracle', 'He has seen a black car in his mirror. He is going round the block. Drop back.')],
+          lostLines: [g('oracle', 'Lost him under the El. I have him on the next camera. Catch up, and do not crowd him.')],
+          arrivedLines: [g('oracle', 'He has pulled into the yards at the south end of Park Row. Drums, vans, a lot of steam. That is the kitchen.')],
+        },
+        {
+          id: 'n4ToLab', text: 'The kitchen, in the yards at the south end of Park Row. Leave the car and come in from the east end of the strip.', site: 'n4LabEntry', radius: 7, checkpoint: 'n4Car',
+          nudge: g('oracle', 'South-west, through Park Row to the last row of yards before the cemetery hill. The east end of the strip, where the steam is.'),
+          lines: [g('oracle', 'Six of them, cooking out of the backs of vans. A rifle by the drums at your end. Take them quietly: if they panic, they open the vats.')],
+          banter: [v('hollowMan', 'Stir it clockwise. He said clockwise.'), v('hollowMan', 'Whose clockwise? Mine or the pot\'s?')],
+        },
+        {
+          id: 'n4LabRoom', type: 'fight', fight: 'lab', text: 'The kitchen yards. Six cooks and guards among the vans. Silently: if they panic, they open the vats.', checkpoint: 'n4LabEntry',
+          tutorial: ['crouch', 'silent'],
+          lines: [v('hollowMan', 'Batch ten is cooking. Do not breathe near batch ten.'), v('hollowMan', 'I have not breathed since batch four.')],
+        },
+        {
+          id: 'n4Vats', type: 'hack', text: 'Three cook vats on the boil. Vent them in order, the hottest first, or they burst: west, middle, east. Hack them, or open each valve by hand.', checkpoint: 'n4LabEntry', retry: true,
+          terminals: [
+            { site: 'n4VatA', label: 'West vat', lines: [g('oracle', 'West vat vented. It is steam now, not fear.')] },
+            { site: 'n4VatB', label: 'Middle vat', lines: [g('oracle', 'Middle vat. The pressure is coming down along the line.')] },
+            { site: 'n4VatC', label: 'East vat', lines: [g('oracle', 'And the east vat. That is batch ten poured into the drain where it belongs. I have told the water board. They were thrilled.')] },
+          ],
+          ordered: true, hold: 5, timer: 75,
+          failTitle: 'A VAT BLEW', failText: 'The relief valve caught it, barely, and the yard is foggy. The vats are reset. West first.',
+          failLines: [g('oracle', 'Hottest first, so the others do not take its pressure. West, middle, east.')],
+          lines: [g('oracle', 'The west vat has been on longest and it is the hottest. Vent it first, then the middle, then the east.')],
+        },
+        {
+          id: 'n4Cooks', type: 'fight', fight: 'cooks', text: 'The van driver brought friends back with him. Medic first.', checkpoint: 'n4LabEntry',
+          lines: [v('hollowMan', 'Where is everybody? Why is the soup on the floor?'), v('hollowMan', 'Why is there a bat on the soup?')],
+        },
+        {
+          id: 'n4Tasters', type: 'freeing', text: 'The cooks tried every batch on somebody. Three of them are locked in the backs of the vans, breathing it. Get them out and dose them.', checkpoint: 'n4LabEntry', retry: true,
+          timer: 70, bonus: 10, hold: 2.5, verb: 'DOSING',
+          points: [
+            { site: 'n4VanA', label: 'The west van', lines: [v('taster', 'They said it was a job. Taste the soup, tell them how it made you feel. It made me feel like the walls were breathing.')] },
+            { site: 'n4VanB', label: 'The middle van', lines: [v('taster', 'Is the dog gone? There was a dog with too many teeth. There was never a dog, was there.')] },
+            { site: 'n4VanC', label: 'The east van', lines: [v('taster', 'Batch nine was the worst. Do not let anyone make batch nine.')] },
+          ],
+          failTitle: 'TOO LONG IN THE DARK', failText: 'The fumes in the vans got worse. Gordon\'s medics took them, and you go round again.',
+          failLines: [g('oracle', 'The vans are sealed and full of it. One after another, quickly.')],
+          lines: [g('oracle', 'Heartbeats in three of the vans, all far too fast. The cooks were testing on people. A dose each.')],
+          doneLines: [g('gordon', 'Three more for the clinic. They keep apologising to my officers for things that did not happen.')],
+        },
+        {
+          id: 'n4Formula', type: 'collect', item: 'n4Formula', site: 'n4Formula', radius: 3, text: 'Take the cook\'s recipe card off the stove.',
+          lines: [
+            g('oracle', 'His recipe, copied out by a man who could not spell "chloride". It is the whole formula. With this, Lucius can make doses by the crate.'),
+          ],
+        },
+        {
+          id: 'n4ToCourier', text: 'Lucius has a courier waiting under the Narrows El station for the recipe. Take it to him.', site: 'narrowsFastTravel', radius: 8, checkpoint: 'n4LabEntry',
+          nudge: g('oracle', 'Back east into the Narrows, to the El station in the middle of the island. A man in a Wayne Enterprises van who is trying very hard to look like a plumber.'),
+          lines: [v('lucius', 'My man is under the El station in a van marked "plumbing". He is not a plumber. Please do not ask him to look at anything.')],
+          banter: [g('alfred', 'Then the clinic will have its doses, sir. And you have a dinner there, I believe. Or a gym. You did promise one of them.')],
+        },
+      ],
+    },
     {
       id: 'm4Clinic', title: 'Same Block, Different Coat', checkpoint: 'n4Car', rewards: ['xp:200'],
       steps: [
@@ -723,6 +1012,104 @@ export default {
           path: [{ x: -460, z: -419 }, { x: -520, z: -419 }, { x: -520, z: -298 }, { x: -460, z: -298 }],
           van: { type: 'pickup', color: 0x8a7a44, toast: 'Stop the helium truck. Ram it three times!', label: 'HELIUM' },
           lines: [g('alfred', 'Do mind the cylinders, sir. Helium is harmless. What is tied to it is not.')],
+        },
+      ],
+    },
+    // [fin] The launch sheet is countersigned by the man who hands out the canisters: the crew call
+    // him the Sexton, and he keeps the stock at the old burial ground on the south tip of the island.
+    {
+      id: 'm4Sexton', title: 'The Sexton', checkpoint: 'n4FieldEntry', rewards: ['xp:250'],
+      steps: [
+        {
+          id: 'n4ToField', text: 'The launch sheet is signed "the Sexton". He keeps the canisters at the old burial ground on the south tip of the Narrows. Get to its north gate.', site: 'n4FieldEntry', radius: 7,
+          nudge: g('oracle', 'The south tip of the island, between the tenements and the river wall. Old headstones, no lights. Look for the gas sitting on the grass.'),
+          lines: [
+            g('oracle', 'The launch sheet is countersigned. Not a name, a title: "the Sexton". The doctor\'s quartermaster, according to every Hollow Man Gordon has in a cell. He issues the canisters, and he keeps them where nobody goes at night.'),
+            g('nightwing', 'The burial ground at the bottom of the island. I chased a purse snatcher in there once. He came out and turned himself in. I never found out why.'),
+          ],
+          banter: [
+            g('nightwing', 'If you see a man with a shovel, B, I am going to need you to not let him dig.'),
+            v('dispatch', 'Narrows units: reports of lights moving in the old burial ground. Units are reminded that is not a ghost, it is a crime, and to stop calling it a ghost.'),
+          ],
+        },
+        {
+          id: 'n4FieldFear', type: 'fear', text: 'His gas lies on the grass between the gate and the stones. Walk through it to the south end. Do not strike what is not there.', site: 'n4FieldGoal', radius: 40, goalRadius: 5, checkpoint: 'n4FieldEntry',
+          rules: 'The toxin fills a meter while you breathe it, faster while a watcher sees you. Some figures are not there: strike one and the meter jumps. Crouch to stay out of sight.',
+          fear: { gas: 2.5, seen: 18, hitPhantom: 30, drain: 12 },
+          phantoms: [{ at: { x: -314, y: 0, z: -534 }, type: 'grunt' }, { at: { x: -308, y: 0, z: -539 }, type: 'knife' }, { at: { x: -312, y: 0, z: -544 }, type: 'heavy' }, { at: { x: -306, y: 0, z: -548 }, type: 'grunt' }, { at: { x: -315, y: 0, z: -551 }, type: 'knife' }],
+          watchers: [{ at: { x: -306, y: 0, z: -541 }, yaw: -Math.PI / 2, range: 7 }, { at: { x: -316, y: 0, z: -548 }, yaw: Math.PI / 2, range: 7 }],
+          failLines: [g('oracle', 'Your heart rate went off the scale and I pulled you out to the gate. One of the doses, if you have one left. Then slower.')],
+          lines: [g('oracle', 'The gas is lying low between the stones, heavier than air. Thirty metres of it. Some of what you see in there will be the toxin talking.')],
+        },
+        {
+          id: 'n4FieldRoom', type: 'fight', fight: 'field', text: 'The south end of the burial ground. The Sexton\'s five, among the stones. Take them before they get to the canisters.', checkpoint: 'n4FieldGoal',
+          tutorial: ['crouch', 'silent'],
+          lines: [
+            v('sexton', 'Count them again. Forty canisters in, thirty-one out. Somebody is short and it will not be me.'),
+            v('hollowMan', 'The Bat took some of them, Sexton.'),
+            v('sexton', 'Then the Bat is short. Count again.'),
+          ],
+        },
+        {
+          id: 'n4SextonFight', type: 'fight', fight: 'sexton', text: 'The Sexton has come out from behind his stones with his carriers. The big one first, then the pistols.', checkpoint: 'n4FieldGoal',
+          lines: [
+            v('sexton', 'Forty years I dug in this ground for the city. Nobody visited. He visits. He pays.'),
+            g('batman', 'He is using you.'),
+            v('sexton', 'Everybody uses a sexton. He is the only one who says thank you.'),
+          ],
+        },
+        {
+          id: 'n4Racks', type: 'hack', text: 'His racks are on timed release valves: if nobody resets them, the last canisters vent over the island. Shut all three by hand.', checkpoint: 'n4FieldGoal', retry: true,
+          terminals: [
+            { site: 'n4RackA', label: 'West rack', lines: [g('oracle', 'West rack shut. Nine canisters that stay canisters.')] },
+            { site: 'n4RackB', label: 'River rack', lines: [g('oracle', 'River rack. One more.')] },
+            { site: 'n4RackC', label: 'Gate rack', lines: [g('oracle', 'And the gate rack. Nothing in that ground is going anywhere tonight.')] },
+          ],
+          hold: 5, timer: 75,
+          failTitle: 'A RACK VENTED', failText: 'One rack let go and the wind took it out over the river. The timers reset. Again.',
+          failLines: [g('oracle', 'They are on one clock. All three before it runs out.')],
+          lines: [g('oracle', 'Hear that ticking? Release timers on the racks. A dead man\'s switch: the Sexton was meant to reset them. He is busy being arrested.')],
+        },
+        {
+          id: 'n4Cages', type: 'freeing', text: 'Three of the doctor\'s test subjects are locked in the stone huts, terrified. Get them out and dose them.', checkpoint: 'n4FieldGoal', retry: true,
+          timer: 70, bonus: 10, hold: 2.5, verb: 'DOSING',
+          points: [
+            { site: 'n4CageA', label: 'The west hut', lines: [v('subject', 'He made me watch a door for two days. I knew what was behind it. I knew. There was nothing behind it.')] },
+            { site: 'n4CageB', label: 'The river hut', lines: [v('subject', 'Is it morning? It has been night for a very long time.')] },
+            { site: 'n4CageC', label: 'The gate hut', lines: [v('subject', 'You are real. I checked. I counted your fingers.')] },
+          ],
+          failTitle: 'THE DOSE WORE OFF', failText: 'The gas in the huts was too thick. Gordon\'s medics took them out. Again, faster.',
+          failLines: [g('oracle', 'The gas is still pooled in those huts. Each one, then the next. Do not stop to read the walls.')],
+          lines: [g('oracle', 'People in the huts. They have been breathing it for days. A dose each, and then they need to see the sky.')],
+          doneLines: [g('gordon', 'Three more on their way to the clinic. Lucius\'s doses are working. One of them asked my sergeant to marry him. That is probably the toxin.')],
+        },
+        {
+          id: 'n4SextonCase', type: 'case', text: 'The Sexton kept a book of where every canister went. Work out where the last ones are going.', checkpoint: 'n4FieldGoal',
+          lines: [g('oracle', 'Thirty-one canisters out, he said. Most of them are in Gordon\'s evidence room now. Not all. Detective vision on his stones and his book.')],
+          case: {
+            title: 'The Count', scene: 'n4Field',
+            blurb: 'A gravedigger\'s ledger, the canisters he has not got back, and a trail of the doctor\'s compound walking north into the island.',
+            evidence: [
+              { id: 'book', at: { site: 'n4Field', dx: -4, dz: -8 }, glyph: 'print', label: 'The Sexton\'s ledger', text: 'Forty canisters signed in. Thirty one signed out, eight of them to "the top floor, for the train".', lines: [g('oracle', 'His ledger. Eight canisters signed out to "the top floor, for the train". Not the balloons. Something else.')] },
+              { id: 'racks', at: { site: 'n4Field', dx: 9, dz: -2 }, glyph: 'object', label: 'Empty racks', text: 'Racks for forty, nine still full. The eight missing are the big ones, the kind you open into a ventilation shaft.', lines: [g('oracle', 'The eight he signed out are the big ones. You do not throw those. You pour them into air.')] },
+              { id: 'boots', at: { site: 'n4Field', dx: 3, dz: 9 }, glyph: 'drop', label: 'Glowing boot prints', text: 'The doctor\'s compound on the carriers\' boots, fluorescent in detective vision, going north out of the gate.', lines: [g('oracle', 'Their boots are soaked in it. It glows in your lenses. A trail, north, out of the gate.')] },
+              { id: 'timetable', at: { site: 'n4Field', dx: -11, dz: 4 }, glyph: 'mark', label: 'A train timetable', text: 'The El timetable for the Narrows station, the first morning train ringed: 6:04.', lines: [g('oracle', 'The El timetable. The first train of the morning is ringed. Six oh four.'), g('alfred', 'I do not like the way that ring is drawn, sir. It is very neat.')] },
+            ],
+            reconstruct: {
+              prompt: 'Where are the last canisters going?',
+              lines: [g('oracle', 'Lay it out. Then we follow the boots.')],
+              cards: [
+                { id: 'sign', text: 'The Sexton signs eight big canisters out "for the train".' },
+                { id: 'carry', text: 'His carriers walk them north out of the gate.' },
+                { id: 'up', text: 'They are carried up to a top floor in the middle of the island.' },
+                { id: 'train', text: 'At six oh four they will be poured into the first train.' },
+              ],
+              order: ['sign', 'carry', 'up', 'train'],
+            },
+            trail: { kind: 'footprints', text: 'The carriers\' boots glow in detective vision. Follow them north', points: ['n4Trail1', 'n4Trail2', 'n4Trail3'] },
+            trailLines: [g('oracle', 'That is the shape of it. The boot prints go north through the gate. Follow them and we find the top floor.')],
+            solvedLines: [g('oracle', 'The prints stop at the foot of the tallest building on the island. Nightwing is on his way to you. He says he heard something on their radios.')],
+          },
         },
       ],
     },

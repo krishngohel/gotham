@@ -55,11 +55,62 @@ export const N1_SITES = {
   n1Lookout: { x: -60, y: 40, z: -495 },
   n1KaneDeck: { x: -85, y: 8.55, z: -449 },
   n1LoopCabinet: { x: -30, y: 0, z: -330 },
+  // [fin-c] m1Watch: the south quay (the strip x -267..-257 below the warehouse backs, and the yard
+  // between two of them at z 24..36), then the Yards' street loop.
+  n1CraneMid: { x: -262, y: 18.65, z: 2 },
+  n1SouthQuay: { x: -260, y: 0, z: 30 },
+  n1QuayStrip: { x: -262, y: 0, z: 60 },
+  n1WatchA: { x: -262, y: 0, z: 46 },
+  n1WatchB: { x: -262, y: 0, z: 61 },
+  n1WatchC: { x: -262, y: 0, z: 75 },
+  n1YardLoop: { x: -310, y: 0, z: 110, yaw: SOUTH },
+  // [fin-c] m1Tape: the Lakeshore bandshell lawn, then Lakeshore Drive.
+  n1ShellEntry: { x: 300, y: 0, z: 30 },
+  n1ShellRoom: { x: 300, y: 0, z: -5 },
+  n1ShellTrail1: { x: 318, y: 0, z: -6 },
+  n1ShellTrail2: { x: 330, y: 0, z: -9 },
+  n1ShellTrail3: { x: 340, y: 0, z: -14 },
+  n1ShellCar: { x: 345, y: 0, z: -24, yaw: NORTH },
+  // [fin-c] m1River: the river walk under the double deck, then the Loop.
+  n1RiverStreet: { x: -90, y: 0, z: -280 },
+  n1RiverRoom: { x: -90, y: -4.5, z: -271 },
+  n1RiverMedicA: { x: -124, y: -4.5, z: -273 },
+  n1RiverMedicB: { x: -88, y: -4.5, z: -268.5 },
+  n1RiverMedicC: { x: -52, y: -4.5, z: -273 },
+  n1LoopCar: { x: -30, y: 0, z: -345, yaw: SOUTH },
+  // [fin-c] m1Market: the Chinatown gate roof and the night market street behind it.
+  n1MarketRoof: { x: -332, y: 11.6, z: -150 },
+  n1MarketStreet: { x: -415, y: 0, z: -120 },
+  n1CameraA: { x: -444, y: 0, z: -121 },
+  n1CameraB: { x: -415, y: 0, z: -119 },
+  n1CameraC: { x: -386, y: 0, z: -121 },
+  n1MarketTrail1: { x: -440, y: 0, z: -119 },
+  n1MarketTrail2: { x: -447, y: 0, z: -120 },
+  n1MarketTrail3: { x: -450, y: 0, z: -125 },
 };
 
 const gr = (dx, dz) => ({ type: 'grunt', dx, dz });
+const kn = (dx, dz) => ({ type: 'knife', dx, dz });
+const br = (dx, dz) => ({ type: 'brute', dx, dz });
+const rf = (dx, dz) => ({ type: 'rifle', dx, dz });
 
 export const N1_FIGHTS = {
+  // [fin-c] The three missions added in the length pass. Rooms first, then the two crews that are
+  // fought in the open: the boat crew on the river walk (they land along the strip, so every
+  // offset keeps to its 8 m width) and the camera crew in the market lane (5 m between the stalls).
+  // Night One's second plain brawl, still grunts only (the Docks chapter): the yard between two
+  // warehouse backs on the south quay, opened from the crane with a dive bomb like the furnace.
+  quayCrew: { site: 'n1SouthQuay', radius: 12, waves: [[gr(-4, -3), gr(4, -3), gr(0, 4), gr(6, 3), gr(-3, 5)], [gr(-5, 4), gr(5, -4), gr(7, 2), gr(-2, -5)], [gr(0, 0), gr(-5, 2), gr(7, -2), gr(3, 5), gr(-2, -4)]] },
+  quayGang: { site: 'n1QuayStrip', radius: 22, waves: [[gr(0, -10), gr(1, 4), gr(-1, 12), gr(0, -4)]] },
+  // Optional fights on the way to the three later missions (a travel step's interrupts).
+  tapeLookout: { site: { x: 345, y: 0, z: 110 }, radius: 12, interrupt: true, waves: [[kn(-2, -2), gr(2, 1), kn(0, 3), gr(-3, 2)]] },
+  riverMugging: { site: { x: 161, y: 0.15, z: -430 }, radius: 12, interrupt: true, waves: [[kn(-3, -2), gr(3, -1), br(0, 3), gr(-2, 3)]] },
+  marketLookout: { site: { x: -150, y: 0, z: -258 }, radius: 12, interrupt: true, waves: [[rf(-3, -2), kn(3, -1), gr(0, 3), kn(-2, 3)]] },
+  shellWatch: { stealth: 'n1Shell' },
+  riverWatch: { stealth: 'n1River' },
+  riverBoat: { site: 'n1RiverRoom', radius: 40, waves: [[kn(-30, 1), kn(28, -1), gr(-18, 2), br(16, 0)]] },
+  marketWatch: { stealth: 'n1Market' },
+  marketCrew: { site: 'n1MarketStreet', radius: 18, waves: [[kn(-8, 0.5), kn(8, -0.5), gr(-14, 1), gr(14, -1), gr(0, 1.5)], [br(0, 0), rf(-20, 0), rf(20, 0), kn(-4, -1.5), kn(5, 1.5)]] },
   // The night's one plain brawl among the additions: grunts only (knives are taught later), opened
   // from above with the dive bomb.
   furnace: { site: 'n1Furnace', radius: 14, waves: [[gr(-6, 0), gr(6, 0), gr(0, 6), gr(-4, -8)], [gr(-9, 5), gr(9, -5), gr(4, 8)]] },
@@ -122,6 +173,105 @@ export const N1_ROOMS = {
   },
 };
 
+// [fin-c] The length pass's three predator rooms. Each has its own `fill` (src/story/rooms.js): spots
+// for the light pool on the tiers that have one and soft pools painted on the ground on every tier,
+// Potato included, so the squad and the cover read against a lit floor.
+Object.assign(N1_ROOMS, {
+  // The Lakeshore bandshell lawn: open grass round the stage (x 290..310, z -26..-16), two trees,
+  // speaker stacks for cover. She comes in off the drive to the south.
+  n1Shell: {
+    id: 'n1Shell', site: 'n1ShellRoom', entry: 'n1ShellEntry', radius: 46,
+    bounds: { minX: 270, maxX: 330, minY: -1, maxY: 6, minZ: -40, maxZ: 20 },
+    lights: [
+      { x: 274, y: 4.2, z: -38, r: 5, post: true, base: 0 },
+      { x: 326, y: 4.2, z: -38, r: 5, post: true, base: 0 },
+      { x: 272, y: 4.2, z: 6, r: 5, post: true, base: 0 },
+      { x: 329, y: 4.2, z: -2, r: 5, post: true, base: 0 },
+    ],
+    fill: [
+      { x: 300, y: 8, z: -6, color: 0xffd9a8, intensity: 60, distance: 44, reach: 34, pool: 15 },
+      { x: 282, y: 7, z: -26, color: 0xffd9a8, intensity: 50, distance: 36, reach: 30, pool: 9 },
+      { x: 318, y: 7, z: 12, color: 0xcfe4ff, intensity: 50, distance: 36, reach: 30, pool: 9 },
+    ],
+    cover: [
+      { x: 290, y: 0, z: -11, w: 1.6, d: 1.2, h: 1.8 },
+      { x: 310, y: 0, z: -11, w: 1.6, d: 1.2, h: 1.8 },
+      { x: 283, y: 0, z: 4, w: 1.4, d: 1.4, h: 1.3 },
+      { x: 317, y: 0, z: 4, w: 1.4, d: 1.4, h: 1.3 },
+      { x: 300, y: 0, z: 11, w: 1.6, d: 1.2, h: 1.8 },
+      { x: 300, y: 0, z: -31, w: 1.4, d: 1.2, h: 1.3 },
+    ],
+    huddle: { x: 300, y: 0, z: -6 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(276, 0, -34, 2, SOUTH), W(276, 0, 14, 2, NORTH)) },
+      { type: 'rifle', route: route('pingpong', W(327, 0, 14, 2, NORTH), W(327, 0, -34, 2, SOUTH)) },
+      { type: 'knife', route: route('pingpong', W(285, 0, -4, 3, EAST), W(315, 0, -4, 3, WEST)) },
+      { type: 'grunt', route: route('pingpong', W(290, 0, 17, 4, EAST), W(310, 0, 17, 4, WEST)) },
+      { type: 'grunt', route: route('pingpong', W(288, 0, -34, 3, EAST), W(312, 0, -34, 3, WEST)) },
+    ],
+  },
+  // The river walk: a 9 m strip at -4.5 between the river rail and the double deck, 90 m long. The
+  // upper deck's edge (y 0) overlooks all of it.
+  n1River: {
+    id: 'n1River', site: 'n1RiverRoom', entry: 'n1RiverStreet', radius: 60,
+    bounds: { minX: -136, maxX: -44, minY: -6, maxY: 1, minZ: -276, maxZ: -266 },
+    lights: [
+      { x: -128, y: -0.3, z: -267.6, r: 5, post: true, base: -4.5 },
+      { x: -104, y: -0.3, z: -267.6, r: 5, post: true, base: -4.5 },
+      { x: -74, y: -0.3, z: -267.6, r: 5, post: true, base: -4.5 },
+      { x: -47, y: -0.3, z: -267.6, r: 5, post: true, base: -4.5 },
+    ],
+    fill: [
+      { x: -112, y: 0.5, z: -271, color: 0xffd9a8, intensity: 56, distance: 36, reach: 28, pool: 11, ground: -4.5 },
+      { x: -68, y: 0.5, z: -271, color: 0xffd9a8, intensity: 56, distance: 36, reach: 28, pool: 11, ground: -4.5 },
+    ],
+    cover: [
+      { x: -116, y: -4.5, z: -268.8, w: 1.4, d: 1.2, h: 1.3 },
+      { x: -100, y: -4.5, z: -273.6, w: 1.4, d: 1.2, h: 1.3 },
+      { x: -82, y: -4.5, z: -268.8, w: 1.4, d: 1.2, h: 1.3 },
+      { x: -66, y: -4.5, z: -273.6, w: 1.4, d: 1.2, h: 1.3 },
+      { x: -48, y: -4.5, z: -269.2, w: 1.4, d: 1.2, h: 1.3 },
+    ],
+    huddle: { x: -90, y: -4.5, z: -271 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(-132, -4.5, -271, 2, EAST), W(-108, -4.5, -271, 2, WEST)) },
+      { type: 'grunt', route: route('pingpong', W(-104, -4.5, -271, 3, EAST), W(-86, -4.5, -271, 3, WEST)) },
+      { type: 'knife', route: route('pingpong', W(-80, -4.5, -271, 3, EAST), W(-62, -4.5, -271, 3, WEST)) },
+      { type: 'rifle', route: route('pingpong', W(-58, -4.5, -271, 2, EAST), W(-52, -4.5, -271, 2, WEST)) },
+      { type: 'rifle', route: route('pingpong', W(-94, -4.5, -274.5, 5, NORTH), W(-90, -4.5, -274.5, 5, NORTH)) },
+    ],
+  },
+  // The Chinatown night market: a 5 m lane between two rows of stalls, 74 m long, shopfronts and
+  // their roofs on both sides. She comes over the gate roof to the east.
+  n1Market: {
+    id: 'n1Market', site: 'n1MarketStreet', entry: 'n1MarketRoof', radius: 48,
+    bounds: { minX: -452, maxX: -378, minY: -1, maxY: 6, minZ: -126, maxZ: -114 },
+    lights: [
+      { x: -446, y: 4.2, z: -125.5, r: 5, post: true, base: 0 },
+      { x: -406, y: 4.2, z: -114.6, r: 5, post: true, base: 0 },
+      { x: -384, y: 4.2, z: -125.5, r: 5, post: true, base: 0 },
+    ],
+    fill: [
+      { x: -432, y: 6, z: -120, color: 0xffc890, intensity: 56, distance: 34, reach: 26, pool: 10 },
+      { x: -398, y: 6, z: -120, color: 0xffc890, intensity: 56, distance: 34, reach: 26, pool: 10 },
+    ],
+    cover: [
+      { x: -436, y: 0, z: -121.9, w: 1.2, d: 1.0, h: 1.3 },
+      { x: -424, y: 0, z: -118.1, w: 1.2, d: 1.0, h: 1.3 },
+      { x: -406, y: 0, z: -121.9, w: 1.2, d: 1.0, h: 1.3 },
+      { x: -394, y: 0, z: -118.1, w: 1.2, d: 1.0, h: 1.3 },
+    ],
+    huddle: { x: -415, y: 0, z: -120 },
+    squad: [
+      { type: 'rifle', route: route('pingpong', W(-450, 0, -120, 2, EAST), W(-430, 0, -120, 2, WEST)) },
+      { type: 'knife', route: route('pingpong', W(-428, 0, -120, 3, EAST), W(-412, 0, -120, 3, WEST)) },
+      { type: 'grunt', route: route('pingpong', W(-410, 0, -120, 3, EAST), W(-399, 0, -120, 3, WEST)) },
+      { type: 'rifle', route: route('pingpong', W(-391, 0, -120, 2, EAST), W(-380, 0, -120, 2, WEST)) },
+      { type: 'rifle', route: route('pingpong', W(-430, 0, -125, 5, SOUTH), W(-420, 0, -125, 5, SOUTH)) },
+    ],
+  },
+});
+
 // Fill lights for the new set pieces (owner note, 2026-11-25: no scene too dark). They are spots in
 // the shared light pool (world.lightPool.addSpots): the pool's fixed point lights pick them up
 // when a player is near, so the light count never changes.
@@ -135,6 +285,9 @@ export const N1_FILLS = [
   { x: -260, y: 7, z: -32, color: 0xffd9a8, intensity: 54, distance: 40, decay: 1.4 },
   { x: -418, y: 7, z: 50, color: 0xffb070, intensity: 60, distance: 40, decay: 1.4 },
   { x: 300, y: 6, z: -449, color: 0xcfe4ff, intensity: 54, distance: 34, decay: 1.4 },
+  // [fin-c] the south quay's yard and strip (m1Watch)
+  { x: -260, y: 7, z: 30, color: 0xffd9a8, intensity: 56, distance: 40, decay: 1.4 },
+  { x: -262, y: 7, z: 61, color: 0xffd9a8, intensity: 54, distance: 40, decay: 1.4 },
 ];
 
 // ---------------------------------------------------------------- m1Short: One Crate Short
@@ -189,6 +342,10 @@ const SHORT = [
 ];
 
 // ---------------------------------------------------------------- m1Booth: The Man in the Booth
+// [fin-c] The engineer himself (src/story/stepCast.js): out of the booth once she has broken the lock,
+// by its door, facing the dome, until she leaves the planetarium. He only ever talked on the radio
+// before, so the booth he spoke from was empty.
+const ENGINEER = { id: 'engineer', look: 'broadcastEngineer', at: { x: 338.4, y: 0, z: 282.9 }, yaw: Math.PI + 0.2 };
 const BOOTH = [
   {
     id: 'feedTrace', type: 'scan', text: 'The picture is still up. Detective vision: trace the second cable off the transmitter.', hold: 1.2, checkpoint: 'rig', tutorial: ['detective'],
@@ -230,6 +387,7 @@ const BOOTH = [
   },
   {
     id: 'relayKill', type: 'scan', text: 'Detective vision: find the two relay boxes he was made to wire, at the foot of the dome.', hold: 1.2, checkpoint: 'n1Dome',
+    cast: [ENGINEER],
     lines: [
       v('engineer', 'Thank you. Sincerely. They made me build it twice. One box feeds the picture, one feeds the sound. Either side of the dome, at the foot of it.'),
       v('engineer', 'Pull both or he just becomes a radio show. Nobody wants that either.'),
@@ -353,12 +511,281 @@ const CLOCKS = [
   },
 ];
 
-// The four missions in story order. `after`: the original step each one follows.
+// ---------------------------------------------------------------- [fin-c] m1Watch: The Night Watch
+// After the crate. The harbor watchmen who should have logged the freighter are missing: the crew
+// locked them in containers on the south quay. The crane, a dive bomb into the crew, the
+// watchmen freed against the clock, then the paymaster's car, and his list of every job tonight
+// (which is how Oracle knows where to look for the rest of the night).
+const WATCH = [
+  {
+    id: 'toWatch', text: 'The harbor watchmen are missing. Grapple up the middle crane on the south quay, east of the Yards.', site: 'n1CraneMid', radius: 7, checkpoint: 'n1YardCar',
+    nudge: g('gordon', 'The middle crane on the quay, Batman. Back east across the river from the Yards, between the two you have already climbed.'),
+    lines: [
+      g('gordon', 'Crate twelve is in my evidence van. The foreman is in the back of a squad car, and he is talking. Mostly about his lawyer.'),
+      g('gordon', 'He did say one useful thing. The three harbor watchmen who should have seen that freighter come in are locked in containers on the south quay.'),
+      g('alfred', 'The middle crane overlooks the whole quay, sir. Their crew is still down there, loading a barge.'),
+    ],
+    banter: [
+      g('alfred', 'The watchmen are paid to watch, sir. I suspect tonight they will ask for a raise.'),
+      g('gordon', 'Harbor patrol wants to know who keeps grappling their cranes. I told them it is a seagull.'),
+    ],
+  },
+  {
+    id: 'quayCrew', type: 'fight', fight: 'quayCrew', text: 'The crew is loading the barge in the yard below. Glide off the crane and dive bomb them.', checkpoint: 'n1CraneMid', tutorial: ['divebomb'],
+    lines: [
+      g('alfred', 'A dozen of them in the yard between the warehouses, sir, carrying boxes and complaining. You have the height again.'),
+      g('gordon', 'Leave me a couple who can still talk. Somebody has the key to those containers.'),
+    ],
+  },
+  {
+    id: 'quayRescue', type: 'rescue', text: 'Three watchmen are locked in containers along the quay. Break the locks before the barge casts off', checkpoint: 'n1CraneMid', retry: true,
+    timer: 150, hold: 2.4, guard: 'quayGang', prop: 'crate', workLabel: 'BREAKING THE LOCK',
+    captives: [
+      { id: 'night', site: 'n1WatchA', label: 'The night watchman', lines: [v('watchman', 'They said it was a surprise party. It was not a good surprise party.')] },
+      { id: 'radio', site: 'n1WatchB', label: 'The radio operator', lines: [v('radio operator', 'I logged the freighter! Then they took the log. And the pen. And me.')] },
+      { id: 'cook', site: 'n1WatchC', label: 'The canteen cook', lines: [v('cook', 'I am not even a watchman. I make the soup. Please let the soup be all right.')] },
+    ],
+    lines: [
+      g('alfred', 'The containers on the quay strip, sir, and a few more of them guarding the doors. They mean to put the containers on the barge.'),
+      v('goon', 'Get the boxes on the barge! The boss says no witnesses, so the witnesses go on the barge!'),
+    ],
+    mopUpLines: [g('gordon', 'Harbor patrol has the watchmen. Whoever is still standing on that quay is yours.')],
+    failLines: [g('alfred', 'The barge cast off with a container aboard and the harbor patrol turned it round. From the crane again, sir.')],
+    doneLines: [
+      v('radio operator', 'Their paymaster was here. Little man, big envelope, a list of every job tonight. He just drove off toward the Yards.'),
+      g('gordon', 'A list of every job tonight. Batman, I would very much like that envelope.'),
+    ],
+  },
+  {
+    id: 'watchBoard', type: 'board', text: 'The paymaster is driving off with the list. Get in the Batmobile on the Yards road.', site: 'n1YardLoop', checkpoint: 'n1CraneMid', tutorial: ['callCar'], talk: 'over',
+    nudge: g('alfred', 'The car is on the Yards road, sir, west of the quay. Or call it to you. It does not mind.'),
+    lines: [g('alfred', 'The car is waiting on the Yards road, sir. He is in a green pickup with a very large envelope.')],
+  },
+  {
+    // The Yards' street loop (x -370 and -310, z 90 to 197), the circuit Night Five's chase runs.
+    id: 'watchChase', type: 'chase', text: 'Ram the paymaster 3 times before he leaves the Yards.', site: 'n1YardLoop', checkpoint: 'n1CraneMid',
+    path: [{ x: -310, z: 90 }, { x: -310, z: 197 }, { x: -370, z: 197 }, { x: -370, z: 90 }],
+    van: { type: 'pickup', color: 0x3c6a46, toast: 'Stop the paymaster. Ram him three times!', label: 'PAYMASTER' },
+    lines: [
+      g('gordon', 'Green pickup, one very nervous driver. Go easy. I want the envelope readable.'),
+      g('oracle', 'Oracle here. When you have that list, send it to me. Every job on it is somewhere you will be going tonight.'),
+    ],
+  },
+];
+
+// ---------------------------------------------------------------- [fin-c] m1Tape: The Midnight Tape
+// After the booth. The engineer's last piece of news: the Joker had him record the midnight message
+// too, and the tape went to the bandshell on the lake. Uses what the Monarch taught: silent
+// takedowns, detective vision (now as a case with a board), then the car.
+const TAPE = [
+  {
+    id: 'toShell', text: 'The Joker recorded his midnight message. Get to the bandshell on the lake shore, north of the campus.', site: 'n1ShellEntry', radius: 9, checkpoint: 'n1Dome',
+    cast: [ENGINEER],
+    nudge: g('oracle', 'The bandshell, Batman. The big white shell on the lawn by Lakeshore Drive, north of the museum. Follow the speakers.'),
+    lines: [
+      v('engineer', 'One more thing, before the police take me home. He made me record him. Twice, because he did not like his first laugh.'),
+      v('engineer', 'A tape, for midnight, in case the transmitter went. Two of them took it to the bandshell on the lake, with a speaker stack the size of a bus.'),
+      g('oracle', 'If that tape plays at midnight the whole lake shore hears it, and every radio that picks up the park feed. Go and take it off them.'),
+    ],
+    banter: [
+      g('alfred', 'The Lakeshore bandshell, sir. The symphony plays there on summer nights. I do not believe this counts as a summer night.'),
+      g('oracle', 'Park feed is live. It is playing elevator music. For now.'),
+    ],
+    interrupts: [{ id: 'tapeLookout', at: { x: 345, z: 110 }, radius: 24, fight: 'tapeLookout', lines: [g('oracle', 'Four of his on Lakeshore Drive, waving the traffic round the bandshell. Optional, but they will radio ahead.')] }],
+  },
+  {
+    id: 'shellWatch', type: 'fight', fight: 'shellWatch', text: 'Five of them on the lawn round the bandshell. Use the trees and the speaker stacks. Take them silently.', checkpoint: 'n1ShellEntry', tutorial: ['silent'],
+    lines: [
+      g('oracle', 'Five on the lawn. Two rifles walking the edges, three inside. Open grass, so the speaker stacks and the trees are your walls.'),
+      g('alfred', 'They are watching the road, sir. Nobody ever watches the lawn.'),
+    ],
+  },
+  {
+    id: 'tapeCase', type: 'case', text: 'The deck is empty. Work out where the tape went, at the bandshell.', checkpoint: 'n1ShellEntry',
+    lines: [g('oracle', 'Lawn is clear, and the tape deck on the stage is empty. Somebody left in a hurry. Detective vision: tag everything.')],
+    case: {
+      title: 'The Midnight Tape', scene: 'n1ShellRoom',
+      blurb: 'A speaker stack, a tape deck with no tape in it, and a crew that left before the show.',
+      evidence: [
+        { id: 'deck', at: { site: 'n1ShellRoom', dx: -4, dz: -9 }, glyph: 'object', label: 'A tape deck, lid open, empty', text: 'Warm. It ran a test a few minutes ago and then somebody took the reel out.', lines: [g('oracle', 'The deck is still warm. They tested it, then pulled the reel. They heard you coming.')] },
+        { id: 'cable', at: { site: 'n1ShellRoom', dx: 7, dz: -8 }, glyph: 'mark', label: 'Speaker cable, cut', text: 'Cut, not unplugged. They were not planning to come back for the stack.', lines: [g('alfred', 'Cut clean through, sir. One does not cut a cable one intends to use again.')] },
+        { id: 'boots', at: { site: 'n1ShellRoom', dx: 3, dz: 6 }, glyph: 'print', label: 'Boot prints in the wet grass', text: 'One man, running, heavier on the left. He was carrying something in his right hand.', lines: [g('oracle', 'One set of prints, running east. Heavy on one side. He has the reel under his arm.')] },
+        { id: 'cup', at: { site: 'n1ShellRoom', dx: -9, dz: 4 }, glyph: 'drop', label: 'A spilled coffee, still steaming', text: 'Dropped where he stood when the lookout shouted. He did not stop to pick it up.', lines: [g('alfred', 'Coffee, still hot, and abandoned. I can think of no clearer sign of panic.')] },
+      ],
+      reconstruct: {
+        prompt: 'What happened to the tape?',
+        lines: [g('oracle', 'Four things. Put them in order and we know where the reel went.')],
+        cards: [
+          { id: 'run', text: 'He ran east across the lawn with the reel.' },
+          { id: 'test', text: 'They played a test of the tape on the stage deck.' },
+          { id: 'shout', text: 'The lookout saw Batman and shouted.' },
+          { id: 'cut', text: 'Somebody cut the speaker cable behind him.' },
+        ],
+        order: ['test', 'shout', 'run', 'cut'],
+      },
+      trail: { kind: 'tyre', text: 'A van was parked on the grass. Follow its tyre marks to the drive', points: ['n1ShellTrail1', 'n1ShellTrail2', 'n1ShellTrail3'] },
+      trailLines: [g('oracle', 'He ran to a van parked on the grass. Tyre marks, deep ones. They go east, toward the drive.')],
+      solvedLines: [g('oracle', 'The marks turn onto Lakeshore Drive. A white van, and it is already moving. Get the car.')],
+    },
+  },
+  {
+    id: 'tapeBoard', type: 'board', text: 'The van with the tape is on Lakeshore Drive. Get in the Batmobile.', site: 'n1ShellCar', checkpoint: 'n1ShellRoom', talk: 'over',
+    nudge: g('alfred', 'The car is on the drive, sir, just east of the lawn. Pointing the right way, for once.'),
+    lines: [g('alfred', 'I have sent the car to the drive, sir. It is parked on the lake side, engine running.')],
+  },
+  {
+    // Lakeshore Drive (x 345), south of where the Encore runs.
+    id: 'tapeChase', type: 'chase', text: 'Ram the tape van 3 times before it gets off the lake shore.', site: 'n1ShellCar', checkpoint: 'n1ShellRoom',
+    path: [{ x: 345, z: -70 }, { x: 345, z: 40 }, { x: 345, z: -180 }, { x: 345, z: 30 }],
+    van: { type: 'van_delivery', color: 0xe8e4da, toast: 'Stop the tape van. Ram it three times!', label: 'TAPE VAN' },
+    lines: [
+      g('oracle', 'White van, no plates, a speaker painted on the side. He thinks that is subtle.'),
+      v('joker', 'Bats! You are going to love the tape. I do a voice. Several voices, actually.'),
+    ],
+  },
+];
+
+// ---------------------------------------------------------------- [fin-c] m1River: The First Doses
+// After the Encore. The antidote is going to the hospitals, and Harley's last crew has taken the
+// medics carrying the first doses down to the river walk to trade them for her. A room under the
+// double deck, a rescue on a clock with the boat crew landing, then the car on the Loop.
+const RIVER = [
+  {
+    id: 'toRiver', text: 'The medics with the first doses have been taken. Get to the river walk under the double deck, south west of the park.', site: 'n1RiverStreet', radius: 9, checkpoint: 'n1Drive',
+    nudge: g('gordon', 'The river walk, Batman. Under the double deck where Lower Gotham meets the river. Come in from the upper road.'),
+    lines: [
+      g('gordon', 'Bad news with the good. The antidote van for Gotham General was stopped on the double deck. Two medics and a driver are missing, with the first cases of doses.'),
+      g('oracle', 'Their phones are under the deck, on the river walk. Harley left a crew behind and they want to trade the medics for her.'),
+      g('nightwing', 'I know those guys. Rifles, and they never look up. Take the upper road and look down.'),
+    ],
+    banter: [
+      g('gordon', 'The hospitals have stopped calling me every five minutes. Now it is every two.'),
+      g('alfred', 'The double deck, sir. Two roads, one on top of the other. Your father called it the only honest bridge in the city: it never pretended to be just one thing.'),
+    ],
+    interrupts: [{ id: 'riverMugging', at: { x: 161, z: -430 }, radius: 24, fight: 'riverMugging', lines: [g('gordon', 'A unit outside City Hall says four of her crew are robbing the night bus. On your way, if you want them.')] }],
+  },
+  {
+    id: 'riverWatch', type: 'fight', fight: 'riverWatch', text: 'Five of them on the river walk below. Drop on them from the upper road, one at a time.', checkpoint: 'n1RiverStreet',
+    lines: [
+      g('oracle', 'Five on the walk, strung out along the rail, and one watching the upper road. A long thin room. Use the deck edge.'),
+      g('alfred', 'The lamps are along the river side, sir. The deck side is the dark one.'),
+    ],
+  },
+  {
+    id: 'riverRescue', type: 'rescue', text: 'The medics are locked in cargo crates on the walk and the boat is landing. Break the locks before it ties up', checkpoint: 'n1RiverStreet', retry: true,
+    timer: 150, hold: 2.4, guard: 'riverBoat', prop: 'crate', workLabel: 'BREAKING THE LOCK',
+    captives: [
+      { id: 'driver', site: 'n1RiverMedicA', label: 'The ambulance driver', lines: [v('driver', 'Twenty years driving an ambulance. First time anybody has put me in the back of a crate.')] },
+      { id: 'medic', site: 'n1RiverMedicB', label: 'The paramedic', lines: [v('paramedic', 'The doses are in the cool box by the rail. Nobody shook it, did they? Tell me nobody shook it.')] },
+      { id: 'nurse', site: 'n1RiverMedicC', label: 'The nurse', lines: [v('nurse', 'I was off at eleven. I would like that noted somewhere.')] },
+    ],
+    lines: [
+      g('oracle', 'Three crates on the walk with people in them, and a boat coming in from the river with more of them. A guard standing over a crate will stop you opening it.'),
+      v('goon', 'Boat is here! Load the crates, the clown girl wants her medics!'),
+    ],
+    mopUpLines: [g('gordon', 'My officers are on the stairs for the medics. The boat crew is still on the walk. Your turn.')],
+    failLines: [g('oracle', 'They got a crate on the boat. It turned back when the harbor patrol lit it up. Again, from the stairs.')],
+    doneLines: [
+      v('paramedic', 'One case is missing. The driver of their car took it up the stairs to the Loop. He thinks it is worth money.'),
+      g('alfred', 'The first doses are on their way to the hospital, sir. Very nearly all of them.'),
+    ],
+  },
+  {
+    id: 'riverBoard', type: 'board', text: 'A car is running for the Loop with a case of the antidote. Get in the Batmobile on the street south of the deck.', site: 'n1LoopCar', checkpoint: 'n1RiverStreet', talk: 'over',
+    nudge: g('alfred', 'The car is in the Loop, sir, just south of the double deck. Up the stairs and across.'),
+    lines: [g('alfred', 'The car is waiting in the Loop, sir. I would hurry: a case of antidote is not a thing to sell.')],
+  },
+  {
+    // The Loop streets (z -359 and -291, x -150 to 150), the circuit Night Three's pursuit runs.
+    id: 'riverChase', type: 'chase', text: 'Ram the getaway car 3 times before it leaves the Loop.', site: 'n1LoopCar', checkpoint: 'n1RiverStreet',
+    path: [{ x: 30, z: -359 }, { x: 150, z: -359 }, { x: 150, z: -291 }, { x: -30, z: -291 }, { x: -150, z: -291 }, { x: -150, z: -359 }],
+    van: { type: 'van_delivery', color: 0x8a2a3a, toast: 'Stop the getaway car. Ram it three times!', label: 'ANTIDOTE THIEF' },
+    lines: [g('gordon', 'Maroon van, one driver, a case of medicine on the passenger seat. Bring the case back in one piece. The van I do not care about.')],
+  },
+];
+
+// ---------------------------------------------------------------- [fin-c] m1Market: Live at Midnight
+// After the clocks. Nightwing heard somebody "still filming": the Joker's own camera crew, set up to
+// broadcast the tower live. A room in the Chinatown night market, the cameras found in detective
+// vision, then the crew itself in the lane.
+const MARKET = [
+  {
+    id: 'toMarket', text: 'His camera crew is in Chinatown, ready to film the tower. Land on the Chinatown gate roof.', site: 'n1MarketRoof', radius: 6, checkpoint: 'n1LoopCabinet',
+    nudge: g('oracle', 'The Chinatown gate, Batman. West of the plaza, past the river. The roof of the big red gate.'),
+    lines: [
+      g('oracle', 'Nightwing was right, somebody is still filming. A crew in Chinatown has three cameras and a dish aimed at the clock tower.'),
+      g('oracle', 'Whatever happens at midnight, he wants it live. Cut the cameras and he has no audience.'),
+      g('nightwing', 'The night market. They use the stalls as cover. So do you.'),
+    ],
+    banter: [
+      g('alfred', 'The night market, sir. Your mother bought me a very ugly teapot there once. I still use it.'),
+      g('oracle', 'Their dish is pointed at the tower. They are getting a lovely shot of the rain.'),
+    ],
+    interrupts: [{ id: 'marketLookout', at: { x: -150, z: -258 }, radius: 24, fight: 'marketLookout', lines: [g('nightwing', 'Lookouts on the west end of the bridge, B. Four of them. They will tell the crew you are coming. Your call.')] }],
+  },
+  {
+    id: 'marketWatch', type: 'fight', fight: 'marketWatch', text: 'Five of them in the market lane. Stay on the roofs and the stalls, and take them silently.', checkpoint: 'n1MarketRoof',
+    lines: [
+      g('oracle', 'Five in the lane between the stalls. Four walking it end to end, one by the lamp watching the roofs. Narrow, like the quay.'),
+      g('nightwing', 'Tip: the stall awnings take your weight. I know because I fell through one in training. Once.'),
+    ],
+  },
+  {
+    id: 'marketCams', type: 'case', text: 'Find the cameras in the market lane and work out where the crew went.', checkpoint: 'n1MarketRoof',
+    lines: [g('oracle', 'Lane is quiet, and the feed is still up. Three cameras, all wired to the dish. Tag them in detective vision and I will cut each one.')],
+    case: {
+      title: 'Live at Midnight', scene: 'n1MarketStreet',
+      blurb: 'Three cameras, one dish, and a film crew that is not in the lane any more.',
+      evidence: [
+        { id: 'lens', at: 'n1CameraA', glyph: 'object', label: 'A long lens on a tripod, aimed at the tower', text: 'Framed on the clock face. Somebody spent a long time getting it level.', lines: [g('oracle', 'One. A long lens on the clock face. Feed cut.')] },
+        { id: 'react', at: 'n1CameraB', glyph: 'object', label: 'A handheld camera on a stall, aimed at the lane', text: 'Pointed where you would land. He wanted a reaction shot.', lines: [g('oracle', 'Two. This one was pointed at the lane, at you. He wanted a reaction shot. Cut.')] },
+        { id: 'wide', at: 'n1CameraC', glyph: 'object', label: 'A wide camera on the east stall', text: 'The establishing shot: the gate, the lanterns, the rain. Very pretty. Very cut.', lines: [g('oracle', 'Three, and the dish is talking to nobody.')] },
+        { id: 'bowls', at: { site: 'n1MarketStreet', dx: -30, dz: -4 }, glyph: 'drop', label: 'Noodle bowls, still warm, on the stall counter', text: 'Five bowls, half eaten. The crew went for dinner between takes and left when you landed.', lines: [g('alfred', 'Five bowls of noodles, sir, abandoned mid meal. Whatever else they are, they are not professionals.')] },
+      ],
+      reconstruct: {
+        prompt: 'How did the crew set up for midnight?',
+        lines: [g('oracle', 'Put it in order and we will know where they are hiding.')],
+        cards: [
+          { id: 'tower', text: 'They framed the long lens on the clock tower.' },
+          { id: 'dish', text: 'They aimed the dish at the tower relay.' },
+          { id: 'dinner', text: 'They went for noodles between takes.' },
+          { id: 'hide', text: 'They saw Batman land and hid at the west end.' },
+        ],
+        order: ['dish', 'tower', 'dinner', 'hide'],
+      },
+      trail: { kind: 'footprints', text: 'Wet footprints from the noodle stall. Follow them west', points: ['n1MarketTrail1', 'n1MarketTrail2', 'n1MarketTrail3'] },
+      trailLines: [g('oracle', 'Five sets of wet shoes, going west from the noodle stall. They did not go far.')],
+      solvedLines: [g('nightwing', 'Found them. Behind the last stall. And they found you.')],
+    },
+  },
+  {
+    id: 'marketCrew', type: 'fight', fight: 'marketCrew', text: 'The camera crew wants its cameras back. Beat them in the lane.', checkpoint: 'n1MarketRoof',
+    lines: [
+      v('goon', 'Who unplugged the cameras? Boss said this was the money shot!'),
+      g('nightwing', 'Big one is the director. Cape him first, then the beatdown. Directors never like being told no.'),
+    ],
+  },
+  {
+    id: 'marketDish', text: 'The relay dish is on the gate roof, still aimed at the tower. Climb back up and turn it to the sky.', site: 'n1MarketRoof', radius: 4, checkpoint: 'n1MarketStreet',
+    nudge: g('oracle', 'The dish, Batman. On top of the big red gate at the east end of the lane, where you came in.'),
+    lines: [
+      g('oracle', 'Crew is down. One last thing: their dish on the gate roof is still locked on the tower relay. You walked right past it.'),
+      g('alfred', 'Point it at the sky, sir. Let the Joker broadcast to the pigeons.'),
+    ],
+  },
+];
+
+// The missions in story order. `after`: the original step each one follows (two missions after
+// the same step run in this order).
 export const N1_MISSIONS = [
   { id: 'm1Short', title: 'One Crate Short', after: 'rewardCrates', steps: SHORT },
+  { id: 'm1Watch', title: 'The Night Watch', after: 'rewardCrates', steps: WATCH },
   { id: 'm1Booth', title: 'The Man in the Booth', after: 'rewardRig', steps: BOOTH },
+  { id: 'm1Tape', title: 'The Midnight Tape', after: 'rewardRig', steps: TAPE },
   { id: 'm1Encore', title: 'The Encore', after: 'courierReveal', steps: ENCORE },
+  { id: 'm1River', title: 'The First Doses', after: 'courierReveal', steps: RIVER },
   { id: 'm1Clocks', title: 'Stopping the Clocks', after: 'funhouseFight', steps: CLOCKS },
+  { id: 'm1Market', title: 'Live at Midnight', after: 'funhouseFight', steps: MARKET },
 ];
 
 // The original step list with each mission's steps spliced in after its `after` step. Each added

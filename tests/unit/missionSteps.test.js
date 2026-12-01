@@ -270,13 +270,29 @@ describe('Firefly: the swoop reaches its ring', () => {
     expect(SWOOP.ramSpeed).toBe(8);
     expect(SWOOP.reach).toBe(4.6);
   });
+  // [fin-c] The ring sits where the car is, so a line drawn only back toward him lay behind the
+  // car, under the follow camera, and was never seen: it now runs on past the ring as well.
+  it('his line is marked on both sides of the ring, along his direction, never under him', async () => {
+    const { lanePoints, LANE } = await import('../../src/bosses/defs/firefly.js');
+    const to = { x: 345, z: -420 }, dir = { x: 0, z: 1 };
+    const far = lanePoints(to, dir, 80);
+    expect(far.length).toBe(LANE.n);
+    expect(far.filter((p) => p.z > to.z).length).toBeGreaterThanOrEqual(3); // past the ring
+    expect(far.filter((p) => p.z < to.z).length).toBeGreaterThanOrEqual(3); // between him and it
+    for (const p of far) expect(p.x).toBe(to.x);
+    // A short swoop: nothing within 4 m of where he starts.
+    for (const p of lanePoints(to, dir, 12)) expect(to.z - p.z).toBeLessThanOrEqual(8);
+  });
 });
 
 // ---------------------------------------------------------------- the missions' step graphs
+// [fin6] [fin7] The length round slotted Missing Persons in before Waterworks, Monday's Fire in
+// before Next on the List and Engine Nine in before Old Money (tests/unit/missionsFinN6N9.test.js).
 const NEW = {
-  n6: { m6Tower: 'm6Sleepwalkers', m6Press: 'm6Tower', m6Case: 'm6Detective', m6Marina: 'm6Truck' },
-  n7: { m7Case: 'm7Dock', m7Hall: 'm7Case', m7El: 'm7Hall', m7Lounge: 'm7Bridges' },
+  n6: { m6Tower: 'm6Missing', m6Press: 'm6Tower', m6Case: 'm6Detective', m6Marina: 'm6Truck' },
+  n7: { m7Case: 'm7Monday', m7Hall: 'm7Case', m7El: 'm7Hall', m7Lounge: 'm7Engine' },
 };
+const FIN = { n6: ['m6Missing', 'm6Retainer', 'm6Cuttings'], n7: ['m7Monday', 'm7Engine', 'm7Depot'] };
 // The step ids each night had before this round, in order: saves park on these.
 const OLD = {
   n6: ['n6Recap', 'n6Party', 'n6Garden', 'n6Toast', 'n6GreenhouseFight', 'n6ToPark', 'n6FountainFight', 'n6Roots', 'n6ToMirror', 'n6Commuters', 'n6Canopy', 'n6ShellRoom', 'n6ToBoathouse', 'n6Ostrow', 'n6Board', 'n6Chase', 'n6Twist', 'n6ToRoof', 'n6Count', 'n6Boss', 'n6Home', 'n6IfLeft', 'n6ManorVines', 'n6ManorQuiet', 'n6Orchids', 'n6End'],
@@ -325,7 +341,7 @@ for (const id of ['n6', 'n7']) {
       }
     });
     it('every added step is quiet: no open-world predator encounter may start under it', () => {
-      for (const s of steps) expect(!!s.quiet, s.id).toBe(s.mission in NEW[id]);
+      for (const s of steps) expect(!!s.quiet, s.id).toBe(s.mission in NEW[id] || FIN[id].includes(s.mission));
     });
     it('a tail is always behind a board step (the hero is at the wheel)', () => {
       steps.forEach((s, i) => { if (s.type === 'tail') expect(steps[i - 1].type, s.id).toBe('board'); });

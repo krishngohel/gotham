@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createEvents } from '../../src/core/events.js';
 import { createWayneTech } from '../../src/progress/wayneTech.js';
 import { upgradeEffects } from '../../src/progress/upgrades.js';
+import { XP } from '../../src/progress/xp.js';
 
 function setup({ xp = 0, owned = [], dev = false } = {}) {
   const events = createEvents();
@@ -22,7 +23,7 @@ describe('XP from play', () => {
     t.events.emit('missionComplete', { night: 'n2', mission: 'm2A', replay: true });
     t.events.emit('missionComplete', { night: 'side', mission: 'chainX', replay: false });
     t.events.emit('xpGain', { amount: 60, reason: 'n2Belfry' });
-    expect(t.w.xp).toBe(300 + 60);
+    expect(t.w.xp).toBe(XP.campaignMission + 60);
   });
   it('knockouts, trophies and chains pay', () => {
     const t = setup();

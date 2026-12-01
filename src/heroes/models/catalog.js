@@ -69,7 +69,7 @@ for (const outfit of ['tux', 'suit', 'casual', 'training']) {
 add('bruce', 'bruce-injured', 'Bruce Wayne: the morning after', async () => { const { createBruce } = await import('./bruce.js'); return (a) => createBruce(a, { outfit: 'training', injuries: { bruise: true, lip: true, ribs: true, sling: true } }); });
 
 // ---- named looks: services and the story's people
-for (const id of ['gcpd', 'gcpdF', 'swat', 'doctor', 'reporter', 'photographer', 'commissioner', 'detective', 'techExpert', 'engineer', 'ward', 'mayor', 'socialite', 'boardMember', 'galaGuest', 'galaGuestF', 'waiter']) {
+for (const id of ['gcpd', 'gcpdF', 'swat', 'doctor', 'reporter', 'photographer', 'commissioner', 'detective', 'techExpert', 'engineer', 'broadcastEngineer', 'ward', 'mayor', 'socialite', 'boardMember', 'galaGuest', 'galaGuestF', 'waiter']) {
   add('people', `look-${id}`, id, async () => { const { createLook } = await import('../../actors/civilians/looks.js'); return (a) => createLook(a, id); });
 }
 

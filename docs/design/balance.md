@@ -209,15 +209,23 @@ beats at fixed costs, comics and stand-alone radio from `src/story/pacing.js`. F
 
 | night | before (min) | after (min) | travel | fights | rooms | vehicles | boss | story | other |
 |---|---|---|---|---|---|---|---|---|---|
-| n1 | 26.7 | 20.9 | 4.6 | 4.2 | 4.0 | 4.3 | 1.3 | 1.2 | 1.2 |
-| n2 | 18.0 | 16.7 | 4.5 | 3.0 | 2.0 | 1.3 | 3.1 | 0.6 | 2.3 |
-| n3 | 18.9 | 16.4 | 3.9 | 4.7 | 2.0 | 0 | 1.5 | 0.5 | 3.7 |
-| n4 | 16.4 | 17.7 | 1.6 | 3.3 | 2.0 | 1.3 | 5.6 | 0.3 | 3.6 |
-| n5 | 17.0 | 14.9 | 1.3 | 4.9 | 2.0 | 1.3 | 2.8 | 0.5 | 2.1 |
-| n6 | 18.7 | 17.8 | 5.0 | 3.5 | 2.5 | 1.3 | 3.3 | 0.3 | 2.0 |
-| n7 | 19.7 | 20.5 | 4.8 | 3.5 | 2.5 | 3.1 | 5.0 (Firefly not beaten: estimate) | 0.3 | 1.5 |
-| n8 | 17.1 | 14.8 | 3.6 | 5.5 | 2.5 | 0 | 2.2 | 0.3 | 0.6 |
-| n9 | 16.7 | 17.7 | 2.5 | 5.2 | 0 | 1.3 | 5.5 | 0.3 | 3.0 |
+| n1 | 43.7 | 65.8 | 15.6 | 10.4 | 16.0 | 10.6 | 5.0 | 1.2 | 7.0 |
+| n2 | 44.6 | 63.3 | 12.6 | 5.4 | 18.5 | 8.6 | 5.0 | 1.0 | 12.3 |
+| n3 | 45.9 | 66.4 | 14.1 | 8.2 | 18.0 | 5.8 | 5.0 | 0.7 | 14.6 |
+| n4 | 39.5 | 62.9 | 11.0 | 6.8 | 14.5 | 7.3 | 5.0 | 0.7 | 17.5 |
+| n5 | 34.3 | 63.0 | 10.6 | 9.2 | 17.5 | 7.1 | 5.0 | 0.5 | 13.2 |
+| n6 | 41.2 | 63.5 | 13.7 | 9.4 | 18.5 | 4.5 | 5.0 | 0.3 | 12.2 |
+| n7 | 41.7 | 62.1 | 13.4 | 6.8 | 15.0 | 7.6 | 10.0 | 0.3 | 9.0 |
+| n8 | 42.6 | 62.9 | 10.6 | 10.4 | 22.5 | 4.5 | 5.0 | 1.1 | 8.7 |
+| n9 | 38.6 | 62.7 | 7.6 | 14.1 | 22.5 | 5.8 | 5.0 | 0.3 | 7.5 |
+
+Night One's row is the 2026-11-29 length pass, from a plain `node scripts/night-length.mjs` run (no
+`--matrix` or `--bosses` file: fights from seconds per goon, the boss at its 240 s fallback): 43.7
+minutes before the pass, 65.8 after its four added missions (m1Watch, m1Tape, m1River, m1Market:
+three predator rooms, two rescues, two cases, three chases, two brawls, three optional interrupts).
+Nights Two to Nine's rows are the same pass (plain run): "before" is the model at the end of the
+Long Night 2 merge, "after" adds 27 missions (three or four a night, existing step types only;
+`tests/unit/missionsFinN2N5.test.js`, `missionsFinN6N9.test.js`). All nine nights: 572.7 minutes.
 
 "Before" used the old 5-minute boss estimate and modelled fight times; "after" uses the measured
 fights and bosses, so some nights read shorter: the bosses were quicker than estimated, even after
@@ -247,23 +255,25 @@ content at a typical rate (two crimes, one cache, a medal every other night).
 Found and fixed: **campaign missions paid no XP and optional objectives paid nothing**. The story
 emits `missionComplete` (side chains emit `missionDone`, which pays 500) and optional objectives
 emit `xpGain`; nobody listened to either. Now a finished story mission pays `XP.campaignMission`
-(300, not on replay, not Night One, whose 1,000-XP levels were tuned without it) and an optional
+(300, lowered to 250 in the 2026-11-29 length pass, not on replay, not Night One, whose 1,000-XP levels were tuned without it) and an optional
 pays its own `xp` (`src/progress/wayneTech.js`).
 
 | night | fights | goons | missions | XP that night | XP total | skill points |
 |---|---|---|---|---|---|---|
-| n1 | 14 | 71 | 6 | 8,343 | 8,343 | 8 |
-| n2 | 5 | 28 | 9 | 5,754 | 14,097 | 13 |
-| n3 | 5 | 43 | 9 | 6,271 | 20,368 | 18 |
-| n4 | 5 | 33 | 9 | 6,019 | 26,387 | 22 |
-| n5 | 6 | 56 | 9 | 6,535 | 32,922 | 27 |
-| n6 | 6 | 30 | 11 | 6,691 | 39,613 | 32 |
-| n7 | 3 | 30 | 7 | 4,775 | 44,388 | 35 |
-| n8 | 6 | 58 | 5 | 5,200 | 49,588 | 39 |
-| n9 | 4 | 55 | 8 | 5,421 | 55,009 | 43 |
+| n1 | 22 | 102 | 14 | 13,712 | 13,712 | 13 |
+| n2 | 13 | 43 | 16 | 10,655 | 24,367 | 21 |
+| n3 | 15 | 74 | 16 | 11,800 | 36,167 | 29 |
+| n4 | 14 | 71 | 16 | 11,590 | 47,757 | 37 |
+| n5 | 15 | 90 | 17 | 12,192 | 59,949 | 46 |
+| n6 | 15 | 82 | 18 | 12,314 | 72,263 | 55 |
+| n7 | 9 | 61 | 14 | 9,315 | 81,578 | 62 |
+| n8 | 15 | 83 | 12 | 10,823 | 92,401 | 69 |
+| n9 | 15 | 124 | 16 | 12,316 | 104,717 | 78 |
 
 The 69 shared XP nodes cost 81 points; by act gate 28 / 45 / 64 / 77 / 81 are on offer. A typical
-player ends the campaign with about 43 points (just over half the tree), so every branch gets its
+player ends the campaign with about 78 points after the 2026-11-29 length pass (nearly all of
+the tree; it was 43, just over half, before the nights grew to an hour and mission XP was cut to
+250), so every branch gets its
 core and the player chooses a speciality; the rest is for side content and New Game Plus. Without
 the mission fix the same player ended on about 28 (a third). Before this pass nights 2-9 paid 2-3
 points each; now 4-5.
