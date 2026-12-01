@@ -405,7 +405,7 @@ const ENCORE = [
     id: 'toDrive', text: 'One van is unaccounted for. Head east through the statue garden to Lakeshore Drive.', site: 'n1Drive', radius: 16, checkpoint: 'antidote',
     nudge: g('nightwing', 'Lakeshore Drive, B. East until you run out of city and hit lake.'),
     lines: [
-      g('nightwing', 'One thing before the plaza. I loaded four vans for him tonight. You have stopped two and you are standing on the third.'),
+      g('nightwing', 'One thing before the plaza. I loaded four vans for him tonight. You have stopped three of them.'),
       g('nightwing', 'The fourth left early with the spare charges, north up Lakeshore Drive. He called it the encore. For when the tower disappoints.'),
       g('gordon', 'I can close the Drive at the park, but my cars will not catch it. Yours will.'),
     ],

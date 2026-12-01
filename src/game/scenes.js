@@ -45,7 +45,7 @@ export const SCENES = {
     {
       layout: 'trio',
       panels: [
-        { img: stage.shot({ cam: [182.5, 24.2, -58], look: [186, 22.9, -66], hero: { at: [184.4, 22, -62.5], yaw: 2.9, anim: 'Interact', time: 1.2 } }), caption: 'The broadcast is dead. The transmitter is in pieces.' },
+        { img: stage.shot({ cam: [182.5, 24.2, -58], look: [186, 22.9, -66], hero: { at: [184.4, 22, -62.5], yaw: 2.9, anim: 'Interact', time: 1.2 } }), caption: 'The transmitter is in pieces. The broadcast should be dead.' },
         { img: stage.shot({ cam: [150, 2.5, 24], look: [150, 9, 62] }), caption: 'Neon Row lights up again, one sign at a time.', captionPos: 'bottom' },
         { img: jokerTV('angry'), balloons: [J('Fine, keep the toys! The ANTIDOTE stays with me!', 50, 5, { w: 80 })] },
       ],
